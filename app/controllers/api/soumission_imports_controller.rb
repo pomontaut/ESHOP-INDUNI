@@ -17,6 +17,10 @@ class Api::SoumissionImportsController < ApplicationController
     render json: { items: price_items(items), truncated: service.truncated ? true : false }
   rescue SoumissionExtractorService::ExtractionError => e
     render json: { error: e.message }, status: :unprocessable_entity
+  rescue StandardError => e
+    # Sans ce garde-fou, l'écran n'affichait que « Erreur 500 » : on journalise et on renvoie la vraie cause.
+    Rails.logger.error("[Soumission] #{e.class}: #{e.message}\n#{e.backtrace&.first(15)&.join("\n")}")
+    render json: { error: "Erreur interne (#{e.class}) : #{e.message.to_s.truncate(300)}" }, status: :internal_server_error
   end
 
   # Re-chiffre des lignes déjà extraites (après correction d'une désignation, par exemple).
