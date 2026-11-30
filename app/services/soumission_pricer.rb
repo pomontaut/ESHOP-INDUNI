@@ -18,7 +18,7 @@ class SoumissionPricer
                               .each_with_object({}) { |(s, r, k), h| h[[ s, r ]] = k }
     @tokens = @products.to_h do |p|
       text = [ p.name, p.descriptif, p.famille, p.sous_famille, p.reference, induni[[ p.supplier.name, p.reference ]],
-               keywords[[ p.supplier.name, p.reference ]]&.join(" ") ].join(" ")
+               keywords[[ p.supplier.name, p.reference ]] ].join(" ")
       [ p.id, tokenize(text) ]
     end
     @synonyms = SearchMemory.synonyms_json.flat_map do |s|
