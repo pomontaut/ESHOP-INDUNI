@@ -102,6 +102,13 @@ class Supplier < ApplicationRecord
     (column && public_send(column).presence) || email
   end
 
+  # Adresse de référence pour l'enlèvement : l'adresse du fournisseur (fiche), sauf si un
+  # dépôt distinct est saisi dans « Dépôt d'enlèvement » (Admin > Fournisseurs).
+  def pickup_address
+    depot_address.presence ||
+      [ address, [ postal_code, city ].compact_blank.join(" ") ].compact_blank.join(", ").presence
+  end
+
   private
 
   def normalize_emails

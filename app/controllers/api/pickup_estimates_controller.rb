@@ -11,7 +11,7 @@ class Api::PickupEstimatesController < ApplicationController
     return render json: { error: "Choisissez d'abord un chantier." }, status: :unprocessable_entity unless chantier
 
     site = [ chantier.adresse, [ chantier.npa, chantier.ville ].compact_blank.join(" ") ].compact_blank.join(", ")
-    render json: PickupEstimate.call(depot_address: supplier.depot_address, chantier_address: site)
+    render json: PickupEstimate.call(depot_address: supplier.pickup_address, chantier_address: site)
   rescue PickupEstimate::Error => e
     render json: { error: e.message }, status: :unprocessable_entity
   end

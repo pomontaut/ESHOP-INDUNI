@@ -32,9 +32,18 @@ class Api::PickupEstimatesControllerTest < ActionDispatch::IntegrationTest
     assert_operator d["aller_min"], :>, 0
   end
 
-  test "dépôt sans adresse = erreur claire" do
+  test "sans dépôt saisi, l'adresse du fournisseur sert de référence" do
     post api_test_profile_url, params: { profile: "Développement" }
-    @supplier.update!(depot_address: nil)
+    @supplier.update!(depot_address: nil, address: "Rue du Dépôt 1", postal_code: "1200", city: "Genève")
+    ENV.delete("GOOGLE_MAPS_API_KEY")
+    get "/api/pickup_estimate", params: { supplier: @supplier.name, chantier: @chantier.nom }
+    assert_response :success
+    assert_equal "Rue du Dépôt 1, 1200 Genève", JSON.parse(response.body)["depot_address"]
+  end
+
+  test "ni dépôt ni adresse fournisseur = erreur claire" do
+    post api_test_profile_url, params: { profile: "Développement" }
+    @supplier.update!(depot_address: nil, address: nil, postal_code: nil, city: nil)
     get "/api/pickup_estimate", params: { supplier: @supplier.name, chantier: @chantier.nom }
     assert_response :unprocessable_entity
     assert_match(/dépôt/, JSON.parse(response.body)["error"])
