@@ -6501,7 +6501,8 @@ async function pickupTimeUpdateInduni(){
   const el=document.getElementById('pickupTimeLine');if(!el)return;
   const perms=window._userPerms||{};const sp=cartSupplier();
   if(!perms.dev_mode||!sp||!hgcPickup(sp)){el.style.display='none';_pkKey='';return;}
-  const ch=(document.getElementById('chantier')||{}).value||'';
+  let ch=(document.getElementById('chantier')||{}).value||'';
+  if(!ch){try{const c=getChantierChoice();ch=(c&&c.nom)||'';}catch(e){}}
   el.style.display='block';
   if(!ch){el.textContent='⏱ Choisissez un chantier pour estimer le temps d\'enlèvement.';_pkKey='';return;}
   const key=sp+'|'+ch;if(key===_pkKey)return;_pkKey=key;const seq=++_pkSeq;
