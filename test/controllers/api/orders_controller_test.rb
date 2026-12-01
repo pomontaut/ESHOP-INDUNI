@@ -926,6 +926,7 @@ class Api::OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "article générique refusé hors profil Conducteur de travaux" do
+    users(:one).update!(admin: false, can_read: true) # les administrateurs y ont droit
     post api_orders_url, params: {
       chantier: "12345-Chantier Test", delai: "Urgent", supplier: "HGC Test Fixture",
       items: [ { article: "X", designation: "Libre", qty: 1, prix: 10.0, generic: true } ]

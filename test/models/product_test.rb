@@ -5,11 +5,11 @@ class ProductTest < ActiveSupport::TestCase
   #   assert true
   # end
 
-  test "seed catalog carries the HGC triangular plastic profiles in Coffrage & Étaiement, priced per 100 m lot" do
+  test "seed catalog carries the HGC triangular plastic profiles in Coffrage & Étaiement › Liteau, priced per 100 m lot" do
     items = JSON.parse(File.read(Rails.root.join("db/seed_data/catalog_products.json")))
                 .select { |i| i["catalog"] == "HG COMMERCIALE" && %w[100013524 100013526 100013528].include?(i["article"]) }
     assert_equal({ "100013524" => 47.41, "100013526" => 53.82, "100013528" => 79.87 }, items.to_h { |i| [ i["article"], i["prix"] ] })
-    assert_equal [ [ "Coffrage & Étaiement", "Coffrage", "lot" ] ], items.map { |i| [ i["famille"], i["sousFamille"], i["unite"] ] }.uniq
+    assert_equal [ [ "Coffrage & Étaiement", "Liteau", "lot" ] ], items.map { |i| [ i["famille"], i["sousFamille"], i["unite"] ] }.uniq
     assert_match(/10x10mm L100m/, items.first["designation"])
   end
 
@@ -19,7 +19,9 @@ class ProductTest < ActiveSupport::TestCase
     assert_equal "Profil goutte pendante plastique 12mm L250cm 40pces", goutte["designation"]
     assert_equal [ 65.35, "botte", 8.4 ], [ goutte["prix"], goutte["unite"], goutte["poids"] ]
     assert_equal [ "Coffrage & Étaiement", "Coffrage", "Profils plastique" ], [ goutte["famille"], goutte["sousFamille"], goutte["sousSousFamille"] ]
-    assert_equal 4, items.count { |i| i["sousSousFamille"] == "Profils plastique" }
+    # Les 3 profils triangulaires ont rejoint « Liteau › Profils triangulaires » : seule la goutte pendante reste ici.
+    assert_equal 1, items.count { |i| i["sousSousFamille"] == "Profils plastique" }
+    assert_equal 3, items.count { |i| i["sousFamille"] == "Liteau" && i["sousSousFamille"] == "Profils triangulaires" && i["unite"] == "lot" && i["article"].start_with?("1000135") }
   end
 
   test "every product image referenced by the seed catalog exists in public/images/products" do

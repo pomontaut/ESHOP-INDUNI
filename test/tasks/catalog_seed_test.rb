@@ -103,7 +103,12 @@ class CatalogSeedTaskTest < ActiveSupport::TestCase
     leuba = Product.joins(:supplier).where(suppliers: { name: "Leuba HIAG" }, famille: "Bois & Coffrage").pluck(:reference)
     hgc   = Product.joins(:supplier).where(suppliers: { name: "HG COMMERCIALE" }, famille: "Bois & Coffrage").pluck(:reference)
     assert leuba.any?
-    assert_empty leuba - hgc
+    assert hgc.any?
+    # Copie initiale (migration), puis HGC a son propre tarif (sans les planches 4 m ni certains OSB de Leuba) :
+    # une référence présente chez les deux reste classée dans la même famille « Bois & Coffrage ».
+    leuba_all = Product.joins(:supplier).where(suppliers: { name: "Leuba HIAG" }).pluck(:reference)
+    hgc_elsewhere = Product.joins(:supplier).where(suppliers: { name: "HG COMMERCIALE" }).where.not(famille: "Bois & Coffrage").pluck(:reference)
+    assert_empty hgc_elsewhere & (leuba - hgc)
   end
 
   test "catalog:seed no longer carries filmed panels, 50x300x4000 planks or non-protection wood accessories" do
