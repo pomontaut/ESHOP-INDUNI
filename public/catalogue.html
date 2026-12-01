@@ -6492,8 +6492,6 @@ function indDraw(){
     setTimeout(()=>{ if(el.isConnected) el.remove(); },20000);
   };
 })();
-</script>
-<script src="/i18n_dict.js"></script><script src="/i18n_dict_categories.js"></script><script src="/i18n.js">
 /* ---------- Temps d'enlèvement (aller + chargement + retour), environnement test ---------- */
 let _pkKey='',_pkSeq=0;
 function pickupTimeFmtInduni(min){const h=Math.floor(min/60),m=min%60;return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`;}
@@ -6516,4 +6514,6 @@ async function pickupTimeUpdateInduni(){
   }catch(e){if(seq===_pkSeq){el.textContent='⏱ Temps d\'enlèvement indisponible.';_pkKey='';}}
 }
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='chantier'){_pkKey='';pickupTimeUpdateInduni();}});
-</script></body></html>
+
+</script>
+<script src="/i18n_dict.js"></script><script src="/i18n_dict_categories.js"></script><script src="/i18n.js"></script></body></html>
