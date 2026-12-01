@@ -6519,10 +6519,8 @@ function indDraw(){
 let _pkKey='',_pkSeq=0;
 function pickupTimeHtmlInduni(d){
   const live=d.source==='google_traffic';
-  return `<div>📍 <b>${esc(d.depot_address)}</b> → <b>${esc(d.chantier_address)}</b></div>`
-   +`<div>🚚 Dépôt → chantier : <b>${d.aller_min} min</b> · ${String(d.distance_km).replace('.',',')} km <small style="color:#64748b">${live?'(trafic actuel)':'(estimation sans trafic)'}</small></div>`
-   +`<div>⏱ Enlèvement complet, chargement inclus : <b>≈ ${pickupTimeFmtInduni(d.total_min)}</b></div>`
-   +`<div style="font-size:11.5px;color:#64748b">aller ${d.aller_min} min + chargement au dépôt ${d.chargement_min} min + retour ${d.retour_min} min</div>`;
+  const tip=esc(d.depot_address)+' → '+esc(d.chantier_address);
+  return `<div title="${tip}" style="font-size:12px">⏱ Trajet estimatif : <b>${pickupTimeFmtInduni(d.total_min)}</b> <small style="color:#64748b;font-size:10.5px">(aller ${d.aller_min} + chargement ${d.chargement_min} + retour ${d.retour_min} min · ${String(d.distance_km).replace('.',',')} km · ${live?'trafic actuel':'sans trafic'})</small></div>`;
 }
 function pickupTimeFmtInduni(min){const h=Math.floor(min/60),m=min%60;return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`;}
 async function pickupTimeUpdateInduni(){
