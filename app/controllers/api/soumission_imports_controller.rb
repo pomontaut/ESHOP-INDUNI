@@ -14,7 +14,7 @@ class Api::SoumissionImportsController < ApplicationController
 
     service = extractor.new(file.read)
     items = service.extract
-    render json: { items: price_items(items), truncated: service.truncated ? true : false }
+    render json: { items: price_items(items), truncated: service.truncated ? true : false, ignored_highlights: service.ignored_count.to_i }
   rescue SoumissionExtractorService::ExtractionError => e
     render json: { error: e.message }, status: :unprocessable_entity
   rescue StandardError => e

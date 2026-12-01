@@ -80,3 +80,5 @@ gem "webpush"
 gem "anthropic"
 
 gem "caxlsx", "~> 4.5"
+
+gem "pdf-reader", "~> 2.16"
