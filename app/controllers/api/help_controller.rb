@@ -1,8 +1,7 @@
-# Assistant d'aide et d'assistance technique (chat « 💬 Aide »). Environnement test « Développement »
-# uniquement pour l'instant ; limité à 40 messages par heure et par utilisateur.
+# Assistant d'aide et d'assistance technique (chat « 💬 Aide »), en production pour tout utilisateur
+# connecté (require_login hérité) ; limité à 40 messages par heure et par utilisateur.
 class Api::HelpController < ApplicationController
   skip_before_action :verify_authenticity_token
-  before_action :require_dev_mode
   RATE_LIMIT = 40
 
   def chat
@@ -33,10 +32,5 @@ class Api::HelpController < ApplicationController
     count = Rails.cache.increment(key, 1, expires_in: 1.hour)
     count ||= (Rails.cache.write(key, 1, expires_in: 1.hour) && 1)
     count.to_i > RATE_LIMIT
-  end
-
-  def require_dev_mode
-    return if Api::TestProfilesController.dev_mode?(session, current_user)
-    render json: { error: "Réservé à l'environnement test." }, status: :forbidden
   end
 end

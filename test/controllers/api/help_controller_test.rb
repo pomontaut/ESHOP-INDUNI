@@ -9,15 +9,16 @@ class Api::HelpControllerTest < ActionDispatch::IntegrationTest
 
   teardown { ENV["ANTHROPIC_API_KEY"] = @key if @key }
 
-  test "réservé à l'environnement Développement" do
+  test "ouvert à tout utilisateur connecté, pas aux anonymes" do
+    delete logout_url
     post "/api/help/chat", params: { message: "bonjour" }, as: :json
-    assert_response :forbidden
-    post "/api/help/ticket", params: { summary: "x" }, as: :json
-    assert_response :forbidden
+    assert_includes [ 302, 401 ], response.status
+    post login_url, params: { email: users(:two).email, password: "password123" }
+    post "/api/help/chat", params: { message: "Comment ajouter un article au panier ?" }, as: :json
+    assert_response :success
   end
 
   test "sans clé API : repli sur la base de connaissances" do
-    post api_test_profile_url, params: { profile: "Développement" }
     post "/api/help/chat", params: { message: "Comment passer en enlèvement au dépôt ?" }, as: :json
     assert_response :success
     d = JSON.parse(response.body)
@@ -26,19 +27,16 @@ class Api::HelpControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "question hors base : propose le support, sans inventer" do
-    post api_test_profile_url, params: { profile: "Développement" }
     post "/api/help/chat", params: { message: "zzzxqv wwwyyy" }, as: :json
     assert_match(/support/i, JSON.parse(response.body)["reply"])
   end
 
   test "message vide refusé" do
-    post api_test_profile_url, params: { profile: "Développement" }
     post "/api/help/chat", params: { message: "  " }, as: :json
     assert_response :unprocessable_entity
   end
 
   test "ticket support : e-mail avec la conversation, reply-to = l'utilisateur" do
-    post api_test_profile_url, params: { profile: "Développement" }
     post "/api/help/ticket", params: { summary: "Panier bloqué", details: "Erreur au clic", screen: "panier",
                                        history: [ { role: "user", content: "Mon panier ne s'ouvre pas" }, { role: "assistant", content: "Rechargez la page." } ] }, as: :json
     assert_response :success
@@ -50,7 +48,6 @@ class Api::HelpControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "avec clé API : l'outil create_support_ticket envoie l'e-mail" do
-    post api_test_profile_url, params: { profile: "Développement" }
     ENV["ANTHROPIC_API_KEY"] = "k"
     Block = Struct.new(:type, :text, :id, :name, :input) unless defined?(Block)
     calls = 0

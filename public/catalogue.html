@@ -700,7 +700,8 @@ function render(){const q=document.getElementById('searchBox').value.trim().toLo
 const NEWS_DAYS=21;
 const NEWS_INDUNI=[
   {from:'2026-11-20',text:"📄 Nouveau contrat Albanese 2026-2027 : les conditions d'achat Induni sont appliquées dans l'e-shop"},
-  {from:'2026-11-20',text:"💡 Nouveauté : suggestions « article + 1 » à l'ajout au panier (article associé proposé, jamais ajouté sans votre clic)"}
+  {from:'2026-11-20',text:"💡 Nouveauté : suggestions « article + 1 » à l'ajout au panier (article associé proposé, jamais ajouté sans votre clic)"},
+  {from:'2026-12-01',text:"💬 Nouveau : un assistant (bouton « Aide », en bas à droite) répond à vos questions d'utilisation de l'e-shop et vous aide en cas de problème technique"}
 ];
 function newsActiveInduni(now){const t=(now||new Date()).getTime();return NEWS_INDUNI.filter(n=>{const s=new Date(n.from+'T00:00:00').getTime();return t>=s&&t<s+NEWS_DAYS*86400000;});}
 function newsTickerHtml(){const L=newsActiveInduni();if(!L.length)return '';const items=L.map(n=>`<span class="newsItem">${esc(n.text)}</span>`).join('');const dur=Math.max(40,Math.round(items.replace(/<[^>]+>/g,'').length/5));return `<div class="newsTicker" role="region" aria-label="Informations"><span class="newsTag">INFOS</span><div class="newsViewport"><div class="newsTrack" style="--newsDur:${dur}s">${items}${items}</div></div></div>`;}
@@ -4605,8 +4606,9 @@ Promise.all([
     if(typeof smartBuyInit==='function') smartBuyInit();
     if(typeof voiceInputInit==='function') voiceInputInit();
     }
-    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit(); if(perms.dev_mode&&typeof hlpInit==='function') hlpInit();
+    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
   }
+  if(typeof hlpInit==='function') hlpInit(); // assistant d'aide : tous les utilisateurs
   if(perms.admin||perms.can_create_users) document.getElementById('adminNavLink').style.display='inline-flex';
   if(perms.admin) document.getElementById('adminChantiersNavLink').style.display='inline-flex';
   if(perms.admin) document.getElementById('adminSuppliersNavLink').style.display='inline-flex';
@@ -6543,19 +6545,19 @@ async function pickupTimeUpdateInduni(){
 }
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='chantier'){_pkKey='';pickupTimeUpdateInduni();}});
 
-/* ---------- Assistant d'aide et d'assistance technique (chat « 💬 Aide », environnement test) ---------- */
+/* ---------- Assistant d'aide et d'assistance technique (chat « 💬 Aide », tous les utilisateurs) ---------- */
 let HLP_MSGS=[],HLP_BUSY=false,HLP_INIT=false;
 function hlpScreen(){try{return [(typeof state!=='undefined'&&state&&state.view)||'accueil',(typeof cart!=='undefined'&&cart.length)?'panier '+cartSupplier():''].filter(Boolean).join(' · ');}catch(e){return '';}}
 function hlpHtml(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');}
 function hlpInit(){
   if(HLP_INIT||document.getElementById('hlpBtn'))return;HLP_INIT=true;
   try{HLP_MSGS=JSON.parse(sessionStorage.getItem('hlpMsgs')||'[]');if(!Array.isArray(HLP_MSGS))HLP_MSGS=[];}catch(e){HLP_MSGS=[];}
-  const b=document.createElement('button');b.id='hlpBtn';b.type='button';b.title='Aide et assistance (test)';b.setAttribute('translate','no');
+  const b=document.createElement('button');b.id='hlpBtn';b.type='button';b.title='Aide et assistance technique';b.setAttribute('translate','no');
   b.style.cssText='position:fixed;right:14px;bottom:34px;z-index:9000;border:0;border-radius:999px;background:#0b4f9c;color:#fff;font-weight:800;padding:10px 16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)';
-  b.textContent='💬 Aide 🧪';b.onclick=hlpToggle;document.body.appendChild(b);
+  b.textContent='💬 Aide';b.onclick=hlpToggle;document.body.appendChild(b);
   const p=document.createElement('div');p.id='hlpPanel';p.setAttribute('translate','no');
   p.style.cssText='display:none;position:fixed;right:14px;bottom:84px;z-index:9001;width:370px;max-width:calc(100vw - 28px);height:520px;max-height:calc(100vh - 90px);background:#fff;border:1px solid #cfd8e6;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);flex-direction:column;overflow:hidden';
-  p.innerHTML='<div style="background:#0c1d34;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center"><b>💬 Assistant e-shop <span style="font-size:11px;font-weight:400;opacity:.8">(test)</span></b><button type="button" onclick="hlpToggle()" style="border:0;background:none;color:#fff;font-size:18px;cursor:pointer">✕</button></div>'
+  p.innerHTML='<div style="background:#0c1d34;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center"><b>💬 Assistant e-shop</b><button type="button" onclick="hlpToggle()" style="border:0;background:none;color:#fff;font-size:18px;cursor:pointer">✕</button></div>'
    +'<div id="hlpLog" style="flex:1;overflow:auto;padding:10px;font-size:13px;background:#f6f8fb"></div>'
    +'<div id="hlpTicket" style="display:none;padding:8px 10px;border-top:1px solid #dde3ec;background:#fff7e8"><div style="font-size:12px;font-weight:700;margin-bottom:4px">Décrivez le problème pour le support :</div><textarea id="hlpTicketText" rows="3" style="width:100%;font-size:13px;box-sizing:border-box" placeholder="Ce que vous faisiez, le message affiché…"></textarea><div style="display:flex;gap:6px;margin-top:4px"><button type="button" onclick="hlpSendTicket()" class="add" style="width:auto;padding:5px 12px">📧 Envoyer au support</button><button type="button" onclick="hlpShowTicket(false)" style="border:0;background:none;cursor:pointer;color:#697386">Annuler</button></div></div>'
    +'<div style="padding:8px 10px;border-top:1px solid #dde3ec;display:flex;gap:6px"><input id="hlpInput" type="text" maxlength="2000" placeholder="Posez votre question…" style="flex:1;font-size:13px;padding:6px" onkeydown="if(event.key===\'Enter\')hlpSend()"><button type="button" onclick="hlpSend()" class="add" style="width:auto;padding:6px 12px">Envoyer</button></div>'

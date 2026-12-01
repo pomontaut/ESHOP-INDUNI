@@ -589,7 +589,7 @@ fournisseurs, usage interne.
 Bandeau déroulant « INFOS » juste au-dessus du titre « Catalogues Achats Induni » (`newsTickerHtml()` dans `renderHome()`, liste `NEWS_INDUNI` =
 `{from:'AAAA-MM-JJ', text}` dans `catalogue.html`). Chaque annonce s'affiche **21 jours** (`NEWS_DAYS`) à partir de `from`, puis disparaît seule ; le bandeau
 entier disparaît quand il n'y a plus d'annonce active. Survol = pause, `prefers-reduced-motion` = texte fixe. **Nouvelle annonce = une ligne dans
-`NEWS_INDUNI`** (supprimer les lignes échues à l'occasion). Règle éditoriale : uniquement nouveaux contrats et nouvelles fonctionnalités (jamais de nouvelles références/catalogues), textes courts, rien de confidentiel (pas de droits/profils ni de conditions détaillées). Annonces du 20.11.2026 : contrat Albanese 2026-27, suggestions « article + 1 ».
+`NEWS_INDUNI`** (supprimer les lignes échues à l'occasion). Règle éditoriale : uniquement nouveaux contrats et nouvelles fonctionnalités (jamais de nouvelles références/catalogues), textes courts, rien de confidentiel (pas de droits/profils ni de conditions détaillées). Annonces du 20.11.2026 : contrat Albanese 2026-27, suggestions « article + 1 » ; du 01.12.2026 : assistant « Aide ».
 
 ## Temps d'enlèvement aller-retour (environnement test « Développement » uniquement)
 
@@ -604,16 +604,15 @@ dépôt non renseignée ». Attention : l'adresse de la fiche HG COMMERCIALE est
 (`smartWithContext(...,pickup)`), temps affiché dans le groupe (`smartLoadPickupTimes`), `pickup:true` envoyé à `/api/orders`, date = « Enlèvement ». Pas encore fait : case « Enlèvement » pour les autres fournisseurs,
 coût horaire de l'enlèvement dans l'optimiseur (l'enlèvement est choisi à la main, jamais décidé par l'optimiseur). Pour ouvrir à tous : retirer `require_dev_mode` et le test `perms.dev_mode`.
 
-## Assistant d'aide et d'assistance technique (chat « 💬 Aide », environnement test « Développement » uniquement)
+## Assistant d'aide et d'assistance technique (chat « 💬 Aide », production, tous les utilisateurs)
 
-Bouton flottant bas-droite (`hlpInit()`, dernier `<script>` de `catalogue.html`, préfixe `hlp*`, appelé si `perms.dev_mode`) → panneau de chat.
-`POST /api/help/chat` (`Api::HelpController`, 403 hors dev_mode, 40 messages/heure/utilisateur) → `HelpAssistant` : API Claude
+Bouton flottant bas-droite (`hlpInit()`, dernier `<script>` de `catalogue.html`, préfixe `hlp*`, appelé pour tout utilisateur connecté) → panneau de chat.
+`POST /api/help/chat` (`Api::HelpController`, utilisateur connecté, 40 messages/heure/utilisateur) → `HelpAssistant` : API Claude
 (`ANTHROPIC_API_KEY`, modèle `HELP_ASSISTANT_MODEL`) ancrée UNIQUEMENT dans `app/services/help_assistant/knowledge.md` (base d'aide en français :
-**la mettre à jour à chaque changement d'usage**), sans accès aux prix ni aux commandes ; sans clé ou en cas d'erreur : repli = 2 sections les plus proches de la
-question. Historique côté navigateur (`sessionStorage`), 12 derniers messages envoyés avec l'écran courant (`hlpScreen`). Assistance technique : outil
-`create_support_ticket` (si l'utilisateur est d'accord) ou lien « 🛟 Contacter le support » (`POST /api/help/ticket`) → `HelpMailer#ticket` vers `SUPPORT_EMAIL`
-(défaut pomontaut@induni.ch), reply-to = utilisateur, avec la conversation. Pour ouvrir à tous : retirer `require_dev_mode` et le test `perms.dev_mode`
-(afficher alors le bouton à tous les profils et relire la base d'aide : retirer les mentions « version test »).
+**la mettre à jour à chaque changement d'usage**, signaler « version test » pour les fonctions réservées au mode Développement), sans accès aux prix ni aux commandes ;
+sans clé ou en cas d'erreur : repli = 2 sections les plus proches de la question. Historique côté navigateur (`sessionStorage`), 12 derniers messages envoyés avec
+l'écran courant (`hlpScreen`). Assistance technique : outil `create_support_ticket` (si l'utilisateur est d'accord) ou lien « 🛟 Contacter le support »
+(`POST /api/help/ticket`) → `HelpMailer#ticket` vers `SUPPORT_EMAIL` (défaut pomontaut@induni.ch), reply-to = utilisateur, avec la conversation.
 
 ## Deploy workflow (always follow this exact sequence)
 
