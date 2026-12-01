@@ -6228,14 +6228,7 @@ function indDraw(){
     if(!soumOpen[i]) return '';
     return `<div style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#f8fafc"><div style="display:flex;gap:6px"><input id="soumQ${i}" value="${esc(soumOpen[i].q)}" oninput="soumSearchInput(${i},this.value)" placeholder="Chercher dans l'e-shop…" style="flex:1;min-width:180px;border:1px solid var(--line);border-radius:8px;padding:6px 10px"><button class="miniBtn gray" onclick="soumSearchClose(${i})">Fermer</button></div><div id="soumRes${i}" style="margin-top:8px"></div></div>`;
   }
-  function soumDraw(){
-    const el=document.getElementById('soumBody'); if(!el||!soumItems.length) return;
-    const rows=soumItems.map((it,i)=>({it,i})).filter(({it})=>soumFilter==='all'||it.status===soumFilter);
-    let total=0, nb=0; soumItems.forEach((it,i)=>{const c=cur(i); if(c&&c.total!=null){total+=c.total;nb++;}});
-    const flt=[['all','Toutes'],['chiffre','Chiffrées'],['a_valider','À valider'],['a_demander','À demander']].map(([k,l])=>`<button class="miniBtn ${soumFilter===k?'':'gray'}" onclick="soumFilter_('${k}')">${l} (${soumItems.filter(x=>k==='all'||x.status===k).length})</button>`).join(' ');
-    el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">${flt}</div>
-    <div style="overflow-x:auto"><table class="dashTable"><thead><tr><th>Pos.</th><th>Position détectée (soumission)</th><th>Qté</th><th>Type</th><th>Article proposé</th><th>PU</th><th>Total</th><th>Statut</th><th></th></tr></thead><tbody>`+
-    rows.map(({it,i})=>{
+  function soumRow(it,i){
       const c=cur(i), cands=it.candidates||[], custom=soumCustom[i];
       const opts=(custom?`<option value="custom" selected>★ Choix manuel : ${esc(custom.supplier)} · ${esc(custom.reference)} · ${esc(custom.name)}</option>`:'')+cands.map((x,k)=>`<option value="${k}" ${!custom&&(soumPick[i]||0)===k&&soumPick[i]!==-1?'selected':''}>${esc(x.supplier)} · ${esc(x.reference)} · ${esc(x.name)}${x.learned?' ★':''} (${Math.round(x.score*100)}%)</option>`).join('')+`<option value="-1" ${soumPick[i]===-1?'selected':''}>— aucun —</option>`;
       const sel=(cands.length||custom)?`<select onchange="soumSelect(${i},this.value)" style="max-width:340px">${opts}</select>`:'<span class="muted">Aucun article trouvé</span>';
@@ -6243,7 +6236,15 @@ function indDraw(){
       const tot=!c?'':c.confidential?'🔒':(c.total!=null?money(c.total):(c.prix!=null?'<span title="Unité différente de la soumission" style="color:#b26a00">unité ?</span>':''));
       const st=ST[it.status]||ST.a_demander;
       return `<tr><td>${esc(it.pos||'')}</td><td style="min-width:360px">${esc(it.designation||'')}<div class="muted" style="font-size:11px">${esc(it.chapter||'')}${it.cfc?' · CFC '+esc(it.cfc):''}</div><div class="soumPdfBox" data-i="${i}" id="soumPdf${i}" style="margin-top:6px">${prevHtml(i)}</div></td><td>${it.quantity!=null?esc(String(it.quantity)):''} ${esc(it.unit||'')}</td><td>${it.highlight==='jaune'?'🟨 fourniture':'🟦 fourn. + pose'}</td><td style="min-width:300px">${sel}${previewArticle(i,c)}<div style="margin-top:6px"><button class="miniBtn gray" onclick="soumSearchOpen(${i})">🔍 Autre article</button></div>${searchPanel(i)}</td><td>${pu}</td><td>${tot}</td><td><span style="color:${st[1]};font-weight:800;white-space:nowrap">${st[0]}</span></td><td style="white-space:nowrap">${c?`<button class="miniBtn" title="Valider ce rapprochement" onclick="soumLearn(${i},'confirmed')">✓</button> <button class="miniBtn gray" title="Refuser : ne plus proposer" onclick="soumLearn(${i},'rejected')">✗</button>`:''}</td></tr>`;
-    }).join('')+`</tbody></table></div><p style="margin-top:10px"><b>Total chiffré (articles retenus) : CHF ${money(total)}</b> <span class="muted">· ${nb} ligne(s) sur ${soumItems.length} — hors transport, hors lignes à demander, hors prix confidentiels</span></p>`;
+    }
+  function soumDraw(){
+    const el=document.getElementById('soumBody'); if(!el||!soumItems.length) return;
+    const rows=soumItems.map((it,i)=>({it,i})).filter(({it})=>soumFilter==='all'||it.status===soumFilter);
+    let total=0, nb=0; soumItems.forEach((it,i)=>{const c=cur(i); if(c&&c.total!=null){total+=c.total;nb++;}});
+    const flt=[['all','Toutes'],['chiffre','Chiffrées'],['a_valider','À valider'],['a_demander','À demander']].map(([k,l])=>`<button class="miniBtn ${soumFilter===k?'':'gray'}" onclick="soumFilter_('${k}')">${l} (${soumItems.filter(x=>k==='all'||x.status===k).length})</button>`).join(' ');
+    el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">${flt}</div>
+    <div style="overflow-x:auto"><table class="dashTable"><thead><tr><th>Pos.</th><th>Position détectée (soumission)</th><th>Qté</th><th>Type</th><th>Article proposé</th><th>PU</th><th>Total</th><th>Statut</th><th></th></tr></thead><tbody>`+
+    (()=>{let g=null;return rows.map(({it,i})=>{const h=(it.group&&it.group!==g)?(g=it.group,`<tr><td colspan="9" style="background:#eef2f7;font-weight:800">${esc(it.group)} <span class="muted" style="font-weight:400">· ${rows.filter(r=>r.it.group===it.group).length} position(s), chacune gardée séparément</span></td></tr>`):'';return h+soumRow(it,i);}).join('');})()+`</tbody></table></div><p style="margin-top:10px"><b>Total chiffré (articles retenus) : CHF ${money(total)}</b> <span class="muted">· ${nb} ligne(s) sur ${soumItems.length} — hors transport, hors lignes à demander, hors prix confidentiels</span></p>`;
     soumOpenRefresh(); soumObserve();
   }
   function soumOpenRefresh(){ Object.keys(soumOpen).forEach(i=>soumDrawResults(parseInt(i,10))); }

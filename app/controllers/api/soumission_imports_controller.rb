@@ -14,7 +14,7 @@ class Api::SoumissionImportsController < ApplicationController
 
     service = extractor.new(file.read)
     items = service.extract
-    render json: { items: price_items(items), truncated: service.truncated ? true : false, ignored_highlights: service.ignored_count.to_i }
+    render json: { items: price_items(SoumissionGrouper.call(items)), truncated: service.truncated ? true : false, ignored_highlights: (service.respond_to?(:ignored_count) ? service.ignored_count.to_i : 0) }
   rescue SoumissionExtractorService::ExtractionError => e
     render json: { error: e.message }, status: :unprocessable_entity
   rescue StandardError => e
@@ -25,7 +25,7 @@ class Api::SoumissionImportsController < ApplicationController
 
   # Re-chiffre des lignes déjà extraites (après correction d'une désignation, par exemple).
   def price
-    lines = Array(params[:lines]).map { |l| l.permit(:pos, :page, :designation, :quantity, :unit, :cfc, :chapter, :highlight).to_h.symbolize_keys }
+    lines = Array(params[:lines]).map { |l| l.permit(:pos, :page, :designation, :quantity, :unit, :cfc, :chapter, :highlight, :group).to_h.symbolize_keys }
     render json: { items: price_items(lines) }
   end
 
