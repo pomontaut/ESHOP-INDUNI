@@ -45,12 +45,15 @@ class Api::PickupEstimatesControllerTest < ActionDispatch::IntegrationTest
     ENV["GOOGLE_MAPS_API_KEY"] = "k"
     calls = []
     PickupEstimate.singleton_class.alias_method :orig_drive, :drive_seconds
-    PickupEstimate.define_singleton_method(:drive_seconds) { |from, to, at| calls << at; calls.size == 1 ? 1200 : 1500 }
+    PickupEstimate.define_singleton_method(:drive_seconds) { |from, to, at| calls << at; calls.size == 1 ? [ 1200, 15_400 ] : [ 1500, 15_400 ] }
     get "/api/pickup_estimate", params: { supplier: @supplier.name, chantier: @chantier.nom }
     d = JSON.parse(response.body)
     assert_equal "google_traffic", d["source"]
     assert_equal [ 20, 25, 60 ], [ d["aller_min"], d["retour_min"], d["total_min"] ]
     assert_in_delta 35 * 60, calls[1] - calls[0], 2
+    assert_equal 15.4, d["distance_km"]
+    assert_equal "Rue du Dépôt 1, 1200 Genève", d["depot_address"]
+    assert_equal "Rue du Chantier 5, 1227 Carouge", d["chantier_address"]
   ensure
     ENV.delete("GOOGLE_MAPS_API_KEY")
     PickupEstimate.singleton_class.alias_method :drive_seconds, :orig_drive

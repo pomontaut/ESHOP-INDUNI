@@ -5201,7 +5201,7 @@ async function smartLoadPickupTimes(){
       const r=await fetch('/api/pickup_estimate?supplier='+encodeURIComponent(sup)+'&chantier='+encodeURIComponent(ch),{credentials:'same-origin'});
       const d=await r.json();
       if(!r.ok){out.textContent='⏱ '+(d.error||'Temps d\'enlèvement indisponible.');continue;}
-      SMART_PK_TIME[key]=`⏱ <b>≈ ${pickupTimeFmtInduni(d.total_min)}</b> (aller ${d.aller_min} min + chargement ${d.chargement_min} min + retour ${d.retour_min} min) <small style="color:#64748b">${d.source==='google_traffic'?'· trafic actuel':'· estimation sans trafic'}</small>`;
+      SMART_PK_TIME[key]=pickupTimeHtmlInduni(d);
       out.innerHTML=SMART_PK_TIME[key];
     }catch(e){out.textContent='⏱ Temps d\'enlèvement indisponible.';}
   }
@@ -6517,6 +6517,13 @@ function indDraw(){
 })();
 /* ---------- Temps d'enlèvement (aller + chargement + retour), environnement test ---------- */
 let _pkKey='',_pkSeq=0;
+function pickupTimeHtmlInduni(d){
+  const live=d.source==='google_traffic';
+  return `<div>📍 <b>${esc(d.depot_address)}</b> → <b>${esc(d.chantier_address)}</b></div>`
+   +`<div>🚚 Dépôt → chantier : <b>${d.aller_min} min</b> · ${String(d.distance_km).replace('.',',')} km <small style="color:#64748b">${live?'(trafic actuel)':'(estimation sans trafic)'}</small></div>`
+   +`<div>⏱ Enlèvement complet, chargement inclus : <b>≈ ${pickupTimeFmtInduni(d.total_min)}</b></div>`
+   +`<div style="font-size:11.5px;color:#64748b">aller ${d.aller_min} min + chargement au dépôt ${d.chargement_min} min + retour ${d.retour_min} min</div>`;
+}
 function pickupTimeFmtInduni(min){const h=Math.floor(min/60),m=min%60;return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`;}
 async function pickupTimeUpdateInduni(){
   const el=document.getElementById('pickupTimeLine');if(!el)return;
@@ -6533,7 +6540,7 @@ async function pickupTimeUpdateInduni(){
     const d=await r.json();if(seq!==_pkSeq)return;
     if(!r.ok){el.textContent='⏱ '+(d.error||'Temps d\'enlèvement indisponible.');_pkKey='';return;}
     const live=d.source==='google_traffic';
-    el.innerHTML=`⏱ <b>Enlèvement : ≈ ${pickupTimeFmtInduni(d.total_min)}</b> (aller ${d.aller_min} min + chargement ${d.chargement_min} min + retour ${d.retour_min} min) <small style="color:#64748b">${live?'· trafic actuel':'· estimation sans trafic'}</small>`;
+    el.innerHTML=pickupTimeHtmlInduni(d);
   }catch(e){if(seq===_pkSeq){el.textContent='⏱ Temps d\'enlèvement indisponible.';_pkKey='';}}
 }
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='chantier'){_pkKey='';pickupTimeUpdateInduni();}});
