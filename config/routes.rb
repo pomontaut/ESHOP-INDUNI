@@ -21,6 +21,7 @@ Rails.application.routes.draw do
     end
     resources :products, only: [ :index ]
     get "hgc_stock/:article", to: "hgc_stock#show", as: :hgc_stock
+    get "pickup_estimate", to: "pickup_estimates#show", as: :pickup_estimate
     resources :devis_imports, only: [ :create ] do
       collection { post :confirm_products; post :equivalent; get :fournisseurs }
     end

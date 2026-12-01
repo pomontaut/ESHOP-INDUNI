@@ -92,6 +92,16 @@
         </div>
       </div>
 
+      <%# ── Dépôt d'enlèvement ── %>
+      <div class="card shadow-sm mb-3">
+        <div class="card-header fw-bold" style="background:#0c1d34;color:white;">🏭 Dépôt d'enlèvement</div>
+        <div class="card-body p-4">
+          <%= f.label :depot_address, "Adresse du dépôt (là où l'on vient chercher la marchandise)", class: "form-label fw-semibold" %>
+          <%= f.text_field :depot_address, class: "form-control", placeholder: "ex. Rue de l'Industrie 12, 1217 Meyrin" %>
+          <div class="form-text">Sert à estimer le temps aller-retour affiché dans le panier lorsque « Enlèvement » est coché (environnement test). Rue, numéro, NPA et localité.</div>
+        </div>
+      </div>
+
       <%# ── Responsable achat ── %>
       <div class="card shadow-sm mb-4">
         <div class="card-header fw-bold" style="background:#0c1d34;color:white;">🧑‍💼 Responsable achat</div>

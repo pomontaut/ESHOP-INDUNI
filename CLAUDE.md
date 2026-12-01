@@ -591,6 +591,18 @@ Bandeau déroulant « INFOS » juste au-dessus du titre « Catalogues Achats Ind
 entier disparaît quand il n'y a plus d'annonce active. Survol = pause, `prefers-reduced-motion` = texte fixe. **Nouvelle annonce = une ligne dans
 `NEWS_INDUNI`** (supprimer les lignes échues à l'occasion). Règle éditoriale : uniquement nouveaux contrats et nouvelles fonctionnalités (jamais de nouvelles références/catalogues), textes courts, rien de confidentiel (pas de droits/profils ni de conditions détaillées). Annonces du 20.11.2026 : contrat Albanese 2026-27, suggestions « article + 1 ».
 
+## Temps d'enlèvement aller-retour (environnement test « Développement » uniquement)
+
+Case « Enlèvement » du panier (HG COMMERCIALE et Matériel Induni seulement, `hgcPickup()`) : sous la case, ligne `#pickupTimeLine`
+(`pickupTimeUpdateInduni()`, dernier `<script>`) = « ≈ 1 h 10 (aller + chargement 15 min + retour) », affichée seulement si `perms.dev_mode`
+et un chantier est choisi. `GET /api/pickup_estimate?supplier=&chantier=` (`Api::PickupEstimatesController`, 403 hors dev_mode ; l'adresse du
+chantier est relue en base parmi `Chantier.visible_to`, jamais prise du navigateur). Calcul dans `PickupEstimate` : géocodage geo.admin.ch (sans clé,
+cache 30 j) ; si `GOOGLE_MAPS_API_KEY` est définie → Google Routes `TRAFFIC_AWARE` (aller = trafic actuel, retour = prévisionnel à l'heure d'arrivée au
+dépôt + chargement), sinon estimation SANS trafic (ligne droite × 1.35 / 50 km/h [H], libellée « estimation sans trafic »). Chargement = 15 min
+(`PickupEstimate::LOADING_MINUTES`). Adresse du dépôt = `Supplier#depot_address` (Admin > Fournisseurs > « Dépôt d'enlèvement », à saisir : vide = « adresse du
+dépôt non renseignée »). Informatif : n'entre ni dans le prix ni dans la commande. Pas encore fait : case « Enlèvement » pour les autres fournisseurs,
+coût horaire de l'enlèvement dans la sélection multi-fournisseurs. Pour ouvrir à tous : retirer `require_dev_mode` et le test `perms.dev_mode`.
+
 ## Deploy workflow (always follow this exact sequence)
 
 **Déploiement automatique** : une fois les vérifications faites, déployer sur `main` sans attendre de « pousse »/« déploie » du propriétaire — sauf si une validation de sa part est nécessaire (choix ambigu, action risquée ou irréversible, données à confirmer).
