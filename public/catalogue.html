@@ -4605,7 +4605,7 @@ Promise.all([
     if(typeof smartBuyInit==='function') smartBuyInit();
     if(typeof voiceInputInit==='function') voiceInputInit();
     }
-    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
+    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit(); if(perms.dev_mode&&typeof hlpInit==='function') hlpInit();
   }
   if(perms.admin||perms.can_create_users) document.getElementById('adminNavLink').style.display='inline-flex';
   if(perms.admin) document.getElementById('adminChantiersNavLink').style.display='inline-flex';
@@ -6542,6 +6542,60 @@ async function pickupTimeUpdateInduni(){
   }catch(e){if(seq===_pkSeq){el.textContent='⏱ Temps d\'enlèvement indisponible.';_pkKey='';}}
 }
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='chantier'){_pkKey='';pickupTimeUpdateInduni();}});
+
+/* ---------- Assistant d'aide et d'assistance technique (chat « 💬 Aide », environnement test) ---------- */
+let HLP_MSGS=[],HLP_BUSY=false,HLP_INIT=false;
+function hlpScreen(){try{return [(typeof state!=='undefined'&&state&&state.view)||'accueil',(typeof cart!=='undefined'&&cart.length)?'panier '+cartSupplier():''].filter(Boolean).join(' · ');}catch(e){return '';}}
+function hlpHtml(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');}
+function hlpInit(){
+  if(HLP_INIT||document.getElementById('hlpBtn'))return;HLP_INIT=true;
+  try{HLP_MSGS=JSON.parse(sessionStorage.getItem('hlpMsgs')||'[]');if(!Array.isArray(HLP_MSGS))HLP_MSGS=[];}catch(e){HLP_MSGS=[];}
+  const b=document.createElement('button');b.id='hlpBtn';b.type='button';b.title='Aide et assistance (test)';b.setAttribute('translate','no');
+  b.style.cssText='position:fixed;right:14px;bottom:34px;z-index:9000;border:0;border-radius:999px;background:#0b4f9c;color:#fff;font-weight:800;padding:10px 16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+  b.textContent='💬 Aide 🧪';b.onclick=hlpToggle;document.body.appendChild(b);
+  const p=document.createElement('div');p.id='hlpPanel';p.setAttribute('translate','no');
+  p.style.cssText='display:none;position:fixed;right:14px;bottom:84px;z-index:9001;width:370px;max-width:calc(100vw - 28px);height:520px;max-height:calc(100vh - 90px);background:#fff;border:1px solid #cfd8e6;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);flex-direction:column;overflow:hidden';
+  p.innerHTML='<div style="background:#0c1d34;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center"><b>💬 Assistant e-shop <span style="font-size:11px;font-weight:400;opacity:.8">(test)</span></b><button type="button" onclick="hlpToggle()" style="border:0;background:none;color:#fff;font-size:18px;cursor:pointer">✕</button></div>'
+   +'<div id="hlpLog" style="flex:1;overflow:auto;padding:10px;font-size:13px;background:#f6f8fb"></div>'
+   +'<div id="hlpTicket" style="display:none;padding:8px 10px;border-top:1px solid #dde3ec;background:#fff7e8"><div style="font-size:12px;font-weight:700;margin-bottom:4px">Décrivez le problème pour le support :</div><textarea id="hlpTicketText" rows="3" style="width:100%;font-size:13px;box-sizing:border-box" placeholder="Ce que vous faisiez, le message affiché…"></textarea><div style="display:flex;gap:6px;margin-top:4px"><button type="button" onclick="hlpSendTicket()" class="add" style="width:auto;padding:5px 12px">📧 Envoyer au support</button><button type="button" onclick="hlpShowTicket(false)" style="border:0;background:none;cursor:pointer;color:#697386">Annuler</button></div></div>'
+   +'<div style="padding:8px 10px;border-top:1px solid #dde3ec;display:flex;gap:6px"><input id="hlpInput" type="text" maxlength="2000" placeholder="Posez votre question…" style="flex:1;font-size:13px;padding:6px" onkeydown="if(event.key===\'Enter\')hlpSend()"><button type="button" onclick="hlpSend()" class="add" style="width:auto;padding:6px 12px">Envoyer</button></div>'
+   +'<div style="padding:0 10px 8px;font-size:11px"><a href="#" onclick="hlpShowTicket(true);return false" style="color:#0b4f9c">🛟 Contacter le support</a> · <a href="#" onclick="hlpReset();return false" style="color:#697386">Nouvelle conversation</a></div>';
+  document.body.appendChild(p);hlpRender();
+}
+function hlpToggle(){const p=document.getElementById('hlpPanel');if(!p)return;const open=p.style.display!=='flex';p.style.display=open?'flex':'none';if(open){hlpRender();const i=document.getElementById('hlpInput');if(i)i.focus();}}
+function hlpSave(){try{sessionStorage.setItem('hlpMsgs',JSON.stringify(HLP_MSGS.slice(-30)));}catch(e){}}
+function hlpReset(){HLP_MSGS=[];hlpSave();hlpRender();}
+function hlpShowTicket(on){const t=document.getElementById('hlpTicket');if(t)t.style.display=on?'block':'none';}
+function hlpRender(){
+  const log=document.getElementById('hlpLog');if(!log)return;
+  const chips=['Comment ajouter un article au panier ?','Comment passer en enlèvement au dépôt ?',"Un catalogue n'apparaît pas","Le fournisseur n'a pas reçu ma commande"];
+  let h=HLP_MSGS.map(m=>m.role==='user'?`<div style="text-align:right;margin:6px 0"><span style="display:inline-block;background:#0b4f9c;color:#fff;border-radius:12px 12px 2px 12px;padding:6px 10px;max-width:85%;text-align:left">${hlpHtml(m.content)}</span></div>`:`<div style="margin:6px 0"><span style="display:inline-block;background:#fff;border:1px solid #dde3ec;border-radius:12px 12px 12px 2px;padding:6px 10px;max-width:90%">${hlpHtml(m.content)}</span></div>`).join('');
+  if(!HLP_MSGS.length)h='<div style="color:#475569;margin-bottom:8px">Bonjour, je peux vous aider à utiliser l\'e-shop (recherche, panier, bon de commande, enlèvement…) et vous orienter en cas de problème technique.</div>'+chips.map(c=>`<button type="button" onclick="hlpAsk(this.textContent)" style="display:block;width:100%;text-align:left;margin:4px 0;border:1px solid #cfd8e6;background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:12.5px">${esc(c)}</button>`).join('');
+  if(HLP_BUSY)h+='<div style="color:#697386;margin:6px 0">⏳ …</div>';
+  log.innerHTML=h;log.scrollTop=log.scrollHeight;
+}
+function hlpAsk(t){const i=document.getElementById('hlpInput');if(i)i.value=t;hlpSend();}
+async function hlpSend(){
+  const i=document.getElementById('hlpInput');const text=(i&&i.value||'').trim();if(!text||HLP_BUSY)return;
+  const history=HLP_MSGS.slice(-12);HLP_MSGS.push({role:'user',content:text});i.value='';HLP_BUSY=true;hlpRender();
+  try{
+    const r=await fetch('/api/help/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history,screen:hlpScreen()})});
+    const d=await r.json();
+    HLP_MSGS.push({role:'assistant',content:r.ok?d.reply:(d.error||'Service indisponible.')});
+    if(r.ok&&d.ticket_sent)HLP_MSGS.push({role:'assistant',content:'📧 Votre demande a été transmise au support.'});
+  }catch(e){HLP_MSGS.push({role:'assistant',content:'Connexion impossible pour le moment. Réessayez ou contactez le support.'});}
+  HLP_BUSY=false;hlpSave();hlpRender();
+}
+async function hlpSendTicket(){
+  const t=document.getElementById('hlpTicketText');const summary=(t&&t.value||'').trim();if(!summary){if(t)t.focus();return;}
+  try{
+    const r=await fetch('/api/help/ticket',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({summary:summary.slice(0,200),details:summary,history:HLP_MSGS.slice(-30),screen:hlpScreen()})});
+    const d=await r.json();
+    HLP_MSGS.push({role:'assistant',content:r.ok?'📧 Votre demande a été transmise au support. Une réponse vous parviendra par e-mail.':(d.error||'Envoi impossible pour le moment.')});
+    if(r.ok){t.value='';hlpShowTicket(false);}
+  }catch(e){HLP_MSGS.push({role:'assistant',content:'Envoi impossible pour le moment.'});}
+  hlpSave();hlpRender();
+}
 
 </script>
 <script src="/i18n_dict.js"></script><script src="/i18n_dict_categories.js"></script><script src="/i18n.js"></script></body></html>

@@ -1,0 +1,15 @@
+Demande d'assistance depuis l'e-shop Induni
+
+De : <%= [ @user.try(:first_name), @user.try(:last_name) ].compact.join(" ") %> <<%= @user.email %>>
+Fonction : <%= @user.try(:job_function).presence || "—" %><%= " (administrateur)" if @user.admin? %>
+Écran : <%= @screen.presence || "—" %>
+
+Résumé : <%= @summary %>
+
+Détails :
+<%= @details.presence || "—" %>
+
+Conversation avec l'assistant :
+<% @transcript.each do |m| %>
+<%= m[:role] == "assistant" ? "Assistant" : "Utilisateur" %> : <%= m[:content] %>
+<% end %>

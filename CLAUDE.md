@@ -604,6 +604,17 @@ dépôt non renseignée ». Attention : l'adresse de la fiche HG COMMERCIALE est
 (`smartWithContext(...,pickup)`), temps affiché dans le groupe (`smartLoadPickupTimes`), `pickup:true` envoyé à `/api/orders`, date = « Enlèvement ». Pas encore fait : case « Enlèvement » pour les autres fournisseurs,
 coût horaire de l'enlèvement dans l'optimiseur (l'enlèvement est choisi à la main, jamais décidé par l'optimiseur). Pour ouvrir à tous : retirer `require_dev_mode` et le test `perms.dev_mode`.
 
+## Assistant d'aide et d'assistance technique (chat « 💬 Aide », environnement test « Développement » uniquement)
+
+Bouton flottant bas-droite (`hlpInit()`, dernier `<script>` de `catalogue.html`, préfixe `hlp*`, appelé si `perms.dev_mode`) → panneau de chat.
+`POST /api/help/chat` (`Api::HelpController`, 403 hors dev_mode, 40 messages/heure/utilisateur) → `HelpAssistant` : API Claude
+(`ANTHROPIC_API_KEY`, modèle `HELP_ASSISTANT_MODEL`) ancrée UNIQUEMENT dans `app/services/help_assistant/knowledge.md` (base d'aide en français :
+**la mettre à jour à chaque changement d'usage**), sans accès aux prix ni aux commandes ; sans clé ou en cas d'erreur : repli = 2 sections les plus proches de la
+question. Historique côté navigateur (`sessionStorage`), 12 derniers messages envoyés avec l'écran courant (`hlpScreen`). Assistance technique : outil
+`create_support_ticket` (si l'utilisateur est d'accord) ou lien « 🛟 Contacter le support » (`POST /api/help/ticket`) → `HelpMailer#ticket` vers `SUPPORT_EMAIL`
+(défaut pomontaut@induni.ch), reply-to = utilisateur, avec la conversation. Pour ouvrir à tous : retirer `require_dev_mode` et le test `perms.dev_mode`
+(afficher alors le bouton à tous les profils et relire la base d'aide : retirer les mentions « version test »).
+
 ## Deploy workflow (always follow this exact sequence)
 
 **Déploiement automatique** : une fois les vérifications faites, déployer sur `main` sans attendre de « pousse »/« déploie » du propriétaire — sauf si une validation de sa part est nécessaire (choix ambigu, action risquée ou irréversible, données à confirmer).
