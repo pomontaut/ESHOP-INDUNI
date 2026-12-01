@@ -600,8 +600,9 @@ chantier est relue en base parmi `Chantier.visible_to`, jamais prise du navigate
 cache 30 j) ; si `GOOGLE_MAPS_API_KEY` est définie → Google Routes `TRAFFIC_AWARE` (aller = trafic actuel, retour = prévisionnel à l'heure d'arrivée au
 dépôt + chargement), sinon estimation SANS trafic (ligne droite × 1.35 / 50 km/h [H], libellée « estimation sans trafic »). Chargement = 15 min
 (`PickupEstimate::LOADING_MINUTES`). Adresse du dépôt = `Supplier#depot_address` (Admin > Fournisseurs > « Dépôt d'enlèvement », à saisir : vide = « adresse du
-dépôt non renseignée »). Informatif : n'entre ni dans le prix ni dans la commande. Pas encore fait : case « Enlèvement » pour les autres fournisseurs,
-coût horaire de l'enlèvement dans la sélection multi-fournisseurs. Pour ouvrir à tous : retirer `require_dev_mode` et le test `perms.dev_mode`.
+dépôt non renseignée »). Informatif : n'entre ni dans le prix ni dans la commande. **Sélection multi-fournisseurs** : case « 🏭 Enlèvement dépôt HGC » par commande HG COMMERCIALE (`SMART_PICKUP`, `smartSetPickup`) : coût recalculé sans transport
+(`smartWithContext(...,pickup)`), temps affiché dans le groupe (`smartLoadPickupTimes`), `pickup:true` envoyé à `/api/orders`, date = « Enlèvement ». Pas encore fait : case « Enlèvement » pour les autres fournisseurs,
+coût horaire de l'enlèvement dans l'optimiseur (l'enlèvement est choisi à la main, jamais décidé par l'optimiseur). Pour ouvrir à tous : retirer `require_dev_mode` et le test `perms.dev_mode`.
 
 ## Deploy workflow (always follow this exact sequence)
 

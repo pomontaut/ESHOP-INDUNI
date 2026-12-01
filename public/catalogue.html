@@ -4823,7 +4823,9 @@ let SMART_SEL=[];
 let SMART_FRESH=null; // Map "catalogue|article" -> produit frais (prix, unité, confidentialité)
 let SMART_PLAN=null;
 let SMART_OVERRIDE={}; // clé article -> fournisseur imposé manuellement (« modifier »)
-let SMART_DATES={};    // fournisseur -> date de livraison ISO propre à sa commande
+let SMART_DATES={};
+const SMART_PICKUP={}; // fournisseur → true : enlèvement au dépôt (HG COMMERCIALE seulement)
+const SMART_PK_TIME={}; // fournisseur|chantier → texte du temps d'enlèvement    // fournisseur -> date de livraison ISO propre à sa commande
 function smartLoad(){try{SMART_SEL=JSON.parse(localStorage.getItem(SMART_KEY)||'[]');if(!Array.isArray(SMART_SEL))SMART_SEL=[];}catch(e){SMART_SEL=[];}}
 function smartSave(){try{localStorage.setItem(SMART_KEY,JSON.stringify(SMART_SEL));}catch(e){}smartRefreshBar();}
 function smartKeyOf(p){return p.catalog+'|'+p.article;}
@@ -4904,12 +4906,13 @@ function smartChantierCanton(){const c=smartChantierObj();return c&&c.canton?c.c
 /* ---------- Coût d'un groupe fournisseur (transport inclus) ---------- */
 // transportDetailsInduni dépend d'états globaux (panier, zones, cases « grue ») :
 // on les fixe le temps du calcul puis on les restaure. Grue : jamais incluse.
-function smartWithContext(lines,fn){
+function smartWithContext(lines,fn,pickup){
   const savedCart=cart, savedCp=canplastResolvedZone, savedSo=sorevalResolvedZone;
   const crane=['hgcCrane','canplastCrane','creabetonCrane','hgcPickupToggle'].map(id=>{const e=document.getElementById(id);return e?[e,e.checked]:null;}).filter(Boolean);
   try{
     cart=lines;
     crane.forEach(([e])=>{e.checked=false;});
+    if(pickup){const pk=document.getElementById('hgcPickupToggle');if(pk)pk.checked=true;}
     // Zones inconnues : hypothèse prudente (signalée dans « points à clarifier »).
     if(!canplastResolvedZone) canplastResolvedZone={c:'zone inconnue',n:'',z:'zone inconnue (hypothèse)',t:CANPLAST_COMPARATIF_TRANSPORT};
     if(!sorevalResolvedZone||sorevalResolvedZone.outOfZone) sorevalResolvedZone=Object.assign({minutes:0,commune:'zone inconnue (hypothèse)'},SOREVAL_ZONES[SOREVAL_ZONES.length-1]);
@@ -4926,7 +4929,7 @@ function smartGroupCost(supplier,lines,chantier){
     const extra=transportLineItemsInduni(sub,supplier,true,chantier);
     const transport=extra.reduce((s,c)=>s+(Number(c.amount)||0),0);
     return {sub,extra,transport,total:sub+transport};
-  });
+  },!!SMART_PICKUP[supplier]&&supplier==='HG COMMERCIALE');
 }
 
 /* ---------- Construction des besoins et des options ---------- */
@@ -4985,7 +4988,7 @@ function smartEvaluate(needs,assign,chantier,cache){
   });
   let total=0; const out=[];
   for(const [supplier,lines] of groups){
-    const ck=supplier+'|'+lines.map(l=>smartKeyOf(l.product)+'x'+l.qty).join(',');
+    const ck=supplier+'|'+(SMART_PICKUP[supplier]?'PK|':'')+lines.map(l=>smartKeyOf(l.product)+'x'+l.qty).join(',');
     let c=cache.get(ck);
     if(!c){c=smartGroupCost(supplier,lines,chantier);cache.set(ck,c);}
     total+=c.total; out.push({supplier,lines,cost:c});
@@ -5184,6 +5187,25 @@ function smartSetQty(key,v){
   smartSave(); smartRender(true);
 }
 function smartRemove(key){delete SMART_OVERRIDE[key];SMART_SEL=SMART_SEL.filter(x=>x.key!==key);smartSave();smartRender(true);}
+function smartSetPickup(supplier,on){ if(on) SMART_PICKUP[supplier]=true; else delete SMART_PICKUP[supplier]; smartRender(true); }
+async function smartLoadPickupTimes(){
+  const ch=smartChantierNom();
+  for(const sup of Object.keys(SMART_PICKUP)){
+    const el=[...document.querySelectorAll('.smartGroup')].find(x=>x.dataset.supplier===sup);
+    const out=el&&el.querySelector('.smartPkTime'); if(!out) continue;
+    if(!ch){out.textContent='⏱ Choisissez un chantier pour estimer le temps d\'enlèvement.';continue;}
+    const key=sup+'|'+ch;
+    if(SMART_PK_TIME[key]){out.innerHTML=SMART_PK_TIME[key];continue;}
+    out.textContent='⏱ Calcul du temps d\'enlèvement…';
+    try{
+      const r=await fetch('/api/pickup_estimate?supplier='+encodeURIComponent(sup)+'&chantier='+encodeURIComponent(ch),{credentials:'same-origin'});
+      const d=await r.json();
+      if(!r.ok){out.textContent='⏱ '+(d.error||'Temps d\'enlèvement indisponible.');continue;}
+      SMART_PK_TIME[key]=`⏱ <b>≈ ${pickupTimeFmtInduni(d.total_min)}</b> (aller ${d.aller_min} min + chargement ${d.chargement_min} min + retour ${d.retour_min} min) <small style="color:#64748b">${d.source==='google_traffic'?'· trafic actuel':'· estimation sans trafic'}</small>`;
+      out.innerHTML=SMART_PK_TIME[key];
+    }catch(e){out.textContent='⏱ Temps d\'enlèvement indisponible.';}
+  }
+}
 function smartOverride(key,supplier){ if(supplier) SMART_OVERRIDE[key]=supplier; else delete SMART_OVERRIDE[key]; smartRender(true); }
 function smartResetOverrides(){ SMART_OVERRIDE={}; smartRender(true); }
 function smartSetDate(supplier,iso){ if(iso) SMART_DATES[supplier]=iso; else delete SMART_DATES[supplier]; }
@@ -5231,7 +5253,7 @@ function smartRender(keepForm){
       const sel=(all.length>1&&!conf)?`<div style="margin-top:3px"><select onchange='smartOverride(${jsAttr(l.need.key)},this.value)' style="font-size:11px;max-width:100%"><option value="">✅ Auto (optimum)</option>${all.map(x=>`<option value="${esc(x.supplier)}" ${l.need.overridden&&x.supplier===g.supplier?'selected':''}>${esc(x.supplier)} — ${fmt(x.price)}</option>`).join('')}</select>${l.need.overridden?' <span style="font-size:11px;color:#b45309">modifié manuellement</span>':''}</div>`:'';
       return `<tr><td ${td()}>${esc(l.product.designation)}<div class="muted" style="font-size:11px">N° ${esc(l.product.article)}</div>${sel}</td><td ${td('white-space:nowrap')}><input type="number" min="0" step="any" value="${l.qty}" style="width:64px" onchange='smartSetQty(${jsAttr(l.need.key)},this.value)'> ${esc(l.product.unite||'')}<button onclick='smartRemove(${jsAttr(l.need.key)})' title="Retirer" style="border:0;background:none;cursor:pointer;color:#b91c1c">✕</button></td><td ${td('text-align:right;white-space:nowrap')}>${conf?'🔒':fmt(l.prix)}</td><td ${td('text-align:right;white-space:nowrap')}><b>${conf?'🔒':fmt(l.prix*l.qty)}</b></td></tr>`;}).join('');
     const tr=g.cost.extra.map(c=>`<div style="display:flex;justify-content:space-between;font-size:12px"><span>${esc(c.label)}</span><b>${fmt(c.amount)}</b></div>`).join('');
-    return `<div class="smartGroup" data-supplier="${esc(g.supplier)}" style="border:1px solid #cfd8e6;border-radius:12px;padding:10px 12px;margin-top:10px"><div style="display:flex;justify-content:space-between"><b style="font-size:15px">📦 ${esc(g.supplier)}</b><b style="color:#f1642a">${conf?'🔒 Prix confidentiel':fmt(g.cost.total)}</b></div><table style="width:100%;border-collapse:collapse;margin-top:6px"><tr><th ${th()}>Article</th><th ${th()}>Qté</th><th ${th('text-align:right')}>PU HT</th><th ${th('text-align:right')}>Total HT</th></tr>${lines}</table><div style="margin-top:6px">${conf?'<div style="font-size:12px">Conformément à nos accords cadre</div>':`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Sous-total marchandise</span><b>${fmt(g.cost.sub)}</b></div>${tr}`}</div>${smartZoneHtml(g.supplier)}<div style="margin-top:8px;font-size:12px;font-weight:700">📅 Livraison de cette commande * <input type="date" min="${new Date().toISOString().slice(0,10)}" value="${esc(SMART_DATES[g.supplier]||'')}" onchange='smartSetDate(${jsAttr(g.supplier)},this.value)' style="padding:4px"></div></div>`;}).join('');
+    return `<div class="smartGroup" data-supplier="${esc(g.supplier)}" style="border:1px solid #cfd8e6;border-radius:12px;padding:10px 12px;margin-top:10px"><div style="display:flex;justify-content:space-between"><b style="font-size:15px">📦 ${esc(g.supplier)}</b><b style="color:#f1642a">${conf?'🔒 Prix confidentiel':fmt(g.cost.total)}</b></div><table style="width:100%;border-collapse:collapse;margin-top:6px"><tr><th ${th()}>Article</th><th ${th()}>Qté</th><th ${th('text-align:right')}>PU HT</th><th ${th('text-align:right')}>Total HT</th></tr>${lines}</table><div style="margin-top:6px">${conf?'<div style="font-size:12px">Conformément à nos accords cadre</div>':`<div style="display:flex;justify-content:space-between;font-size:12px"><span>Sous-total marchandise</span><b>${fmt(g.cost.sub)}</b></div>${tr}`}</div>${g.supplier==='HG COMMERCIALE'&&!conf?`<div style="margin-top:8px;padding:6px 10px;background:#f1f5f9;border-radius:8px"><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:700;font-size:13px"><input type="checkbox" ${SMART_PICKUP[g.supplier]?'checked':''} onchange='smartSetPickup(${jsAttr(g.supplier)},this.checked)'>🏭 Enlèvement dépôt HGC <small style="font-weight:400">(pas de frais de livraison)</small></label><div class="smartPkTime" style="font-size:12.5px;color:#334155;margin-top:3px"></div></div>`:''}${smartZoneHtml(g.supplier)}<div style="margin-top:8px;font-size:12px;font-weight:700">📅 ${SMART_PICKUP[g.supplier]?'Enlèvement':'Livraison'} de cette commande * <input type="date" min="${new Date().toISOString().slice(0,10)}" value="${esc(SMART_DATES[g.supplier]||'')}" onchange='smartSetDate(${jsAttr(g.supplier)},this.value)' style="padding:4px"></div></div>`;}).join('');
   const anyConf=o.best.groups.some(g=>g.lines.some(l=>l.product.confidential));
   const noteHtml=plan.notes.map(n=>`<li style="color:${n.sev==='warn'?'#b45309':'#555'}">${n.sev==='warn'?'⚠️ ':''}${esc(n.msg)}</li>`).join('');
   const ch=smartChantierObj();
@@ -5247,6 +5269,7 @@ function smartRender(keepForm){
    `<details style="margin-top:10px" open><summary style="cursor:pointer;font-weight:800;font-size:13px">Points à clarifier / hypothèses</summary><ul style="font-size:12px;margin:6px 0 0 18px;padding:0">${noteHtml}</ul></details>`+
    `<div style="margin-top:16px;padding:12px;border:2px solid #0b4f9c;border-radius:12px"><b>Livraison</b><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;align-items:end"><label style="font-size:12px">Même date pour toutes les commandes<br><span style="display:flex;gap:6px"><input type="date" id="smartDate" min="${today}" value="${esc(keep?keep.date:'')}" style="padding:6px"><button type="button" onclick="smartApplyDateAll()" style="border:1px solid #0b4f9c;background:#fff;color:#0b4f9c;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700">Appliquer à toutes</button></span></label><label style="font-size:12px">Conducteur de travaux *<br><input id="smartCond" list="smartCondList" value="${esc(cond)}" style="padding:6px;min-width:200px"><datalist id="smartCondList">${techs.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label><label style="font-size:12px;flex:1;min-width:200px">Remarques<br><input id="smartRem" value="${esc(keep?keep.rem:'')}" style="padding:6px;width:100%"></label></div>`+
    `<button id="smartSendBtn" onclick="smartSend()" class="add" style="margin-top:12px">📧 Envoyer ${o.best.nSuppliers} commande${o.best.nSuppliers>1?'s':''} aux fournisseurs</button><div id="smartResult" style="margin-top:8px;font-size:13px"></div></div>`;
+  smartLoadPickupTimes();
 }
 
 /* ---------- Envoi : une commande par fournisseur ---------- */
@@ -5296,11 +5319,11 @@ async function smartSend(){
         chantier,delai:delaiOf(g),adresse,contact,phone,conducteur,remarks,supplier:g.supplier,to:emails[g.supplier],cc,
         subject:'Commande ESHOP_INDUNI_00',body,
         items:g.lines.map(l=>({article:l.product.article,designation:l.product.designation,descriptif:l.product.descriptif||'',qty:l.qty,prix:l.prix,catalogPrix:l.product.catalogPrix??null,unite:l.product.unite||'PCE',catalog:l.product.catalog||''})),
-        extra_charges:conf?[]:g.cost.extra,modifies_order_id:null
+        extra_charges:conf?[]:g.cost.extra,pickup:!!SMART_PICKUP[g.supplier]&&g.supplier==='HG COMMERCIALE'&&!conf,modifies_order_id:null
       })});
       const t=await r.text(); let d={}; try{d=JSON.parse(t);}catch(e){d={error:t||'Réponse invalide'};}
       if(r.ok&&d.success){
-        okCount++; g.lines.forEach(l=>{sentKeys.push(l.need.key);delete SMART_OVERRIDE[l.need.key];}); delete SMART_DATES[g.supplier];
+        okCount++; g.lines.forEach(l=>{sentKeys.push(l.need.key);delete SMART_OVERRIDE[l.need.key];}); delete SMART_DATES[g.supplier]; delete SMART_PICKUP[g.supplier];
         res.innerHTML+=`<div style="color:#166534">✅ ${esc(g.supplier)} — ${esc(d.order_number||'')} ${d.needs_approval?'(en attente de validation — '+esc(d.message||'')+')':'envoyée à '+esc(d.supplier_email||emails[g.supplier])}</div>`;
       } else res.innerHTML+=`<div style="color:#b91c1c">❌ ${esc(g.supplier)} — ${esc(d.error||'échec')}${d.order_number?' (commande '+esc(d.order_number)+' créée, e-mail à renvoyer depuis le Dashboard)':''}</div>`;
     }catch(err){res.innerHTML+=`<div style="color:#b91c1c">❌ ${esc(g.supplier)} — ${esc(err.message)}</div>`;}
