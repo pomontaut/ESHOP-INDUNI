@@ -178,6 +178,7 @@ saisis (sans accents/casse, début ou milieu de mot) parmi n° de commande, four
 chantier, auteur et référence + nom de chaque article ; porte sur les 3'000 commandes
 visibles les plus récentes (résultat ≤ 500), toujours limitée à `Order.visible_to` ; les
 articles trouvés s'affichent sous le n° (`dashMatchedItemsHtml`).
+Export CSV du Dashboard (`exportOrdersCsv(withLines)`) : « Exporter CSV » = 1 ligne par commande ; « Exporter CSV avec lignes de commande » = 1 ligne par article (réf., désignation, quantité, prix unitaire et total ligne dans la devise de la commande ; montant de la commande sur la 1re ligne seulement ; prix confidentiels « Confidentiel »), sur les commandes filtrées affichées.
 Bouton « 🗑 Supprimer » par ligne du Dashboard (`DELETE /api/orders/:id`) :
 admin uniquement (bouton masqué ET 403 côté serveur), supprime commande + lignes sans
 envoyer d'e-mail (le fournisseur n'est pas prévenu — « Annuler » sert à ça), le numéro

@@ -286,6 +286,7 @@ E:[
 ['Réservé aux administrateurs : supprime définitivement cette ligne','Administrators only: permanently deletes this line','Solo administradores: elimina definitivamente esta línea','Riservato agli amministratori: elimina definitivamente questa riga','Reservado aos administradores: elimina definitivamente esta linha'],
 ['🗑 Supprimer','🗑 Delete','🗑 Eliminar','🗑 Elimina','🗑 Eliminar'],
 ['Exporter CSV','Export CSV','Exportar CSV','Esporta CSV','Exportar CSV'],
+['Exporter CSV avec lignes de commande','Export CSV with order lines','Exportar CSV con líneas de pedido','Esporta CSV con righe d\'ordine','Exportar CSV com linhas de encomenda'],
 ['⬇ Exporter (CSV)','⬇ Export (CSV)','⬇ Exportar (CSV)','⬇ Esporta (CSV)','⬇ Exportar (CSV)'],
 ['↻ Actualiser','↻ Refresh','↻ Actualizar','↻ Aggiorna','↻ Atualizar'],
 ['↺ Réinitialiser','↺ Reset','↺ Restablecer','↺ Reimposta','↺ Repor'],
