@@ -77,6 +77,10 @@ class SupplierTest < ActiveSupport::TestCase
     assert_nil Supplier.find_existing("Autre fournisseur SA")
   end
 
+  test "copies en dur d'une commande SGTT hors transport de déchets : EDAPHOS et lcaron@induni.ch" do
+    assert_equal [ "environnement@edaphos.ch", "lcaron@induni.ch" ], Supplier::EDAPHOS_CC_EMAILS
+  end
+
   test "edaphos_order? : SGTT hors transport de déchets seulement" do
     assert Supplier.edaphos_order?("SGTT", [ "SGTT-01" ])
     assert Supplier.edaphos_order?("SGTT", [ "SGTT-02", "SGTT-03" ])

@@ -355,7 +355,7 @@ class Api::OrdersController < ApplicationController
       body    = params[:body].to_s.strip.presence
       # SGTT (hors transport de déchets) : EDAPHOS toujours en copie + remerciement en gras.
       if !test_mode && Supplier.edaphos_order?(supplier.name, items.map { |i| i[:article] })
-        cc_addresses << Supplier::EDAPHOS_EMAIL
+        cc_addresses.concat(Supplier::EDAPHOS_CC_EMAILS)
         body = (body || OrderMailer::DEFAULT_BODY)
         body = body.sub(/\n\n/, "\n\n#{Supplier::EDAPHOS_THANKS}\n\n") unless body.include?(Supplier::EDAPHOS_THANKS)
       end

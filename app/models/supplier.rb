@@ -13,11 +13,14 @@ class Supplier < ApplicationRecord
   TEST_ONLY_NAMES = [].freeze
 
   # SGTT : toutes les prestations (hors « Transport des déchets », SGTT-02) sont
-  # rédigées avec EDAPHOS (bon Omod) : son adresse est toujours en copie (en dur,
+  # rédigées avec EDAPHOS (bon Omod) : son adresse (et lcaron@induni.ch) est toujours en copie (en dur,
   # non modifiable, ajoutée côté serveur) et le remerciement figure en gras dans
   # l'e-mail de base.
   EDAPHOS_EMAIL = "environnement@edaphos.ch".freeze
   EDAPHOS_THANKS = "Merci à EDAPHOS pour la rédaction du bon Omod.".freeze
+  # Même cas (SGTT hors transport de déchets) : L. Caron (Induni) aussi toujours en copie, en dur.
+  EDAPHOS_EXTRA_CC = "lcaron@induni.ch".freeze
+  EDAPHOS_CC_EMAILS = [ EDAPHOS_EMAIL, EDAPHOS_EXTRA_CC ].freeze
   SGTT_WASTE_TRANSPORT_ARTICLE = "SGTT-02".freeze
 
   def self.edaphos_order?(supplier_name, articles)

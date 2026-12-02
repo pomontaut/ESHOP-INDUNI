@@ -85,6 +85,32 @@ class Api::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_includes mail.cc, "technicien@induni.ch", "the malformed cc entry must be dropped, not raise"
   end
 
+  test "commande SGTT (hors transport de déchets) : EDAPHOS et lcaron@induni.ch toujours en copie, pas pour les autres" do
+    Supplier.create!(name: "SGTT", email: "sgtt@x.ch")
+    post api_orders_url, params: {
+      chantier: "12345-Chantier Test", delai: "Urgent", supplier: "SGTT",
+      items: [ { article: "SGTT-01", designation: "Aspiratrice", qty: 1, prix: 10.0 } ]
+    }
+    assert_response :success
+    cc = ActionMailer::Base.deliveries.last.cc
+    assert_includes cc, "environnement@edaphos.ch"
+    assert_includes cc, "lcaron@induni.ch"
+
+    post api_orders_url, params: {
+      chantier: "12345-Chantier Test", delai: "Urgent", supplier: "SGTT",
+      items: [ { article: "SGTT-02", designation: "Transport déchets", qty: 1, prix: 10.0 } ]
+    }
+    cc = ActionMailer::Base.deliveries.last.cc
+    assert_not_includes cc, "lcaron@induni.ch"
+    assert_not_includes cc, "environnement@edaphos.ch"
+
+    post api_orders_url, params: {
+      chantier: "12345-Chantier Test", delai: "Urgent", supplier: "HGC Test Fixture",
+      items: [ { article: "ART-1", designation: "Article test", qty: 1, prix: 10.0 } ]
+    }
+    assert_not_includes ActionMailer::Base.deliveries.last.cc, "lcaron@induni.ch"
+  end
+
   test "create always cc's the order's author, even with no cc provided, and requests a read receipt" do
     author = users(:one)
 

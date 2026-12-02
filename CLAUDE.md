@@ -343,7 +343,7 @@ envoi par `supplierCantonGuardInduni` (bloque si le canton du chantier diffère,
 confirmation s'il est inconnu). Tinguely : prix = tarif − rabais 8 % déjà
 appliqué (PU catalogue rappelé dans le descriptif) + ASTAG 4.2 % ajouté en frais
 annexe (`transportDetailsInduni`/`Html`/`LineItems`, base = montant net : [H]).
-SGTT : aucun frais annexe (transport compris dans les forfaits). E-mails de
+SGTT : aucun frais annexe (transport compris dans les forfaits). Commande SGTT hors transport de déchets (SGTT-02) : `environnement@edaphos.ch` ET `lcaron@induni.ch` toujours en copie, en dur (`Supplier::EDAPHOS_CC_EMAILS`, ajoutés côté serveur dans `Api::OrdersController#create` et préremplis dans `catalogue.html`) ; jamais en environnement test. E-mails de
 commande non communiqués : à saisir dans Admin > Fournisseurs avant tout envoi.
 Exclus de la sélection multi-fournisseurs (prestations).
 
