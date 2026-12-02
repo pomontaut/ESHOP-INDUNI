@@ -133,6 +133,13 @@ relance), `Api::OrdersController` et — côté SPA — `supplierOrderEmailIndun
 champ « À » (modifiable) et pour la sélection multi-fournisseurs. Le bon de
 commande PDF affiche les deux adresses.
 
+## Canton d'un chantier : Nyon = GENEVE
+
+`Chantier#canton` (Admin > Chantiers) pilote l'e-mail de commande par canton, les frais Matériel Induni et le contrôle `supplierCantonGuardInduni`.
+**Règle métier : les chantiers de Nyon (ville « Nyon » ou NPA 1260) relèvent du canton de GENEVE, jamais de Vaud** : forcé à chaque enregistrement
+(`Chantier#force_geneve_for_nyon`, `Chantier.nyon?`), migration `SetNyonChantiersToGeneve` pour l'existant. Un chantier créé hors modèle
+(`insert_all`, seed) n'applique pas le callback : repasser la migration ou enregistrer la fiche.
+
 ## Plusieurs personnes par rôle sur un chantier (gros chantiers)
 
 La personne « principale » (technicien, contremaître, chef d'équipe, contact

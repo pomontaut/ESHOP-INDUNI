@@ -34,7 +34,7 @@
           <%= f.label :canton, "Canton", class: "form-label fw-semibold" %>
           <%= f.select :canton, [ [ "— Choisir —", "" ] ] + Supplier::CANTONS.map { |c| [ c, c ] },
                        {}, class: "form-select" %>
-          <div class="form-text">Détermine l'e-mail de commande utilisé pour les fournisseurs à tarifs régionaux.</div>
+          <div class="form-text">Détermine l'e-mail de commande utilisé pour les fournisseurs à tarifs régionaux. Les chantiers de Nyon (ville Nyon ou NPA 1260) sont toujours rattachés à GENEVE.</div>
         </div>
       </div>
       <div class="mb-3">

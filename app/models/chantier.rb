@@ -1,6 +1,16 @@
 class Chantier < ApplicationRecord
   validates :nom, presence: true
 
+  # Règle métier : les chantiers de Nyon (VD) relèvent du canton de GENÈVE (secteur Genève :
+  # contrats fournisseurs, e-mails de commande et frais de livraison par canton). Appliquée à
+  # chaque enregistrement, quel que soit le canton choisi dans Admin > Chantiers.
+  NYON_NPA = "1260".freeze
+  before_validation :force_geneve_for_nyon
+
+  def self.nyon?(ville, npa)
+    ville.to_s.unicode_normalize(:nfd).gsub(/\p{Mn}/, "").match?(/\bnyon\b/i) || npa.to_s.strip == NYON_NPA
+  end
+
   # Personnes supplémentaires (plusieurs techniciens, contremaîtres, chefs
   # d'équipe, contacts de réception) en plus de la personne principale.
   has_many :contacts, -> { order(:id) }, class_name: "ChantierContact", dependent: :destroy
@@ -101,5 +111,11 @@ class Chantier < ApplicationRecord
 
   def self.name_tokens(text)
     I18n.transliterate(text.to_s).downcase.scan(/[a-z0-9]+/)
+  end
+
+  private
+
+  def force_geneve_for_nyon
+    self.canton = "GENEVE" if self.class.nyon?(ville, npa)
   end
 end

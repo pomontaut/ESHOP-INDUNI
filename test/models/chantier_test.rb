@@ -106,4 +106,20 @@ class ChantierTest < ActiveSupport::TestCase
     assert_equal [ "RABASSA Michael", "DUPONT Jean", "MARTIN Luc" ], noms
     assert_equal "+413", c.delivery_contacts.first[:telephone]
   end
+
+  test "les chantiers de Nyon relèvent du canton de Genève, pas de Vaud" do
+    a = Chantier.create!(nom: "Nyon A", ville: "Nyon", canton: "VAUD")
+    b = Chantier.create!(nom: "Nyon B", ville: "  NYON ", canton: "VAUD")
+    c = Chantier.create!(nom: "Nyon C", npa: "1260", canton: "VAUD")
+    d = Chantier.create!(nom: "Nyon D", ville: "Nyon") # canton vide
+    assert_equal %w[GENEVE GENEVE GENEVE GENEVE], [ a, b, c, d ].map(&:canton)
+    a.update!(canton: "VAUD")
+    assert_equal "GENEVE", a.reload.canton, "un nouvel enregistrement remet GENEVE"
+  end
+
+  test "les autres chantiers vaudois restent en Vaud (Nyon seulement)" do
+    assert_equal "VAUD", Chantier.create!(nom: "Lausanne", ville: "Lausanne", npa: "1003", canton: "VAUD").canton
+    assert_equal "VAUD", Chantier.create!(nom: "Prangins", ville: "Prangins", npa: "1197", canton: "VAUD").canton
+    assert_nil Chantier.create!(nom: "Sans ville").canton
+  end
 end
