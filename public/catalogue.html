@@ -6496,6 +6496,11 @@ function indDraw(){
     {title:()=>'Pensez au regard / cadre de voirie',
      match:p=>p.famille==='Préfa-béton'&&/^(Anneau|Cône)$/i.test(p.sousFamille||''),
      pick:p=>PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille==='Voirie & Aménagement'&&/Regard/i.test(x.sousFamille||'')&&/^Regard/i.test(x.designation||''))},
+    // Tuyau béton AVEC FOND HGC → grille / couvercle fonte B125 (~3 t) de MÊME diamètre exact (Ø cm → type NNN = Ø mm / 10).
+    {title:p=>'Pensez à la grille / au couvercle carrossable Ø'+((p.designation.match(/Ø\s*(\d+)\s*cm/)||[])[1])+' (B125, ≈ 3 t)',
+     match:p=>p.famille==='Préfa-béton'&&p.sousFamille==='Tuyaux & bordures béton'&&/^Tuyaux béton rond/i.test(p.sousSousFamille||'')&&/avec fond/i.test(p.designation||'')&&/Ø\s*\d+\s*cm/.test(p.designation||''),
+     pick:p=>{const d=Number((p.designation.match(/Ø\s*(\d+)\s*cm/)||[])[1]);if(!d)return [];const t='type '+String(d).padStart(3,'0')+' ';return PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille==='Voirie & Aménagement'&&x.sousFamille==='Fonte / Regard de voirie'&&((x.designation||'')+' ').includes(t)&&/^(Grille nid d'abeille en fonte B125 Fig\.2815|Regard en fonte B125 Fig\.2613) /.test(x.designation||'')&&/Mod\.00 /.test((x.designation||'')+' '));},
+     exact:true},
     // Tuyau béton HGC (rond / ovale) → anneaux de regard (ronds pour tuyaux ronds, ovales pour ovales).
     {title:p=>/ovale?/i.test(p.sousSousFamille||'')?'Pensez aux anneaux de regard ovales':'Pensez aux anneaux de regard',
      match:p=>p.famille==='Préfa-béton'&&p.sousFamille==='Tuyaux & bordures béton'&&/^Tuyaux béton (rond|oval)/i.test(p.sousSousFamille||''),
@@ -6522,7 +6527,7 @@ function indDraw(){
   ];
   window.suggestCompanionsInduni=function(p){
     if(!p) return;
-    const rule=RULES.find(r=>r.match(p)); if(!rule) return;
+    const rule=RULES.find(r=>r.match(p)&&r.pick(p).length); if(!rule) return;
     const all=rule.pick(p); if(!all.length) return;
     if(cart.some(i=>all.some(x=>x.article===i.article&&same(x.catalog,i.catalog)))) return;
     const list=all.slice().sort((a,b)=>String(a.designation).localeCompare(String(b.designation),'fr',{numeric:true})).slice(0,rule.exact?4:4);
