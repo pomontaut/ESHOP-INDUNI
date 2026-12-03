@@ -127,8 +127,16 @@ class DevisExtractorService
       - Une même référence peut apparaître PLUSIEURS FOIS dans le devis avec des quantités différentes (ex. deux
         tronçons du même tuyau commandés séparément) : ce sont des lignes distinctes à part entière, PAS des
         variantes — inclus chaque occurrence comme un item séparé avec sa propre quantité.
-      - N'inclus PAS les frais de transport, de déchargement, d'emballage ou tout autre frais de service
-        de base (ceux-ci sont recalculés séparément par notre propre système selon le chantier).
+      - N'inclus PAS les frais accessoires ajoutés à une commande d'articles (port, frais de livraison ou de
+        transport forfaitaires, déchargement, emballage, palettes) : ils sont recalculés séparément par notre
+        propre système selon le chantier.
+      - MAIS inclus, comme lignes d'articles normales, les PRESTATIONS tarifées qui sont l'objet même du devis,
+        avec leur unité imprimée (To, B, F, H, m3, jour…) : régies horaires (« Régie 4 essieux », « Régie camion
+        grue », « Régie attente »), transport de matériaux à la tonne, location/évacuation de bennes, taxes de
+        décharge, forfaits de livraison de béton, etc. Un devis de transporteur / évacuation / location est
+        composé presque uniquement de telles lignes : elles doivent TOUTES être reprises, sans en omettre une
+        seule parce qu'elle parle de transport. Ne reprends jamais les lignes « Sous-total », « Montant hors
+        taxes », « TVA » ni « Total », ni les notes « * Plus-value… » (texte seul, sans prix propre).
       - Marque `is_variant: true` UNIQUEMENT pour une ligne qui propose explicitement un article alternatif /
         optionnel à un autre (souvent introduite par "* VARIANTE", "Variante", "option", ou mentionnée en aparté
         avec un prix alternatif dans le texte d'une autre ligne) — PAS pour une répétition légitime de la même
