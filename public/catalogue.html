@@ -511,7 +511,7 @@ const TILE_COLORS=['#dbe8fc','#fde8d2','#dcf5e3','#eaddfa','#fbdfe6','#d8f5f0','
 function group(arr,key){return arr.reduce((a,x)=>((a[x[key]]??=[]).push(x),a),{})}
 function goHome(){state={view:'home',catalog:null,famille:null,sous:null};document.getElementById('searchBox').value='';render()}
 function showDashboard(){state={view:'dashboard',catalog:null,famille:null,sous:null};document.getElementById('searchBox').value='';render()}
-function showAnalysis(){state={view:'analysis',catalog:null,famille:null,sous:null};document.getElementById('searchBox').value='';render()}
+function showAnalysis(){const _pm=window._userPerms||{};if(!(_pm.admin||_pm.can_view_analysis))return;state={view:'analysis',catalog:null,famille:null,sous:null};document.getElementById('searchBox').value='';render()}
 function showDepotInduni(){state={view:'depotInduni',catalog:null,famille:null,sous:null};document.getElementById('searchBox').value='';render()}
 
 const CREABETON_LOGO='/images/categories/creabeton.png';
@@ -4494,7 +4494,7 @@ async function confirmSendOrder() {
         // The server has already emailed the supplier directly, with the bon de
         // commande PDF (incl. CGA) attached — no client-side mailto needed.
         clearCartInduni();
-        fetch('/api/orders',{headers:{'Accept':'application/json'}}).then(r=>r.json()).then(orders=>{window._serverOrders=orders;renderDashboard();renderAnalysis();}).catch(()=>{});
+        fetch('/api/orders',{headers:{'Accept':'application/json'}}).then(r=>r.json()).then(orders=>{window._serverOrders=orders;const _pm=window._userPerms||{};if(state.view==='dashboard')renderDashboard();else if(state.view==='analysis'&&(_pm.admin||_pm.can_view_analysis))renderAnalysis();}).catch(()=>{});
         closeModal('sendConfirmModal');
         closeModal('orderModal');
         alert('Commande ' + data.order_number + ' envoyée à ' + (data.supplier_email || data.supplier_name || 'le fournisseur') + (cc?(' (copie : '+cc+')'):'') + ' avec le bon de commande en pièce jointe (PDF).');
