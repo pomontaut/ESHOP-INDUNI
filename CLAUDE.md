@@ -681,4 +681,4 @@ Bouton flottant « 🎨 Charte graphique 🧪 » (bas-droite, `thmInit()`, appel
 `catalogue.html`, préfixe `thm*`) : 5 habillages (Induni Bleu, Blanc épuré, Bleu ciel doux, Éditorial noir & blanc, Chantier) + « Actuelle ». Un attribut
 `data-thm` sur `<html>` et des variables CSS `--t-*` (liste `THEMES`, feuille injectée `#thmStyle`) surchargent topbar, boutons, cartes, bandeaux, tiroir/fenêtres
 et la vue Amazon (`amz*`) ; aucun HTML modifié, choix mémorisé (`localStorage.eshopTheme`), jamais appliqué hors dev_mode. Palette marque : bleu Induni #0039A6
-(modèle PowerPoint). Nouvelle charte = une entrée dans `THEMES`. Pour ouvrir à tous : retirer le garde `perms.dev_mode`.
+(modèle PowerPoint). Série 2 « plus modernes » : Verre (translucide), Nuit (sombre), Menthe, Néo-brutaliste, Aurore (dégradé) ; une charte peut porter du CSS propre (`x`, `@` = préfixe `html[data-thm=…]`, ajouté APRÈS les règles communes). Nuit : surveiller les textes à couleur codée en dur (modales/tiroir restent clairs). Nouvelle charte = une entrée dans `THEMES`. Pour ouvrir à tous : retirer le garde `perms.dev_mode`.
