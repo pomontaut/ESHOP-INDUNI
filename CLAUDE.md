@@ -186,6 +186,13 @@ n'est jamais réattribué. « Envoyer à… » (Dashboard, `POST /api/orders/:id
 commande déjà envoyée à une autre adresse + Cci optionnel à l'utilisateur, sans toucher
 à l'historique d'envoi ; redirigé vers l'adresse de test en environnement test.
 
+## Bon de commande PDF : nom de fichier et trombone 📎 du Dashboard
+
+Nom du PDF = `Order#pdf_filename` : `commande_<n° commande>_<chantier>_<fournisseur>.pdf` (sans accents, caractères interdits → `_`, chaque partie ≤ 40 car.), utilisé comme pièce jointe
+par `OrderMailer#send_order` (envoi, relance, « Envoyer à… », renvoi) ; côté navigateur `orderPdfNameInduni(no,chantier,fournisseur)` applique la même règle au PDF de repli « Ouvrir dans Outlook »
+(`preview_pdf`). Bouton 📎 par ligne du Dashboard (`openOrderPdf(id)`) → `GET /api/orders/:id/pdf` (`Api::OrdersController#pdf`) : le PDF n'est PAS stocké, il est regénéré à la demande
+par `render_order_pdf` (même gabarit que l'envoi ; prix masqués pour les fournisseurs à prix confidentiel) dans le périmètre `Order.visible_to` (404 hors périmètre).
+
 ## Photos des articles HGC (récupérées sur www.hgc.ch)
 
 460 des 614 articles HGC ont une photo (`image` = `/images/products/hgc-<id média>.jpg`, 479 px,

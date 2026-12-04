@@ -420,6 +420,19 @@ class Api::OrdersController < ApplicationController
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
+  # Bon de commande PDF d'une commande du Dashboard (trombone 📎) : regénéré à la
+  # demande avec le même gabarit que l'envoi (le PDF n'est pas stocké). Périmètre =
+  # Order.visible_to (chantiers visibles), jamais seulement « ses » commandes ;
+  # le gabarit masque déjà prix et montants des fournisseurs à prix confidentiel.
+  def pdf
+    order = Order.visible_to(current_user).find(params[:id])
+    send_data render_order_pdf(order), filename: order.pdf_filename, type: "application/pdf", disposition: "inline"
+  rescue ActiveRecord::RecordNotFound
+    render json: { error: "Commande introuvable" }, status: :not_found
+  rescue => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
   # Retries sending a previously-created order whose initial e-mail failed —
   # reuses the exact recipients/subject/body from the original attempt.
   def resend

@@ -155,7 +155,8 @@ class Api::OrdersControllerTest < ActionDispatch::IntegrationTest
 
     mail = ActionMailer::Base.deliveries.last
     assert_equal "Commande #{order_number}", mail.subject
-    assert_equal "commande_#{order_number}.pdf", mail.attachments.first.filename
+    assert_equal Order.find_by!(number: order_number).pdf_filename, mail.attachments.first.filename
+    assert_includes mail.attachments.first.filename, order_number
   end
 
   test "create notifies admins with the diff when modifying a previous order" do
@@ -800,6 +801,31 @@ class Api::OrdersControllerTest < ActionDispatch::IntegrationTest
       items: [ { article: "ART-1", designation: "Article test", qty: 1, prix: 10.0 } ]
     }
     Order.find(JSON.parse(response.body)["order_id"])
+  end
+
+  test "pdf (trombone du Dashboard) renvoie le bon de commande avec n° de commande, chantier et fournisseur dans le nom" do
+    order = sent_order
+    get pdf_api_order_url(order)
+    assert_response :success
+    assert_equal "application/pdf", response.media_type
+    assert response.body.start_with?("%PDF")
+    filename = response.headers["Content-Disposition"][/filename="?([^";]+)/, 1]
+    assert_equal order.pdf_filename, filename
+    assert_includes filename, order.number
+    assert_includes filename, "12345-Chantier_Test"
+    assert_includes filename, "HGC_Test_Fixture"
+    assert filename.end_with?(".pdf")
+  end
+
+  test "pdf est refusé hors périmètre (commande d'un chantier non visible) ou sans connexion" do
+    order = sent_order
+    delete logout_url
+    get pdf_api_order_url(order)
+    assert_response :unauthorized
+
+    post login_url, params: { email: users(:two).email, password: "password123" }
+    get pdf_api_order_url(order)
+    assert_includes [ 403, 404 ], response.status unless users(:two).admin?
   end
 
   test "forward sends a copy of an already-sent order to another address, with a hidden copy (Cci) to the sender" do

@@ -62,7 +62,7 @@ class ResendDeliveryMethodTest < ActiveSupport::TestCase
 
     assert payload[:attachments].present?
     attachment = payload[:attachments].first
-    assert_equal "commande_#{orders(:one).number}.pdf", attachment[:filename]
+    assert_equal orders(:one).pdf_filename, attachment[:filename]
     assert_equal "%PDF-1.4 fake pdf content", Base64.strict_decode64(attachment[:content])
     # Without this, Outlook guesses the MIME type wrong and renames the
     # attachment to "....pdf.txt" even though the bytes are a real PDF.

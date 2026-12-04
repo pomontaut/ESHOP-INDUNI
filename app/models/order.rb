@@ -42,6 +42,16 @@ class Order < ApplicationRecord
 
   def chantier_name = self.class.chantier_name_of(notes)
 
+  # Nom du fichier PDF du bon de commande (pièce jointe de l'e-mail, ouverture
+  # depuis le Dashboard) : n° de commande + chantier + fournisseur, sans accents
+  # ni caractères interdits, ex. « commande_ESHOP_INDUNI_23_2026-047_Route_de_X_HG_COMMERCIALE.pdf ».
+  def pdf_filename
+    parts = [ number, chantier_name, supplier&.name ].map do |part|
+      ActiveSupport::Inflector.transliterate(part.to_s).gsub(/[^A-Za-z0-9.\-]+/, "_").gsub(/\A_+|_+\z/, "").first(40).to_s.sub(/_+\z/, "")
+    end
+    "commande_#{parts.reject(&:blank?).join('_')}.pdf"
+  end
+
   def self.for_chantier_names(names)
     wanted = names.to_set
     ids = pluck(:id, :notes).filter_map { |id, notes| id if wanted.include?(chantier_name_of(notes)) }

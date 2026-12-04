@@ -56,6 +56,7 @@ un e-mail avec les liens Approuver / Refuser ; le fournisseur n'est prévenu qu'
 Le Dashboard liste les commandes des chantiers visibles de l'utilisateur, avec une barre de recherche (n°, fournisseur,
 chantier, auteur, référence, nom d'article). Actions : voir le détail, relancer le fournisseur, annuler (le fournisseur est
 prévenu), « Envoyer à… » (copie à une autre adresse). Seuls les administrateurs peuvent supprimer une commande.
+Le trombone 📎 en début de ligne ouvre le bon de commande PDF de la commande (même document que celui envoyé au fournisseur). Le fichier PDF est nommé « commande_<n° de commande>_<chantier>_<fournisseur>.pdf », y compris en pièce jointe de l'e-mail.
 
 ## Langues
 Drapeaux FR / EN / ES / IT / PT à droite de la barre de recherche. Les noms d'articles, le bon de commande et les e-mails

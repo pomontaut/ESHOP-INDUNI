@@ -10,7 +10,7 @@ class OrderMailer < ApplicationMailer
     # client, that immediately confirms reception and notifies the author.
     @reception_url = Rails.application.routes.url_helpers.order_reception_url(@order.reception_token, host: default_url_options[:host])
     if pdf_content
-      attachments["commande_#{@order.number}.pdf"] = { mime_type: "application/pdf", content: pdf_content }
+      attachments[@order.pdf_filename] = { mime_type: "application/pdf", content: pdf_content }
     end
     # Pièces jointes saisies à la validation du panier (annexées à la commande).
     @order.attachments.each_with_index do |a, i|
