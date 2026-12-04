@@ -710,3 +710,14 @@ Chartes supprimées (Néo-brutaliste, Nuit, Menthe, Blanc épuré, Éditorial, H
 rayons, équivalents et prix masqués) : e-commerce épuré façon mammut.com (blanc, capitales fines, grandes photos, onglets de rayons, filtres repliables, grille 4 colonnes,
 « Ajouter » au survol). **Accueil** : bandeau « Mes applications 🧪 » PIXID / M-Files / ABACUS (tuiles ludiques, **aucun lien** : toast « accès bientôt disponible » ; pastilles
 génériques, pas les logos officiels). **Barre du haut** (feuille `#thmTopbarStyle` de `thmInit`) : boutons homogènes, logo 80 px, défilement horizontal sur mobile.
+
+## Vues Business et McMaster, sélection multi-chantier (environnement test « Développement » uniquement)
+
+**Vue Business** (`abzInit()`, `state.view === 'abz'`, `renderAbz`, préfixe `abz*`, même bloc que la vue Amazon) : façon Amazon Business — « Commande rapide » (lignes `n° article ; quantité`
+→ sélection multi-fournisseurs, chantier courant), « Acheter à nouveau » (`chvReorder` sur les dernières commandes), tableau dense avec « Ajouter au panier » et « ＋ Sélection »,
+équivalents moins chers. **Vue McMaster** (`mcmInit()`, `state.view === 'mcm'`, `renderMcm`, préfixe `mcm*`) : façon mcmaster.com — arborescence Famille › Sous-famille avec compteurs à gauche,
+tableau de spécifications, quantité + Entrée = ajout au panier, aucune animation. Aucun prix confidentiel affiché.
+**Sélection multi-fournisseurs MULTI-CHANTIER** : chaque ligne de `SMART_SEL` porte `ch` (chantier de livraison, défaut = chantier courant `smartRealChantierNom()`, lecture `smartEntryCh`).
+Onglets « 📍 chantier (n) » dans la fenêtre, liste de chantier par ligne (`smartRowMove`), « ＋ Même sélection pour un autre chantier… » (`smartCopyTo`). Le plan, les dates, les fournisseurs
+imposés, l'enlèvement et les zones Canplast/Soreval sont propres à chaque chantier (`smartSwitchCh`, `SMART_CH_STATE`) ; `smartChantierNom()` = chantier affiché (`SMART_ACTIVE_CH`).
+Envoi = une commande par fournisseur POUR LE CHANTIER AFFICHÉ (les autres chantiers restent dans la sélection ; changer d'onglet pour les envoyer). Pas encore d'envoi « tous chantiers » en un clic.

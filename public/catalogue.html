@@ -694,7 +694,7 @@ function goFunnel(cat,fam){
   funnelSel={catalog:null,famille:null,sous:null,sous2:null,diam:null,long:null};
   render();
 }
-function render(){const q=document.getElementById('searchBox').value.trim().toLowerCase(); if(state.view==='amz'&&window.renderAmz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAmz(q); if(state.view==='mmt'&&window.renderMmt&&window._userPerms&&window._userPerms.dev_mode)return window.renderMmt(q); if(state.view==='chv'&&window.renderChv&&window._userPerms&&window._userPerms.dev_mode)return window.renderChv(q); if(q){return renderSearch(q)} if(state.view==='home')return renderHome(); if(state.view==='catalog')return renderCatalog(); if(state.view==='family')return renderFamily(); if(state.view==='subfamily')return renderSubFamily(); if(state.view==='level4')return renderLevel4(); if(state.view==='products')return renderProducts(); if(state.view==='dashboard')return renderDashboard(); if(state.view==='analysis')return renderAnalysis(); if(state.view==='marketIndices')return renderMarketIndices(); if(state.view==='intelligenceBuying')return renderIntelligenceBuying(); if(state.view==='depotInduni')return renderDepotInduni(); if(state.view==='receptions'&&window.renderReceptions)return window.renderReceptions(); if(state.view==='soumission'&&window.renderSoumission)return window.renderSoumission(); if(state.view==='nomenclatureInduni')return renderNomenclatureInduni(); if(state.view==='usageAgent')return renderUsageAgent(); if(state.view==='indicators')return renderIndicators();}
+function render(){const q=document.getElementById('searchBox').value.trim().toLowerCase(); if(state.view==='amz'&&window.renderAmz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAmz(q); if(state.view==='mmt'&&window.renderMmt&&window._userPerms&&window._userPerms.dev_mode)return window.renderMmt(q); if(state.view==='abz'&&window.renderAbz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAbz(q); if(state.view==='mcm'&&window.renderMcm&&window._userPerms&&window._userPerms.dev_mode)return window.renderMcm(q); if(state.view==='chv'&&window.renderChv&&window._userPerms&&window._userPerms.dev_mode)return window.renderChv(q); if(q){return renderSearch(q)} if(state.view==='home')return renderHome(); if(state.view==='catalog')return renderCatalog(); if(state.view==='family')return renderFamily(); if(state.view==='subfamily')return renderSubFamily(); if(state.view==='level4')return renderLevel4(); if(state.view==='products')return renderProducts(); if(state.view==='dashboard')return renderDashboard(); if(state.view==='analysis')return renderAnalysis(); if(state.view==='marketIndices')return renderMarketIndices(); if(state.view==='intelligenceBuying')return renderIntelligenceBuying(); if(state.view==='depotInduni')return renderDepotInduni(); if(state.view==='receptions'&&window.renderReceptions)return window.renderReceptions(); if(state.view==='soumission'&&window.renderSoumission)return window.renderSoumission(); if(state.view==='nomenclatureInduni')return renderNomenclatureInduni(); if(state.view==='usageAgent')return renderUsageAgent(); if(state.view==='indicators')return renderIndicators();}
 // Bandeau d'informations de l'accueil (nouveaux contrats / fonctionnalités) : chaque annonce s'affiche 21 jours à partir de sa date `from`, puis disparaît
 // toute seule (les entrées échues peuvent être supprimées de la liste lors d'une prochaine mise à jour).
 const NEWS_DAYS=21;
@@ -4645,7 +4645,7 @@ Promise.all([
     if(typeof smartBuyInit==='function') smartBuyInit();
     if(typeof voiceInputInit==='function') voiceInputInit();
     }
-    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof mmtInit==='function') mmtInit(); if(perms.dev_mode&&typeof thmInit==='function') thmInit(); if(perms.dev_mode&&typeof chvInit==='function') chvInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
+    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof mmtInit==='function') mmtInit(); if(perms.dev_mode&&typeof abzInit==='function') abzInit(); if(perms.dev_mode&&typeof mcmInit==='function') mcmInit(); if(perms.dev_mode&&typeof thmInit==='function') thmInit(); if(perms.dev_mode&&typeof chvInit==='function') chvInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
   }
   if(typeof hlpInit==='function') hlpInit(); // assistant d'aide : tous les utilisateurs
   if(perms.admin||perms.can_create_users) document.getElementById('adminNavLink').style.display='inline-flex';
@@ -4865,13 +4865,18 @@ let SMART_FRESH=null; // Map "catalogue|article" -> produit frais (prix, unité,
 let SMART_PLAN=null;
 let SMART_OVERRIDE={}; // clé article -> fournisseur imposé manuellement (« modifier »)
 let SMART_DATES={};
+let SMART_ACTIVE_CH=null; // multi-chantier : chantier dont le plan est affiché (null = chantier courant)
+const SMART_CH_STATE={}; // chantier -> {dates,override,pickup,cp,so} (état propre à chaque chantier)
 const SMART_PICKUP={}; // fournisseur → true : enlèvement au dépôt (HG COMMERCIALE seulement)
 const SMART_PK_TIME={}; // fournisseur|chantier → texte du temps d'enlèvement    // fournisseur -> date de livraison ISO propre à sa commande
 function smartLoad(){try{SMART_SEL=JSON.parse(localStorage.getItem(SMART_KEY)||'[]');if(!Array.isArray(SMART_SEL))SMART_SEL=[];}catch(e){SMART_SEL=[];}}
 function smartSave(){try{localStorage.setItem(SMART_KEY,JSON.stringify(SMART_SEL));}catch(e){}smartRefreshBar();}
 function smartKeyOf(p){return p.catalog+'|'+p.article;}
 function smartEligible(p){return p&&!SMART_EXCLUDED_CATALOGS.includes(p.catalog);}
-function smartInSel(p){const k=smartKeyOf(p);return SMART_SEL.some(s=>s.key===k);}
+function smartEntryCh(s){return s.ch||smartRealChantierNom();}
+function smartInSel(p){const k=smartKeyOf(p),c=smartRealChantierNom();return SMART_SEL.some(s=>s.key===k&&smartEntryCh(s)===c);}
+function smartFind(key){const c=smartChantierNom();return SMART_SEL.find(s=>s.key===key&&smartEntryCh(s)===c);}
+function smartSelChantiers(){const o=[];SMART_SEL.forEach(s=>{const c=smartEntryCh(s);if(!o.includes(c))o.push(c);});return o;}
 function smartBaseProduct(key){return PRODUCTS.find(p=>smartKeyOf(p)===key)||null;}
 function smartDefaultQty(p){const len=(typeof tubeLengthOfCartItem==='function')?tubeLengthOfCartItem(p):null;return len||1;}
 
@@ -4890,13 +4895,14 @@ const _smartOrigCard=productCard, _smartOrigCardFast=productCardFast;
 productCard=function(p){return smartInject(_smartOrigCard(p),p);};
 productCardFast=function(p,s){return smartInject(_smartOrigCardFast(p,s),p);};
 function smartToggle(key){
-  const i=SMART_SEL.findIndex(s=>s.key===key);
+  const rc=smartRealChantierNom();
+  const i=SMART_SEL.findIndex(s=>s.key===key&&smartEntryCh(s)===rc);
   if(i>=0) SMART_SEL.splice(i,1);
-  else{const p=smartBaseProduct(key);if(!p)return;SMART_SEL.push({key,qty:smartDefaultQty(p)});}
+  else{const p=smartBaseProduct(key);if(!p)return;SMART_SEL.push({key,qty:smartDefaultQty(p),ch:rc});}
   smartSave();
   document.querySelectorAll('.smartSelBtn').forEach(b=>{
     if(b.getAttribute('data-smkey')!==key) return;
-    const on=SMART_SEL.some(s=>s.key===key);
+    const on=SMART_SEL.some(s=>s.key===key&&smartEntryCh(s)===rc);
     b.textContent=on?'☑ Dans la sélection':'☐ Ajouter à la sélection';
     b.style.background=on?'#176b28':'#fff';b.style.color=on?'#fff':'#0b4f9c';b.style.borderColor=on?'#176b28':'#0b4f9c';
   });
@@ -4937,9 +4943,42 @@ async function smartFetchFresh(){
 function smartLive(p){const f=SMART_FRESH&&SMART_FRESH.get(smartKeyOf(p));return f?Object.assign({},p,{prix:f.prix,unite:f.unite,confidential:f.confidential,stockStatus:f.stockStatus,poids:f.poids}):p;}
 
 /* ---------- Contexte chantier ---------- */
-function smartChantierNom(){
+function smartRealChantierNom(){
   const el=document.getElementById('chantier'); const ch=(typeof getChantierChoice==='function')?getChantierChoice():null;
   return (el&&el.value)||(ch&&ch.nom)||'';
+}
+function smartChantierNom(){return SMART_ACTIVE_CH!==null?SMART_ACTIVE_CH:smartRealChantierNom();}
+// Multi-chantier : change le chantier affiché en sauvegardant / restaurant dates, fournisseurs imposés, enlèvements et zones.
+function smartSwitchCh(nom){
+  const cur=smartChantierNom(); if(nom===cur) return;
+  SMART_CH_STATE[cur]={dates:SMART_DATES,override:SMART_OVERRIDE,pickup:Object.assign({},SMART_PICKUP),cp:canplastResolvedZone,so:sorevalResolvedZone};
+  const st=SMART_CH_STATE[nom];
+  SMART_DATES=st?st.dates:{}; SMART_OVERRIDE=st?st.override:{};
+  Object.keys(SMART_PICKUP).forEach(k=>delete SMART_PICKUP[k]); if(st) Object.assign(SMART_PICKUP,st.pickup);
+  canplastResolvedZone=st?st.cp:null; sorevalResolvedZone=st?st.so:null;
+  SMART_ACTIVE_CH=nom;
+  if(!st){ // premier passage : zones déduites de la commune du chantier
+    const c=(window._chantiers||[]).find(x=>x.nom===nom); const ville=c&&c.ville;
+    if(ville){ const ce=document.getElementById('canplastCommune'); if(ce){ce.value=ville; try{onCanplastCommuneInput();}catch(e){}} const se=document.getElementById('sorevalCommune'); if(se){se.value=ville; try{resolveSorevalZone().then(()=>smartRender(true));}catch(e){}} }
+  }
+  smartRender();
+}
+function smartRowQty(i,v){const s=SMART_SEL[i];if(!s)return;const n=parseFloat(String(v).replace(',','.'));if(!isFinite(n)||n<=0)SMART_SEL.splice(i,1);else s.qty=n;smartSave();smartRender(true);}
+function smartRowRemove(i){SMART_SEL.splice(i,1);smartSave();smartRender(true);}
+function smartRowMove(i,ch){
+  const s=SMART_SEL[i]; if(!s) return; s.ch=ch;
+  const j=SMART_SEL.findIndex((x,k)=>k!==i&&x.key===s.key&&smartEntryCh(x)===ch);
+  if(j>=0){SMART_SEL[j].qty=(Number(SMART_SEL[j].qty)||0)+(Number(s.qty)||0);SMART_SEL.splice(i,1);}
+  smartSave(); smartRender(true);
+}
+// « Même sélection pour un autre chantier » : duplique les lignes du chantier affiché vers un autre chantier.
+function smartCopyTo(nom){
+  const cur=smartChantierNom(); if(!nom||nom===cur) return;
+  SMART_SEL.filter(s=>smartEntryCh(s)===cur).forEach(s=>{
+    const ex=SMART_SEL.find(x=>x.key===s.key&&smartEntryCh(x)===nom);
+    if(ex) ex.qty=(Number(ex.qty)||0)+(Number(s.qty)||0); else SMART_SEL.push({key:s.key,qty:s.qty,ch:nom});
+  });
+  smartSave(); smartSwitchCh(nom);
 }
 function smartChantierObj(){const nom=smartChantierNom();return (window._chantiers||[]).find(c=>c.nom===nom)||null;}
 function smartChantierCanton(){const c=smartChantierObj();return c&&c.canton?c.canton:null;}
@@ -4979,6 +5018,7 @@ function smartBuildNeeds(){
   const notes=[];
   const needs=[];
   for(const s of SMART_SEL){
+    if(smartEntryCh(s)!==chantier) continue;
     const base0=smartBaseProduct(s.key); if(!base0) continue;
     const base=smartLive(base0);
     const need={key:s.key,qty:Number(s.qty)||0,base,options:[],fixed:false};
@@ -5223,11 +5263,11 @@ async function smartOpen(){
 }
 function smartSetQty(key,v){
   const n=parseFloat(String(v).replace(',','.'));
-  const s=SMART_SEL.find(x=>x.key===key); if(!s) return;
-  if(!isFinite(n)||n<=0){delete SMART_OVERRIDE[key];SMART_SEL=SMART_SEL.filter(x=>x.key!==key);} else s.qty=n;
+  const s=smartFind(key); if(!s) return;
+  if(!isFinite(n)||n<=0){delete SMART_OVERRIDE[key];SMART_SEL.splice(SMART_SEL.indexOf(s),1);} else s.qty=n;
   smartSave(); smartRender(true);
 }
-function smartRemove(key){delete SMART_OVERRIDE[key];SMART_SEL=SMART_SEL.filter(x=>x.key!==key);smartSave();smartRender(true);}
+function smartRemove(key){delete SMART_OVERRIDE[key];const s=smartFind(key);if(s)SMART_SEL.splice(SMART_SEL.indexOf(s),1);smartSave();smartRender(true);}
 function smartSetPickup(supplier,on){ if(on) SMART_PICKUP[supplier]=true; else delete SMART_PICKUP[supplier]; smartRender(true); }
 async function smartLoadPickupTimes(){
   const ch=smartChantierNom();
@@ -5272,9 +5312,10 @@ function smartZoneHtml(supplier){
   }
   return '';
 }
-function smartClear(){if(!confirm('Vider toute la sélection ?'))return;SMART_SEL=[];smartSave();smartRender();render();}
+function smartClear(){if(!confirm('Vider toute la sélection (tous les chantiers) ?'))return;SMART_SEL=[];SMART_ACTIVE_CH=null;smartSave();smartRender();render();}
 function smartRender(keepForm){
   const box=document.getElementById('smartBox');
+  if(SMART_SEL.length&&!smartSelChantiers().includes(smartChantierNom())){smartSwitchCh(smartSelChantiers()[0]);return;}
   const keep=keepForm?{date:(document.getElementById('smartDate')||{}).value||'',cond:(document.getElementById('smartCond')||{}).value,rem:(document.getElementById('smartRem')||{}).value||''}:null;
   const plan=smartComputePlan(); SMART_PLAN=plan;
   const head=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0;font-size:20px">🧺 Sélection multi-fournisseurs <span style="font-size:12px;background:#fff4de;color:#9a5b00;border-radius:999px;padding:2px 9px">🧪 test</span></h2><button onclick="smartClose()" style="border:0;background:#eef2f7;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:800">✕ Fermer</button></div>`;
@@ -5286,7 +5327,11 @@ function smartRender(keepForm){
   const testTo=window._userPerms&&window._userPerms.testRecipient;
   const th=x=>`style="text-align:left;padding:4px 6px;border-bottom:1px solid #dde3ec;font-size:12px;color:#697386;${x||''}"`;
   const td=x=>`style="padding:5px 6px;border-bottom:1px solid #eef2f7;font-size:13px;vertical-align:top;${x||''}"`;
-  const selRows=SMART_SEL.map(s=>{const p=smartBaseProduct(s.key);if(!p)return '';return `<tr><td ${td()}><b>${esc(p.designation)}</b><div class="muted" style="font-size:11px">${esc(p.catalog)} · N° ${esc(p.article)}</div></td><td ${td('white-space:nowrap')}><input type="number" min="0" step="any" value="${s.qty}" style="width:80px" onchange='smartSetQty(${jsAttr(s.key)},this.value)'> ${esc(p.unite||'')}</td><td ${td()}><button onclick='smartRemove(${jsAttr(s.key)})' style="border:0;background:none;cursor:pointer;color:#b91c1c">✕</button></td></tr>`;}).join('');
+  const chList=[...new Set([].concat((window._chantiers||[]).map(c=>c.nom),smartSelChantiers()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'fr'));
+  const chOpts=cur=>chList.map(n=>`<option value="${esc(n)}" ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
+  const selRows=SMART_SEL.map((s,i)=>{const p=smartBaseProduct(s.key);if(!p)return '';const ec=smartEntryCh(s);return `<tr style="${ec===chantier?'':'opacity:.85'}"><td ${td()}><b>${esc(p.designation)}</b><div class="muted" style="font-size:11px">${esc(p.catalog)} · N° ${esc(p.article)}</div></td><td ${td('white-space:nowrap')}><input type="number" min="0" step="any" value="${s.qty}" style="width:80px" onchange='smartRowQty(${i},this.value)'> ${esc(p.unite||'')}</td><td ${td()}><select onchange='smartRowMove(${i},this.value)' style="font-size:11px;max-width:190px" title="Chantier de livraison"><option value="">— chantier —</option>${chOpts(ec)}</select></td><td ${td()}><button onclick='smartRowRemove(${i})' style="border:0;background:none;cursor:pointer;color:#b91c1c">✕</button></td></tr>`;}).join('');
+  const tabsCh=smartSelChantiers();
+  const tabsHtml=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 0">${tabsCh.map(c=>`<button onclick='smartSwitchCh(${jsAttr(c)})' style="border:2px solid #0b4f9c;border-radius:999px;padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer;background:${c===chantier?'#0b4f9c':'#fff'};color:${c===chantier?'#fff':'#0b4f9c'}">📍 ${esc(c||'— non choisi —')} <span style="opacity:.8">(${SMART_SEL.filter(s=>smartEntryCh(s)===c).length})</span></button>`).join('')}<select onchange="smartCopyTo(this.value);this.value=''" style="font-size:12px;max-width:230px" title="Reprendre la même sélection pour un autre chantier"><option value="">＋ Même sélection pour un autre chantier…</option>${chList.filter(n=>n!==chantier).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></div>${tabsCh.length>1?'<div class="muted" style="font-size:11px;margin-top:4px">Une commande est envoyée par chantier et par fournisseur : le plan, les dates et l’envoi ci-dessous concernent le chantier sélectionné.</div>':''}`;
   const groupsHtml=o.best.groups.slice().sort((a,b)=>a.supplier.localeCompare(b.supplier,'fr')).map(g=>{
     const conf=g.lines.some(l=>l.product.confidential);
     const lines=g.lines.map(l=>{
@@ -5303,7 +5348,7 @@ function smartRender(keepForm){
   const today=new Date().toISOString().slice(0,10);
   box.innerHTML=head+
    `<div style="margin:10px 0;padding:8px 12px;background:#eef5ff;border-radius:10px;font-size:13px">Chantier : <b>${esc(chantier||'— non choisi —')}</b>${ch&&ch.ville?` · ${esc(ch.adresse||'')} ${esc(ch.npa||'')} ${esc(ch.ville)}`:''}</div>`+
-   `<h3 style="margin:14px 0 4px;font-size:15px">Ma sélection (${SMART_SEL.length})</h3><table style="width:100%;border-collapse:collapse">${selRows}</table><button onclick="smartClear()" style="margin-top:6px;border:0;background:none;color:#b91c1c;cursor:pointer;font-size:12px">Vider la sélection</button>`+
+   `<h3 style="margin:14px 0 4px;font-size:15px">Ma sélection (${SMART_SEL.length})</h3>${tabsHtml}<table style="width:100%;border-collapse:collapse">${selRows}</table><button onclick="smartClear()" style="margin-top:6px;border:0;background:none;color:#b91c1c;cursor:pointer;font-size:12px">Vider la sélection</button>`+
    (testTo?`<div style="margin:8px 0;padding:8px 12px;background:#fff4de;border:1px solid #f59e0b;border-radius:10px;font-size:13px;font-weight:700">🧪 Environnement test : toutes les commandes sont envoyées à ${esc(testTo)} — jamais aux fournisseurs.</div>`:'')+
    `<h3 style="margin:16px 0 0;font-size:15px">Répartition — mieux-disant, transport inclus <span style="font-size:11px;font-weight:400;color:#697386">(modifiable : fournisseur par ligne, quantité, zone, date)</span></h3>${Object.keys(SMART_OVERRIDE).length?'<button onclick="smartResetOverrides()" style="margin-top:4px;border:0;background:none;color:#0b4f9c;cursor:pointer;font-size:12px;text-decoration:underline">↺ Rétablir la répartition optimale</button>':''}${groupsHtml}`+
    smartSupplyChainHtml(plan)+(anyConf?'<div style="font-size:11px;color:#697386;margin-top:4px">Les articles à prix confidentiel sont exclus des totaux.</div>':'')+
@@ -5369,7 +5414,7 @@ async function smartSend(){
       } else res.innerHTML+=`<div style="color:#b91c1c">❌ ${esc(g.supplier)} — ${esc(d.error||'échec')}${d.order_number?' (commande '+esc(d.order_number)+' créée, e-mail à renvoyer depuis le Dashboard)':''}</div>`;
     }catch(err){res.innerHTML+=`<div style="color:#b91c1c">❌ ${esc(g.supplier)} — ${esc(err.message)}</div>`;}
   }
-  SMART_SEL=SMART_SEL.filter(s=>!sentKeys.includes(s.key)); smartSave();
+  SMART_SEL=SMART_SEL.filter(s=>!(sentKeys.includes(s.key)&&smartEntryCh(s)===chantier)); smartSave();
   btn.textContent=okCount===groups.length?'✅ Terminé':'Terminé avec erreurs — voir ci-dessus';
   fetch('/api/orders',{headers:{'Accept':'application/json'}}).then(r=>r.json()).then(o=>{window._serverOrders=o;}).catch(()=>{});
   render();
@@ -6534,6 +6579,169 @@ function indDraw(){
     window.amzToastApps=function(n){amzToast(n+' : accès bientôt disponible');};
     const base=window.render||render; window.render=render=function(){const r=base.apply(this,arguments);addApps();return r;};
   })();
+
+  /* ===== Vue « Amazon Business » (même environnement test, préfixe abz*) =====
+     Achat professionnel : commande rapide (n° article ; quantité, une ligne par article, vers la sélection
+     multi-fournisseurs et le chantier courant), « Acheter à nouveau » (commandes déjà passées), tableau dense
+     (n° article, fournisseur, unité, prix net, quantité, panier / sélection), équivalents moins chers.
+     Aucun prix confidentiel affiché ni comparé (priceHtml, equivs). */
+  let B={rayon:'',sup:new Set(),sort:'pert',more:1,quick:false};
+  const BPAGE=30;
+  window.abzInit=function(){
+    if(document.getElementById('abzNavLink')) return;
+    const anchor=document.getElementById('mmtNavLink')||document.getElementById('amzNavLink')||document.querySelector('.topbar .home'); if(!anchor) return;
+    const b=document.createElement('button'); b.id='abzNavLink'; b.className='home'; b.innerHTML='💼 Vue Business 🧪'; b.onclick=function(){window.showAbz();};
+    anchor.parentNode.insertBefore(b,anchor.nextSibling);
+    if(!document.getElementById('abzStyle')){const st=document.createElement('style'); st.id='abzStyle'; st.textContent=ABZ_CSS; document.head.appendChild(st);}
+  };
+  window.showAbz=function(rayon){
+    if(typeof closeNavDropdowns==='function') closeNavDropdowns();
+    B.rayon=rayon||''; B.sup=new Set(); B.more=1; B.sort='pert';
+    state={view:'abz',catalog:null,famille:null,sous:null};
+    document.getElementById('searchBox').value=''; render(); window.scrollTo(0,0);
+  };
+  window.abzSet=function(k,v){ if(k==='sup'){B.sup.has(v)?B.sup.delete(v):B.sup.add(v);} else if(k==='rayon'){B.rayon=v;B.sup=new Set();} else B[k]=v; B.more=1; render(); };
+  window.abzMore=function(){B.more++;render();};
+  window.abzQty=function(idx){const i=document.getElementById('abzq'+idx);return Math.max(1,parseFloat(String(i&&i.value||'1').replace(',','.'))||1);};
+  window.abzCart=function(idx){
+    const i=document.getElementById('amzq'+idx); let tmp=null;
+    if(!i){tmp=document.createElement('input');tmp.id='amzq'+idx;tmp.style.display='none';document.body.appendChild(tmp);}
+    (i||tmp).value=String(abzQty(idx));
+    try{window.amzAdd(idx);}finally{if(tmp)tmp.remove();}
+  };
+  window.abzSel=function(idx){
+    const p=PRODUCTS[idx]; if(!p) return;
+    if(typeof smartEligible!=='function'||!smartEligible(p)){amzToast('Article hors sélection multi-fournisseurs (dépôt / prestation)');return;}
+    const k=smartKeyOf(p), rc=smartRealChantierNom(), q=abzQty(idx);
+    const ex=SMART_SEL.find(s=>s.key===k&&smartEntryCh(s)===rc);
+    if(ex) ex.qty=(Number(ex.qty)||0)+q; else SMART_SEL.push({key:k,qty:q,ch:rc});
+    smartSave(); amzToast('Ajouté à la sélection ✓'+(rc?' ('+rc+')':''));
+  };
+  window.abzQuick=function(){
+    const t=(document.getElementById('abzQuickTxt')||{}).value||''; const out=document.getElementById('abzQuickOut'); const ok=[],ko=[];
+    t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
+      const m=l.split(/[;\t,]+|\s{2,}|\s(?=\d+(?:[.,]\d+)?$)/).map(x=>x.trim()).filter(Boolean); const art=m[0]; const q=Math.max(1,parseFloat((m[1]||'1').replace(',','.'))||1);
+      const p=PRODUCTS.find(x=>String(x.article).toLowerCase()===String(art).toLowerCase()&&smartEligible(x));
+      if(!p){ko.push(l);return;}
+      const k=smartKeyOf(p),rc=smartRealChantierNom(); const ex=SMART_SEL.find(s=>s.key===k&&smartEntryCh(s)===rc);
+      if(ex) ex.qty=(Number(ex.qty)||0)+q; else SMART_SEL.push({key:k,qty:q,ch:rc}); ok.push(p.designation+' × '+q);
+    });
+    smartSave();
+    if(out) out.innerHTML=(ok.length?`<div style="color:#067d62">✓ ${ok.length} article(s) ajouté(s) à la sélection <a style="cursor:pointer;text-decoration:underline" onclick="smartOpen()">Ouvrir la sélection</a></div>`:'')+(ko.length?`<div style="color:#b12704">✗ Introuvable : ${ko.map(esc).join(' · ')}</div>`:'');
+  };
+  window.abzToggleQuick=function(){B.quick=!B.quick;render();};
+  function aRow(p){
+    const eq=equivs(p).filter(o=>o.prix<p.prix&&!p.confidential).sort((a,b)=>a.prix-b.prix)[0]; const img=photoUrl(p);
+    return `<tr><td class="abzImg"><div style="${img?`background-image:url('${img}')`:`background-color:${tileColor(p.famille)}`}">${img?'':productIconOrDiamHtmlInduni(p)}</div></td>
+    <td><b class="abzName">${productTitleHtmlInduni(p)}</b><div class="abzSub">N° ${esc(p.article)} · ${esc(p.catalog)}${p.famille?' · '+esc(p.famille):''}</div>${eq?`<div class="abzEq">⇄ Moins cher chez ${esc(eq.catalog)} : ${fmt(eq.prix)}</div>`:''}</td>
+    <td class="abzP">${priceHtml(p.prix,p.confidential,p.unite)}</td>
+    <td><input id="abzq${p._idx}" class="abzIn" value="1" inputmode="decimal" aria-label="Quantité"></td>
+    <td class="abzAct"><button class="abzBtn" onclick="abzCart(${p._idx})">Ajouter au panier</button><button class="abzBtn2" onclick="abzSel(${p._idx})">＋ Sélection</button></td></tr>`;
+  }
+  window.renderAbz=function(q){
+    ensureIdx(); q=(q||'').trim();
+    const hist=(getOrderHistory()||[]).filter(o=>(o.items||[]).length).slice(0,4);
+    const quick=`<section class="abzBox"><div class="abzBoxH"><b>⚡ Commande rapide</b><button class="abzLink" onclick="abzToggleQuick()">${B.quick?'Masquer':'Saisir une liste'}</button></div>${B.quick?`<p class="muted" style="margin:6px 0">Une ligne par article : <code>n° article ; quantité</code> (ex. 100000044 ; 20). Ajouté à la sélection multi-fournisseurs, pour le chantier courant.</p><textarea id="abzQuickTxt" rows="4" placeholder="100000044 ; 20&#10;100000289 ; 5"></textarea><div><button class="abzBtn" onclick="abzQuick()">Ajouter à la sélection</button></div><div id="abzQuickOut" style="margin-top:6px;font-size:13px"></div>`:'<span class="muted" style="font-size:13px">Collez ou saisissez vos n° d’article et quantités : plus besoin de chercher un à un.</span>'}</section>`;
+    const again=hist.length?`<section class="abzBox"><div class="abzBoxH"><b>🔁 Acheter à nouveau</b></div><div class="abzAgain">${hist.map(o=>`<button class="abzOrd" onclick='chvReorder(${jsAttr(o.no)})'><b>${esc(o.supplier||'')}</b><span>${esc(o.chantier||'')}</span><small>${esc(o.no)} · ${(o.items||[]).length} article${(o.items||[]).length>1?'s':''}</small></button>`).join('')}</div></section>`:'';
+    let L=filtered(q); const base=L; const rc={};base.forEach(p=>rc[p._amzR]=(rc[p._amzR]||0)+1);
+    if(B.rayon) L=L.filter(p=>p._amzR===B.rayon);
+    const sc={};L.forEach(p=>sc[p.catalog]=(sc[p.catalog]||0)+1);
+    if(B.sup.size) L=L.filter(p=>B.sup.has(p.catalog));
+    if(B.sort==='asc') L=L.slice().sort((a,b)=>(a.confidential?9e9:a.prix)-(b.confidential?9e9:b.prix));
+    if(B.sort==='desc') L=L.slice().sort((a,b)=>(b.confidential?-1:b.prix)-(a.confidential?-1:a.prix));
+    if(!q&&!B.rayon) L=L.slice(0,0);
+    const shown=L.slice(0,BPAGE*B.more);
+    const rays=`<button class="abzRay ${!B.rayon?'on':''}" onclick="abzSet('rayon','')">Tous les rayons</button>`+RAYONS.filter(r=>rc[r.id]||!q).map(r=>`<button class="abzRay ${B.rayon===r.id?'on':''}" onclick="abzSet('rayon','${r.id}')">${r.ic} ${esc(r.n)}${rc[r.id]?` <span>${rc[r.id]}</span>`:''}</button>`).join('');
+    const sups=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(s=>`<label><input type="checkbox" ${B.sup.has(s)?'checked':''} onchange="abzSet('sup',${JSON.stringify(s).replace(/"/g,'&quot;')})"> ${esc(s)} <span>${sc[s]}</span></label>`).join('');
+    const ch=(typeof smartRealChantierNom==='function')?smartRealChantierNom():'';
+    app.innerHTML=`<div class="abzWrap"><div class="abzTop"><b>Induni Business</b><span>Prix nets du contrat · ${ch?'chantier : '+esc(ch):'aucun chantier choisi'}${cartSupplier()?' · panier : '+esc(cartSupplier()):''}</span></div>${quick}${again}
+    <div class="abzLayout"><aside class="abzSide"><h4>Rayons</h4>${rays}<h4>Fournisseur</h4>${sups||'<span class="muted">—</span>'}</aside>
+    <section>${(!q&&!B.rayon)?'<div class="abzHint">Choisissez un rayon à gauche ou tapez un mot / n° d’article dans la barre de recherche.</div>':`<div class="abzHead"><b>${L.length.toLocaleString('fr-CH')} résultat${L.length>1?'s':''}${q?' pour « '+esc(q)+' »':''}</b><label>Trier par <select onchange="abzSet('sort',this.value)"><option value="pert">Pertinence</option><option value="asc" ${B.sort==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${B.sort==='desc'?'selected':''}>Prix décroissant</option></select></label></div>
+    <table class="abzTbl"><thead><tr><th></th><th>Article</th><th>Prix net</th><th>Qté</th><th></th></tr></thead><tbody>${shown.map(aRow).join('')||'<tr><td colspan="5" class="abzHint">Aucun article trouvé.</td></tr>'}</tbody></table>
+    ${L.length>shown.length?`<div style="text-align:center;margin:14px"><button class="abzBtn2" onclick="abzMore()">Afficher plus (${(L.length-shown.length).toLocaleString('fr-CH')})</button></div>`:''}`}</section></div></div>`;
+  };
+  const ABZ_CSS='.abzWrap{max-width:1300px;margin:0 auto;padding:0 3% 50px;color:#0f1111;font-family:"Helvetica Neue",Arial,sans-serif}.abzTop{background:#232f3e;color:#fff;padding:10px 16px;border-radius:6px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0}.abzTop span{color:#ccc;font-size:13px}'
+  +'.abzBox{background:#fff;border:1px solid #d5d9d9;border-radius:8px;padding:12px 16px;margin-bottom:12px}.abzBoxH{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.abzLink{background:none;border:0;color:#007185;cursor:pointer;font-weight:600}.abzBox textarea{width:100%;border:1px solid #a6a6a6;border-radius:6px;padding:8px;font-family:monospace;margin-bottom:8px}'
+  +'.abzAgain{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.abzOrd{display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff;border:1px solid #d5d9d9;border-radius:8px;padding:10px;cursor:pointer;font-family:inherit}.abzOrd:hover{border-color:#ff9900;box-shadow:0 0 0 2px #ff990033}.abzOrd small,.abzOrd span{color:#565959;font-size:12px}'
+  +'.abzLayout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}.abzSide{background:#fff;border:1px solid #d5d9d9;border-radius:8px;padding:12px;position:sticky;top:150px}.abzSide h4{margin:8px 0 6px;font-size:14px}.abzRay{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 4px;cursor:pointer;font-family:inherit;font-size:13px;color:#0f1111;border-radius:4px}.abzRay:hover{background:#f3f3f3}.abzRay.on{font-weight:800;background:#fff3d6}.abzRay span,.abzSide label span{color:#767676;font-size:11px}.abzSide label{display:block;font-size:13px;padding:3px 0}'
+  +'.abzHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.abzTbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d5d9d9}.abzTbl th{text-align:left;background:#f0f2f2;font-size:12px;padding:8px;border-bottom:1px solid #d5d9d9}.abzTbl td{padding:8px;border-bottom:1px solid #eee;vertical-align:middle;font-size:13px}.abzImg div{width:64px;height:64px;background:#f7f7f7 center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-size:26px;color:#aaa}'
+  +'.abzName{font-size:14px;color:#007185}.abzSub{color:#565959;font-size:12px;margin-top:2px}.abzEq{color:#067d62;font-size:12px;font-weight:700;margin-top:3px}.abzP{white-space:nowrap;font-weight:700}.abzIn{width:64px;border:1px solid #a6a6a6;border-radius:6px;padding:7px;text-align:center}.abzAct{white-space:nowrap}'
+  +'.abzBtn{background:#ffd814;border:1px solid #fcd200;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px;font-family:inherit;color:#0f1111}.abzBtn:hover{background:#f7ca00}.abzBtn2{background:#fff;border:1px solid #d5d9d9;border-radius:999px;padding:8px 12px;cursor:pointer;font-size:13px;margin-left:6px;font-family:inherit;color:#0f1111}.abzBtn2:hover{background:#f7fafa}.abzHint{padding:40px;text-align:center;color:#565959;background:#fff;border:1px solid #d5d9d9;border-radius:8px}'
+  +'@media(max-width:900px){.abzLayout{grid-template-columns:1fr}.abzSide{position:static}.abzAct{white-space:normal}.abzBtn2{margin:4px 0 0}}';
+
+  /* ===== Vue « McMaster-Carr » (même environnement test, préfixe mcm*) =====
+     Catalogue technique ultra dense façon mcmaster.com : texte avant tout, arborescence Famille › Sous-famille à gauche
+     avec compteurs, tableau de spécifications (réf., désignation, fournisseur, unité, prix), quantité + Entrée = ajout,
+     peu de couleur, aucune animation. Réutilise recherche, panier et prix masqués (aucun prix confidentiel affiché). */
+  let C={fam:'',sub:'',sup:new Set(),sort:'ref',more:1};
+  const CPAGE=60;
+  window.mcmInit=function(){
+    if(document.getElementById('mcmNavLink')) return;
+    const anchor=document.getElementById('abzNavLink')||document.getElementById('mmtNavLink')||document.querySelector('.topbar .home'); if(!anchor) return;
+    const b=document.createElement('button'); b.id='mcmNavLink'; b.className='home'; b.innerHTML='🔩 Vue McMaster 🧪'; b.onclick=function(){window.showMcm();};
+    anchor.parentNode.insertBefore(b,anchor.nextSibling);
+    if(!document.getElementById('mcmStyle')){const st=document.createElement('style'); st.id='mcmStyle'; st.textContent=MCM_CSS; document.head.appendChild(st);}
+  };
+  window.showMcm=function(fam,sub){
+    if(typeof closeNavDropdowns==='function') closeNavDropdowns();
+    C.fam=fam||''; C.sub=sub||''; C.sup=new Set(); C.more=1; C.sort='ref';
+    state={view:'mcm',catalog:null,famille:null,sous:null};
+    document.getElementById('searchBox').value=''; render(); window.scrollTo(0,0);
+  };
+  window.mcmFam=function(i,j){ const t=mcmTree(); const f=t[i]; C.fam=f?f.n:''; C.sub=(j!=null&&f&&f.subs[j])?f.subs[j].n:''; C.sup=new Set(); C.more=1; render(); };
+  window.mcmSet=function(k,v){ if(k==='sup'){C.sup.has(v)?C.sup.delete(v):C.sup.add(v);} else C[k]=v; C.more=1; render(); };
+  window.mcmMore=function(){C.more++;render();};
+  window.mcmAdd=function(idx){
+    const i=document.getElementById('mcmq'+idx); let tmp=null;
+    if(!document.getElementById('amzq'+idx)){tmp=document.createElement('input');tmp.id='amzq'+idx;tmp.style.display='none';document.body.appendChild(tmp);}
+    document.getElementById('amzq'+idx).value=String(Math.max(1,parseFloat(String(i&&i.value||'1').replace(',','.'))||1));
+    try{window.amzAdd(idx);}finally{if(tmp)tmp.remove();}
+  };
+  window.mcmKey=function(e,idx){ if(e.key==='Enter') window.mcmAdd(idx); };
+  let _tree=null;
+  function mcmTree(){
+    if(_tree) return _tree;
+    const m=new Map();
+    PRODUCTS.forEach(p=>{const f=p.famille||'Autres'; const s=p.sousFamille||'—'; if(!m.has(f)) m.set(f,{n:f,c:0,subs:new Map()}); const o=m.get(f); o.c++; o.subs.set(s,(o.subs.get(s)||0)+1);});
+    _tree=[...m.values()].sort((a,b)=>a.n.localeCompare(b.n,'fr')).map(o=>({n:o.n,c:o.c,subs:[...o.subs.entries()].sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(([n,c])=>({n,c}))}));
+    return _tree;
+  }
+  function cRow(p){
+    const img=photoUrl(p);
+    return `<tr><td class="mcmTh">${img?`<img loading="lazy" src="${img}" alt="">`:''}</td><td class="mcmRef">${esc(p.article)}</td><td class="mcmDes"><a>${productTitleHtmlInduni(p)}</a><div class="mcmSp">${esc(p.sousFamille||'')}${p.sousSousFamille&&p.sousSousFamille!=='__DIRECT__'?' › '+esc(p.sousSousFamille):''}</div></td><td>${esc(p.catalog)}</td><td>${esc(p.unite||'')}</td><td class="mcmPr">${priceHtml(p.prix,p.confidential,p.unite)}</td><td><input id="mcmq${p._idx}" class="mcmQ" value="1" inputmode="decimal" onkeydown="mcmKey(event,${p._idx})" aria-label="Quantité"></td><td><button class="mcmB" onclick="mcmAdd(${p._idx})">Ajouter</button></td></tr>`;
+  }
+  window.renderMcm=function(q){
+    ensureIdx(); q=(q||'').trim(); const T=mcmTree();
+    let L=q?filtered(q):PRODUCTS.slice();
+    const baseCount=L.length;
+    const famCount={}; L.forEach(p=>{const f=p.famille||'Autres';famCount[f]=(famCount[f]||0)+1;});
+    if(C.fam) L=L.filter(p=>(p.famille||'Autres')===C.fam);
+    if(C.sub) L=L.filter(p=>(p.sousFamille||'—')===C.sub);
+    const sc={};L.forEach(p=>sc[p.catalog]=(sc[p.catalog]||0)+1);
+    if(C.sup.size) L=L.filter(p=>C.sup.has(p.catalog));
+    if(C.sort==='ref') L=L.slice().sort((a,b)=>String(a.article).localeCompare(String(b.article),'fr',{numeric:true}));
+    if(C.sort==='des') L=L.slice().sort((a,b)=>String(a.designation).localeCompare(String(b.designation),'fr',{numeric:true}));
+    if(C.sort==='asc') L=L.slice().sort((a,b)=>(a.confidential?9e9:a.prix)-(b.confidential?9e9:b.prix));
+    if(C.sort==='desc') L=L.slice().sort((a,b)=>(b.confidential?-1:b.prix)-(a.confidential?-1:a.prix));
+    const tree=T.map((f,i)=>{ if(q&&!famCount[f.n]) return ''; const on=C.fam===f.n; const cnt=q?famCount[f.n]:f.c;
+      return `<div class="mcmF"><a class="${on&&!C.sub?'on':''}" onclick="mcmFam(${i})">${esc(f.n)} <span>${cnt}</span></a>${on?f.subs.map((s,j)=>`<a class="mcmS ${C.sub===s.n?'on':''}" onclick="mcmFam(${i},${j})">${esc(s.n)} <span>${s.c}</span></a>`).join(''):''}</div>`;}).join('');
+    const sups=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(s=>`<label><input type="checkbox" ${C.sup.has(s)?'checked':''} onchange="mcmSet('sup',${JSON.stringify(s).replace(/"/g,'&quot;')})"> ${esc(s)} <span>${sc[s]}</span></label>`).join('');
+    const title=q?'Résultats : « '+esc(q)+' »':(C.sub?esc(C.fam)+' › '+esc(C.sub):(C.fam?esc(C.fam):'Tous les articles'));
+    const shown=L.slice(0,CPAGE*C.more);
+    app.innerHTML=`<div class="mcmWrap"><aside class="mcmSide"><a class="mcmAll ${!C.fam?'on':''}" onclick="showMcm()">Toutes les familles <span>${baseCount.toLocaleString('fr-CH')}</span></a>${tree}</aside>
+    <section class="mcmMain"><h1>${title}</h1><div class="mcmBar"><span>${L.length.toLocaleString('fr-CH')} article${L.length>1?'s':''}${cartSupplier()?' — panier : '+esc(cartSupplier()):''}</span>
+    <label>Trier <select onchange="mcmSet('sort',this.value)"><option value="ref">N° d’article</option><option value="des" ${C.sort==='des'?'selected':''}>Désignation</option><option value="asc" ${C.sort==='asc'?'selected':''}>Prix ↑</option><option value="desc" ${C.sort==='desc'?'selected':''}>Prix ↓</option></select></label></div>
+    ${Object.keys(sc).length>1?`<div class="mcmFilt"><b>Fournisseur :</b> ${sups}</div>`:''}
+    <table class="mcmTbl"><thead><tr><th></th><th>N° article</th><th>Désignation</th><th>Fournisseur</th><th>Unité</th><th>Prix net</th><th>Qté</th><th></th></tr></thead><tbody>${shown.map(cRow).join('')||'<tr><td colspan="8" class="mcmNone">Aucun article.</td></tr>'}</tbody></table>
+    ${L.length>shown.length?`<div style="margin:10px 0"><button class="mcmB" onclick="mcmMore()">Afficher les ${Math.min(CPAGE,L.length-shown.length)} suivants (${(L.length-shown.length).toLocaleString('fr-CH')} restants)</button></div>`:''}</section></div>`;
+  };
+  const MCM_CSS='.mcmWrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0;max-width:1500px;margin:0 auto;background:#fff;color:#111;font:13px/1.35 Arial,Helvetica,sans-serif;min-height:70vh}.mcmSide{border-right:1px solid #cfcfcf;padding:10px 0;max-height:calc(100vh - 160px);overflow:auto;position:sticky;top:150px;align-self:start}'
+  +'.mcmSide a{display:block;padding:4px 14px;cursor:pointer;color:#111;text-decoration:none}.mcmSide a:hover{background:#eef3ee;text-decoration:underline}.mcmSide a.on{background:#e3efe6;font-weight:700;color:#0b5a2e}.mcmSide a span{color:#777;font-size:11px;font-weight:400}.mcmS{padding-left:30px!important;font-size:12px}.mcmAll{font-weight:700;border-bottom:1px solid #ddd;margin-bottom:4px}'
+  +'.mcmMain{padding:10px 18px}.mcmMain h1{font:700 20px Arial,sans-serif;margin:4px 0 8px;color:#0b5a2e}.mcmBar{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #0b5a2e;border-bottom:1px solid #ccc;padding:6px 0;color:#444}.mcmBar select{font-size:12px;padding:3px}.mcmFilt{padding:6px 0;border-bottom:1px solid #eee}.mcmFilt label{margin-right:12px;white-space:nowrap}.mcmFilt span{color:#777;font-size:11px}'
+  +'.mcmTbl{width:100%;border-collapse:collapse;margin-top:4px}.mcmTbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#555;border-bottom:2px solid #999;padding:5px 6px;background:#f6f6f6;position:sticky;top:140px}.mcmTbl td{padding:4px 6px;border-bottom:1px solid #e3e3e3;vertical-align:middle}.mcmTbl tr:hover td{background:#f4faf5}'
+  +'.mcmTh{width:44px}.mcmTh img{width:40px;height:40px;object-fit:contain;display:block}.mcmRef{font-family:Consolas,monospace;font-size:12px;white-space:nowrap}.mcmDes a{color:#0b4f9c;cursor:pointer}.mcmDes a:hover{text-decoration:underline}.mcmSp{color:#777;font-size:11px}.mcmPr{white-space:nowrap;font-weight:700}.mcmQ{width:52px;border:1px solid #888;padding:3px;text-align:center;font-size:12px}'
+  +'.mcmB{background:#0b5a2e;color:#fff;border:0;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:700}.mcmB:hover{background:#08461f}.mcmNone{padding:30px;text-align:center;color:#666}'
+  +'@media(max-width:900px){.mcmWrap{grid-template-columns:1fr}.mcmSide{position:static;max-height:220px;border-right:0;border-bottom:1px solid #ccc}.mcmTbl th{position:static}.mcmTbl{display:block;overflow-x:auto}}';
 
   const MMT_CSS='.mmtWrap{max-width:1400px;margin:0 auto;padding:0 4% 60px;background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}'
   +'.mmtNav{display:flex;gap:26px;overflow-x:auto;border-bottom:1px solid #e5e5e5;padding:16px 0 0;margin-bottom:6px;scrollbar-width:none}.mmtNav button{background:none;border:0;border-bottom:2px solid transparent;padding:6px 0 14px;font-weight:600;font-size:13px;line-height:1;font-family:inherit;letter-spacing:.08em;text-transform:uppercase;color:#555;cursor:pointer;white-space:nowrap}.mmtNav button:hover,.mmtNav button.on{color:#111;border-bottom-color:#111}'
