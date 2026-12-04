@@ -703,12 +703,11 @@ sur ce chantier (`getOrderHistory`, repli sur toutes les commandes visibles) ajo
 Note : les données réelles de l'agent d'usage (production) n'étaient pas lisibles depuis l'environnement de développement ; la vue s'appuie sur ses mesures documentées (recherche par la barre,
 reprise de commande, mots tapés) — à confirmer sur les chiffres réels (Admin > Agent d'usage).
 
-## Chartes réduites, Vue Mammut et « Mes applications » (environnement test « Développement » uniquement)
+## Chartes réduites et « Mes applications » (environnement test « Développement » uniquement)
 
 Chartes supprimées (Néo-brutaliste, Nuit, Menthe, Blanc épuré, Éditorial, Hi-Vis) : il en reste 10 ; **Pop Chantier** recolorié (orange / turquoise / sable au lieu d'indigo / vert).
-**Vue Mammut** : bouton « 🏔 Vue Mammut 🧪 » (`mmtInit()`, `state.view === 'mmt'`, `renderMmt`, préfixe `mmt*`, dans le même bloc que la vue Amazon dont elle réutilise
-rayons, équivalents et prix masqués) : e-commerce épuré façon mammut.com (blanc, capitales fines, grandes photos, onglets de rayons, filtres repliables, grille 4 colonnes,
-« Ajouter » au survol). **Accueil** : bandeau « Mes applications 🧪 » PIXID / M-Files / ABACUS (tuiles ludiques, **aucun lien** : toast « accès bientôt disponible » ; pastilles
+La vue « Mammut » a été supprimée à la demande du propriétaire.
+**Accueil** : bandeau « Mes applications 🧪 » PIXID / M-Files / ABACUS (tuiles ludiques, **aucun lien** : toast « accès bientôt disponible » ; pastilles
 génériques, pas les logos officiels). **Barre du haut** (feuille `#thmTopbarStyle` de `thmInit`) : boutons homogènes, logo 80 px, défilement horizontal sur mobile.
 
 ## Vues Business et McMaster, sélection multi-chantier (environnement test « Développement » uniquement)

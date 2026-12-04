@@ -694,7 +694,7 @@ function goFunnel(cat,fam){
   funnelSel={catalog:null,famille:null,sous:null,sous2:null,diam:null,long:null};
   render();
 }
-function render(){const q=document.getElementById('searchBox').value.trim().toLowerCase(); if(state.view==='amz'&&window.renderAmz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAmz(q); if(state.view==='mmt'&&window.renderMmt&&window._userPerms&&window._userPerms.dev_mode)return window.renderMmt(q); if(state.view==='abz'&&window.renderAbz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAbz(q); if(state.view==='mcm'&&window.renderMcm&&window._userPerms&&window._userPerms.dev_mode)return window.renderMcm(q); if(state.view==='chv'&&window.renderChv&&window._userPerms&&window._userPerms.dev_mode)return window.renderChv(q); if(q){return renderSearch(q)} if(state.view==='home')return renderHome(); if(state.view==='catalog')return renderCatalog(); if(state.view==='family')return renderFamily(); if(state.view==='subfamily')return renderSubFamily(); if(state.view==='level4')return renderLevel4(); if(state.view==='products')return renderProducts(); if(state.view==='dashboard')return renderDashboard(); if(state.view==='analysis')return renderAnalysis(); if(state.view==='marketIndices')return renderMarketIndices(); if(state.view==='intelligenceBuying')return renderIntelligenceBuying(); if(state.view==='depotInduni')return renderDepotInduni(); if(state.view==='receptions'&&window.renderReceptions)return window.renderReceptions(); if(state.view==='soumission'&&window.renderSoumission)return window.renderSoumission(); if(state.view==='nomenclatureInduni')return renderNomenclatureInduni(); if(state.view==='usageAgent')return renderUsageAgent(); if(state.view==='indicators')return renderIndicators();}
+function render(){const q=document.getElementById('searchBox').value.trim().toLowerCase(); if(state.view==='amz'&&window.renderAmz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAmz(q); if(state.view==='abz'&&window.renderAbz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAbz(q); if(state.view==='mcm'&&window.renderMcm&&window._userPerms&&window._userPerms.dev_mode)return window.renderMcm(q); if(state.view==='chv'&&window.renderChv&&window._userPerms&&window._userPerms.dev_mode)return window.renderChv(q); if(q){return renderSearch(q)} if(state.view==='home')return renderHome(); if(state.view==='catalog')return renderCatalog(); if(state.view==='family')return renderFamily(); if(state.view==='subfamily')return renderSubFamily(); if(state.view==='level4')return renderLevel4(); if(state.view==='products')return renderProducts(); if(state.view==='dashboard')return renderDashboard(); if(state.view==='analysis')return renderAnalysis(); if(state.view==='marketIndices')return renderMarketIndices(); if(state.view==='intelligenceBuying')return renderIntelligenceBuying(); if(state.view==='depotInduni')return renderDepotInduni(); if(state.view==='receptions'&&window.renderReceptions)return window.renderReceptions(); if(state.view==='soumission'&&window.renderSoumission)return window.renderSoumission(); if(state.view==='nomenclatureInduni')return renderNomenclatureInduni(); if(state.view==='usageAgent')return renderUsageAgent(); if(state.view==='indicators')return renderIndicators();}
 // Bandeau d'informations de l'accueil (nouveaux contrats / fonctionnalités) : chaque annonce s'affiche 21 jours à partir de sa date `from`, puis disparaît
 // toute seule (les entrées échues peuvent être supprimées de la liste lors d'une prochaine mise à jour).
 const NEWS_DAYS=21;
@@ -4645,7 +4645,7 @@ Promise.all([
     if(typeof smartBuyInit==='function') smartBuyInit();
     if(typeof voiceInputInit==='function') voiceInputInit();
     }
-    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof mmtInit==='function') mmtInit(); if(perms.dev_mode&&typeof abzInit==='function') abzInit(); if(perms.dev_mode&&typeof mcmInit==='function') mcmInit(); if(perms.dev_mode&&typeof thmInit==='function') thmInit(); if(perms.dev_mode&&typeof chvInit==='function') chvInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
+    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof abzInit==='function') abzInit(); if(perms.dev_mode&&typeof mcmInit==='function') mcmInit(); if(perms.dev_mode&&typeof thmInit==='function') thmInit(); if(perms.dev_mode&&typeof chvInit==='function') chvInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
   }
   if(typeof hlpInit==='function') hlpInit(); // assistant d'aide : tous les utilisateurs
   if(perms.admin||perms.can_create_users) document.getElementById('adminNavLink').style.display='inline-flex';
@@ -6495,74 +6495,6 @@ function indDraw(){
     <div class="amzList">${shown.map(card).join('')||'<div class="amzEmpty"><b>Aucun article trouvé.</b><br>Essayez un autre mot ou retirez un filtre.</div>'}</div>
     ${L.length>shown.length?`<div style="text-align:center;margin:14px"><button class="amzGhost" onclick="amzMore()">Afficher plus (${(L.length-shown.length).toLocaleString('fr-CH')} restants)</button></div>`:''}</section></div>`;
   };
-  /* ===== Vue « Mammut » (e-commerce épuré façon mammut.com, même environnement test, préfixe mmt*) =====
-     Blanc, typographie noire fine en capitales, grandes photos sur fond gris clair, navigation par rayons en
-     onglets soulignés, filtres repliables, grille 4 colonnes, « Ajouter » au survol. Réutilise les données et
-     helpers de la vue Amazon (rayons, équivalents, prix masqués : aucun prix confidentiel comparé). */
-  let M={rayon:'',sup:new Set(),sort:'pert',more:1,filters:false};
-  const MPAGE=24;
-  window.mmtInit=function(){
-    if(document.getElementById('mmtNavLink')) return;
-    const anchor=document.getElementById('amzNavLink')||document.getElementById('dashboardNavLink')||document.querySelector('.topbar .home'); if(!anchor) return;
-    const b=document.createElement('button'); b.id='mmtNavLink'; b.className='home'; b.innerHTML='🏔 Vue Mammut 🧪'; b.onclick=function(){window.showMmt();};
-    anchor.parentNode.insertBefore(b,anchor.nextSibling);
-    if(!document.getElementById('mmtStyle')){const st=document.createElement('style'); st.id='mmtStyle'; st.textContent=MMT_CSS; document.head.appendChild(st);}
-  };
-  window.showMmt=function(rayon){
-    if(typeof closeNavDropdowns==='function') closeNavDropdowns();
-    M.rayon=rayon||''; M.sup=new Set(); M.more=1; M.sort='pert'; M.filters=false;
-    state={view:'mmt',catalog:null,famille:null,sous:null};
-    document.getElementById('searchBox').value=''; render(); window.scrollTo(0,0);
-  };
-  window.mmtSet=function(k,v){ if(k==='sup'){M.sup.has(v)?M.sup.delete(v):M.sup.add(v);} else if(k==='rayon'){M.rayon=v;M.sup=new Set();} else if(k==='filters'){M.filters=!M.filters;} else M[k]=v; if(k!=='filters')M.more=1; render(); };
-  window.mmtMore=function(){M.more++;render();};
-  window.mmtStep=function(idx,d){const i=document.getElementById('mmtq'+idx);if(i)i.value=Math.max(1,(parseInt(i.value)||1)+d);};
-  window.mmtAdd=function(idx){
-    const inp=document.getElementById('mmtq'+idx); const old=inp; const p=PRODUCTS[idx]; if(!p) return;
-    const saved=document.getElementById('amzq'+idx); let tmp=null;
-    if(!saved){tmp=document.createElement('input');tmp.id='amzq'+idx;tmp.value=(old&&old.value)||'1';tmp.style.display='none';document.body.appendChild(tmp);}
-    else saved.value=(old&&old.value)||'1';
-    try{window.amzAdd(idx);}finally{if(tmp)tmp.remove();}
-  };
-  function mPhoto(p){const img=photoUrl(p);return `<div class="mmtPh" style="${img?`background-image:url('${img}')`:''}">${img?'':`<span>${productIconOrDiamHtmlInduni(p)}</span>`}</div>`;}
-  function mCard(p){
-    const eq=equivs(p).length;
-    return `<article class="mmtCard">${mPhoto(p)}<div class="mmtInfo"><small>${esc(p.catalog)}${p.famille?' · '+esc(p.famille):''}</small><h3>${productTitleHtmlInduni(p)}</h3><div class="mmtPrice">${priceHtml(p.prix,p.confidential,p.unite)}</div>${eq?`<div class="mmtEq">⇄ ${eq} équivalent${eq>1?'s':''} chez un autre fournisseur</div>`:''}</div>
-    <div class="mmtBuy"><div class="mmtQty"><button onclick="mmtStep(${p._idx},-1)" aria-label="Moins">−</button><input id="mmtq${p._idx}" value="1" inputmode="numeric" aria-label="Quantité"><button onclick="mmtStep(${p._idx},1)" aria-label="Plus">+</button></div><button class="mmtAdd" onclick="mmtAdd(${p._idx})">Ajouter au panier</button></div></article>`;
-  }
-  function mNav(){
-    return `<nav class="mmtNav"><button class="${!M.rayon?'on':''}" onclick="showMmt()">Tout</button>${RAYONS.map(r=>`<button class="${M.rayon===r.id?'on':''}" onclick="mmtSet('rayon','${r.id}')">${esc(r.n)}</button>`).join('')}</nav>`;
-  }
-  window.renderMmt=function(q){
-    ensureIdx(); q=(q||'').trim();
-    if(!q&&!M.rayon){
-      const tiles=RAYONS.map(r=>{
-        const L=PRODUCTS.filter(p=>p._amzR===r.id); const ph=L.find(p=>photoUrl(p)&&!p.confidential);
-        return `<button class="mmtTile" onclick="mmtSet('rayon','${r.id}')"><div class="mmtTileImg" style="${ph?`background-image:url('${photoUrl(ph)}')`:''}"></div><b>${esc(r.n)}</b><span>${L.length.toLocaleString('fr-CH')} articles →</span></button>`;}).join('');
-      const rec=recent().map(i=>PRODUCTS[i]).filter(Boolean).slice(0,4);
-      app.innerHTML=`<div class="mmtWrap">${mNav()}<section class="mmtHero"><div><small>E-SHOP INDUNI</small><h1>Tout pour<br>votre chantier</h1><p>Parcourez les rayons ou tapez un mot, un n° d'article dans la barre de recherche.</p><button class="mmtBtn" onclick="mmtSet('rayon','can')">Découvrir</button></div></section>
-      <h2 class="mmtH2">Les rayons</h2><div class="mmtTiles">${tiles}</div>
-      ${rec.length?`<h2 class="mmtH2">Ajoutés récemment</h2><div class="mmtGrid">${rec.map(mCard).join('')}</div>`:''}</div>`;
-      return;
-    }
-    let L=filtered(q); const base=L;
-    const rc={};base.forEach(p=>rc[p._amzR]=(rc[p._amzR]||0)+1);
-    if(M.rayon) L=L.filter(p=>p._amzR===M.rayon);
-    const sc={};L.forEach(p=>sc[p.catalog]=(sc[p.catalog]||0)+1);
-    if(M.sup.size) L=L.filter(p=>M.sup.has(p.catalog));
-    if(M.sort==='asc') L=L.slice().sort((a,b)=>(a.confidential?9e9:a.prix)-(b.confidential?9e9:b.prix));
-    if(M.sort==='desc') L=L.slice().sort((a,b)=>(b.confidential?-1:b.prix)-(a.confidential?-1:a.prix));
-    const shown=L.slice(0,MPAGE*M.more);
-    const title=q?'Résultats pour « '+esc(q)+' »':esc((RAYONS.find(r=>r.id===M.rayon)||{n:''}).n);
-    const chips=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(s=>`<button class="mmtChip ${M.sup.has(s)?'on':''}" onclick="mmtSet('sup',${JSON.stringify(s).replace(/"/g,'&quot;')})">${esc(s)} <span>${sc[s]}</span></button>`).join('');
-    app.innerHTML=`<div class="mmtWrap">${mNav()}<div class="mmtCrumb"><a onclick="goHome()">Accueil</a> / <a onclick="showMmt()">Vue Mammut 🧪</a>${M.rayon?' / '+esc(RAYONS.find(r=>r.id===M.rayon).n):''}</div>
-    <h1 class="mmtTitle">${title}</h1>
-    <div class="mmtBar"><span>${L.length.toLocaleString('fr-CH')} article${L.length>1?'s':''}${cartSupplier()?' · panier : '+esc(cartSupplier()):''}</span><div><button class="mmtGhost" onclick="mmtSet('filters')">Filtres${M.sup.size?' ('+M.sup.size+')':''} ${M.filters?'▴':'▾'}</button>
-    <select onchange="mmtSet('sort',this.value)" aria-label="Trier"><option value="pert">Pertinence</option><option value="asc" ${M.sort==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${M.sort==='desc'?'selected':''}>Prix décroissant</option></select></div></div>
-    ${M.filters?`<div class="mmtFilters"><b>Fournisseur</b>${chips||'<span class="muted">Aucun</span>'}</div>`:''}
-    <div class="mmtGrid">${shown.map(mCard).join('')||'<div class="mmtEmpty"><b>Aucun article trouvé.</b><br>Essayez un autre mot ou retirez un filtre.</div>'}</div>
-    ${L.length>shown.length?`<div class="mmtMoreW"><button class="mmtBtn" onclick="mmtMore()">Afficher plus (${(L.length-shown.length).toLocaleString('fr-CH')})</button></div>`:''}</div>`;
-  };
   /* ===== Accueil : « Mes applications » PIXID / M-Files / Abacus (test seulement, aucun lien pour l'instant) ===== */
   (function(){
     const APPS=[{n:'PIXID',d:'Vos applications métier',c:'#7c3aed',c2:'#c084fc',ic:'🧩'},{n:'M-Files',d:'Documents & GED',c:'#0ea5e9',c2:'#67e8f9',ic:'🗂️'},{n:'ABACUS',d:'Comptabilité & gestion',c:'#f97316',c2:'#fbbf24',ic:'🧮'}];
@@ -6589,7 +6521,7 @@ function indDraw(){
   const BPAGE=30;
   window.abzInit=function(){
     if(document.getElementById('abzNavLink')) return;
-    const anchor=document.getElementById('mmtNavLink')||document.getElementById('amzNavLink')||document.querySelector('.topbar .home'); if(!anchor) return;
+    const anchor=document.getElementById('amzNavLink')||document.querySelector('.topbar .home'); if(!anchor) return;
     const b=document.createElement('button'); b.id='abzNavLink'; b.className='home'; b.innerHTML='💼 Vue Business 🧪'; b.onclick=function(){window.showAbz();};
     anchor.parentNode.insertBefore(b,anchor.nextSibling);
     if(!document.getElementById('abzStyle')){const st=document.createElement('style'); st.id='abzStyle'; st.textContent=ABZ_CSS; document.head.appendChild(st);}
@@ -6677,7 +6609,7 @@ function indDraw(){
   const CPAGE=60;
   window.mcmInit=function(){
     if(document.getElementById('mcmNavLink')) return;
-    const anchor=document.getElementById('abzNavLink')||document.getElementById('mmtNavLink')||document.querySelector('.topbar .home'); if(!anchor) return;
+    const anchor=document.getElementById('abzNavLink')||document.querySelector('.topbar .home'); if(!anchor) return;
     const b=document.createElement('button'); b.id='mcmNavLink'; b.className='home'; b.innerHTML='🔩 Vue McMaster 🧪'; b.onclick=function(){window.showMcm();};
     anchor.parentNode.insertBefore(b,anchor.nextSibling);
     if(!document.getElementById('mcmStyle')){const st=document.createElement('style'); st.id='mcmStyle'; st.textContent=MCM_CSS; document.head.appendChild(st);}
@@ -6743,21 +6675,6 @@ function indDraw(){
   +'.mcmB{background:#0b5a2e;color:#fff;border:0;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:700}.mcmB:hover{background:#08461f}.mcmNone{padding:30px;text-align:center;color:#666}'
   +'@media(max-width:900px){.mcmWrap{grid-template-columns:1fr}.mcmSide{position:static;max-height:220px;border-right:0;border-bottom:1px solid #ccc}.mcmTbl th{position:static}.mcmTbl{display:block;overflow-x:auto}}';
 
-  const MMT_CSS='.mmtWrap{max-width:1400px;margin:0 auto;padding:0 4% 60px;background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}'
-  +'.mmtNav{display:flex;gap:26px;overflow-x:auto;border-bottom:1px solid #e5e5e5;padding:16px 0 0;margin-bottom:6px;scrollbar-width:none}.mmtNav button{background:none;border:0;border-bottom:2px solid transparent;padding:6px 0 14px;font-weight:600;font-size:13px;line-height:1;font-family:inherit;letter-spacing:.08em;text-transform:uppercase;color:#555;cursor:pointer;white-space:nowrap}.mmtNav button:hover,.mmtNav button.on{color:#111;border-bottom-color:#111}'
-  +'.mmtHero{background:linear-gradient(120deg,#f2f2f0,#dfe3e8);margin:18px 0 34px;padding:90px 7%;min-height:340px;display:flex;align-items:center}.mmtHero small{letter-spacing:.2em;font-size:12px;font-weight:700;color:#555}.mmtHero h1{font-size:clamp(36px,6vw,72px);line-height:1;margin:14px 0 16px;font-weight:300;text-transform:uppercase;letter-spacing:-.01em}.mmtHero p{max-width:460px;color:#444;margin:0 0 26px;font-size:16px}'
-  +'.mmtBtn{background:#111;color:#fff;border:0;padding:15px 34px;font-weight:700;font-size:13px;line-height:1;font-family:inherit;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:0}.mmtBtn:hover{background:#0039A6}'
-  +'.mmtH2{font-size:22px;font-weight:300;text-transform:uppercase;letter-spacing:.06em;margin:38px 0 18px}'
-  +'.mmtTiles{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.mmtTile{background:none;border:0;text-align:left;cursor:pointer;padding:0;font-family:inherit;color:#111}.mmtTileImg{aspect-ratio:4/5;background:#f4f4f4 center/contain no-repeat;margin-bottom:12px;transition:transform .3s}.mmtTile:hover .mmtTileImg{transform:scale(1.02)}.mmtTile b{display:block;font-size:15px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}.mmtTile span{font-size:12px;color:#777}'
-  +'.mmtCrumb{font-size:12px;color:#777;margin:16px 0 4px}.mmtCrumb a{cursor:pointer;color:#555}.mmtCrumb a:hover{color:#111;text-decoration:underline}.mmtTitle{font-size:34px;font-weight:300;text-transform:uppercase;letter-spacing:.03em;margin:8px 0 18px}'
-  +'.mmtBar{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5;padding:12px 0;font-size:13px;color:#555}.mmtBar>div{display:flex;gap:10px;align-items:center}.mmtBar select,.mmtGhost{border:1px solid #ccc;background:#fff;padding:9px 12px;font-weight:600;font-size:13px;line-height:1;font-family:inherit;border-radius:0;cursor:pointer;color:#111}'
-  +'.mmtFilters{padding:16px 0;border-bottom:1px solid #e5e5e5;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mmtFilters b{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-right:6px}.mmtChip{border:1px solid #ccc;background:#fff;padding:8px 14px;border-radius:999px;font-weight:600;font-size:12px;line-height:1;font-family:inherit;cursor:pointer;color:#111}.mmtChip span{color:#888;margin-left:4px}.mmtChip.on{background:#111;color:#fff;border-color:#111}.mmtChip.on span{color:#ccc}'
-  +'.mmtGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 18px;margin-top:26px}.mmtCard{position:relative;display:flex;flex-direction:column}.mmtPh{aspect-ratio:1/1;background:#f4f4f4 center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-size:48px;color:#bbb;transition:background-color .2s}.mmtCard:hover .mmtPh{background-color:#ececec}'
-  +'.mmtInfo{padding:12px 2px 0;flex:1}.mmtInfo small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:5px}.mmtInfo h3{font-size:14px;font-weight:500;line-height:1.35;margin:0 0 8px}.mmtPrice{font-size:15px;font-weight:700}.mmtEq{margin-top:6px;font-size:11px;color:#0039A6}'
-  +'.mmtBuy{display:flex;gap:6px;align-items:stretch;margin-top:10px;opacity:0;transform:translateY(4px);transition:.2s}.mmtCard:hover .mmtBuy,.mmtCard:focus-within .mmtBuy{opacity:1;transform:none}@media(hover:none){.mmtBuy{opacity:1;transform:none}}'
-  +'.mmtQty{display:flex;border:1px solid #ccc}.mmtQty button{width:30px;border:0;background:#fff;font-size:16px;cursor:pointer}.mmtQty input{width:38px;text-align:center;border:0;font-weight:600;font-size:13px;line-height:1;font-family:inherit;padding:0}.mmtAdd{flex:1;background:#111;color:#fff;border:0;font:700 11px/1.1 inherit;font-family:inherit;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:10px 6px}.mmtAdd:hover{background:#0039A6}'
-  +'.mmtMoreW{text-align:center;margin:40px 0}.mmtEmpty{grid-column:1/-1;text-align:center;padding:60px;color:#555}'
-  +'@media(max-width:1000px){.mmtTiles,.mmtGrid{grid-template-columns:repeat(2,1fr)}.mmtHero{padding:50px 6%;min-height:240px}.mmtTitle{font-size:26px}}';
 })();
 </script>
 <script>
