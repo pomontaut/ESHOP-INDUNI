@@ -674,3 +674,11 @@ Visibles seulement en mode Développement : `Api::ProductsController#visible_ima
 Famille HGC `Coffrage & Étaiement` › sous-famille `Liteau` (déclarée dans la carte de famille et `HGC_SUB_ORDERS` de `catalogue.html`, dictionnaire de langues) :
 `Profils triangulaires` (3 profils plastique creux 10/15/20 mm au lot de 100 m, déplacés depuis « Profils plastique », + 5 Constri 10 à 30 mm au paquet de 100 ou 50 m, art. 100012205…100012253)
 et `Chanfreins` (5 TAM Chanfrein/PNR avec onglet 10 à 30 mm, L250 cm, prix à la pièce, art. 100139571…100139575). Prix nets d'après les captures du site HGC (prix barrés non repris).
+
+## Chartes graphiques (environnement test « Développement » uniquement)
+
+Bouton flottant « 🎨 Charte graphique 🧪 » (bas-droite, `thmInit()`, appelé avec `amzInit()` seulement si `perms.dev_mode`, dernier `<script>` de
+`catalogue.html`, préfixe `thm*`) : 5 habillages (Induni Bleu, Blanc épuré, Bleu ciel doux, Éditorial noir & blanc, Chantier) + « Actuelle ». Un attribut
+`data-thm` sur `<html>` et des variables CSS `--t-*` (liste `THEMES`, feuille injectée `#thmStyle`) surchargent topbar, boutons, cartes, bandeaux, tiroir/fenêtres
+et la vue Amazon (`amz*`) ; aucun HTML modifié, choix mémorisé (`localStorage.eshopTheme`), jamais appliqué hors dev_mode. Palette marque : bleu Induni #0039A6
+(modèle PowerPoint). Nouvelle charte = une entrée dans `THEMES`. Pour ouvrir à tous : retirer le garde `perms.dev_mode`.
