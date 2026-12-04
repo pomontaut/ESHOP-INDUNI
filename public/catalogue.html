@@ -6741,6 +6741,7 @@ async function hlpSendTicket(){
   window.thmInit=function(){
     if(document.getElementById('thmBtn')) return;
     var st=document.createElement('style'); st.id='thmStyle'; st.textContent=css(); document.head.appendChild(st);
+    var tb=document.createElement('style'); tb.id='thmTopbarStyle'; tb.textContent='.topbarMain{height:auto;min-height:96px;flex-wrap:wrap;row-gap:8px;padding-top:8px;padding-bottom:8px}.topbar .induni{height:80px}.topbar .home,.topbar .catalogPill,.topbar .navDropdown>button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-height:44px;padding:0 14px;font-size:14px;font-weight:800;line-height:1;font-family:inherit;white-space:nowrap;box-sizing:border-box}.topbar .home *{white-space:nowrap}@media(max-width:800px){.topbar .induni{height:56px}.topbar .home,.topbar .catalogPill{height:40px;min-height:40px;font-size:13px;padding:0 10px}}'; document.head.appendChild(tb);
     var btn=document.createElement('button'); btn.id='thmBtn'; btn.setAttribute('translate','no'); btn.textContent='🎨 Charte graphique 🧪';
     var pan=document.createElement('div'); pan.id='thmPanel'; pan.setAttribute('translate','no');
     var hh='<h5>Charte graphique (test)</h5><button class="thmOpt" data-k="" onclick="thmSet(\'\')"><span class="thmSw" style="background:#f6f5f3"><i style="background:#0c1d34"></i><u style="background:#f1642a"></u></span><span><b>Actuelle</b><small>Habillage en production</small></span></button>';
