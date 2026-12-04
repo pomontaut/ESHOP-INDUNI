@@ -82,3 +82,9 @@ restent en français.
 ## Ce que l'assistant ne fait pas
 Il n'a pas accès aux prix confidentiels, ni aux commandes d'un utilisateur, et ne peut ni passer, ni modifier, ni annuler une
 commande. Pour tout cela, utiliser l'e-shop ou contacter le support / un administrateur.
+
+## Vue Chantier (version test)
+Dans l'environnement test « Développement », le bouton « 🦺 Vue Chantier » ouvre un écran simplifié pour le chef de chantier : le chantier du jour est déjà
+choisi, les articles habituels du chantier s'ajoutent en un clic (avec la quantité de la dernière commande), une commande précédente peut être recommandée
+en un clic, puis « Commander » ouvre le bon de commande avec le chantier rempli et des boutons de date de livraison (demain, jours suivants, urgent).
+Le bouton « 🎨 Charte graphique » (version test) change l'habillage de l'e-shop.

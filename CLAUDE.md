@@ -689,3 +689,16 @@ Bouton flottant « 🎨 Charte graphique 🧪 » (bas-droite, `thmInit()`, appel
 `data-thm` sur `<html>` et des variables CSS `--t-*` (liste `THEMES`, feuille injectée `#thmStyle`) surchargent topbar, boutons, cartes, bandeaux, tiroir/fenêtres
 et la vue Amazon (`amz*`) ; aucun HTML modifié, choix mémorisé (`localStorage.eshopTheme`), jamais appliqué hors dev_mode. Palette marque : bleu Induni #0039A6
 (modèle PowerPoint). Série 2 « plus modernes » : Verre (translucide), Nuit (sombre), Menthe, Néo-brutaliste, Aurore (dégradé) ; une charte peut porter du CSS propre (`x`, `@` = préfixe `html[data-thm=…]`, ajouté APRÈS les règles communes). Nuit : surveiller les textes à couleur codée en dur (modales/tiroir restent clairs). Nouvelle charte = une entrée dans `THEMES`. Pour ouvrir à tous : retirer le garde `perms.dev_mode`.
+
+## Chartes « série 3 » et Vue Chantier (environnement test « Développement » uniquement)
+
+**Série 3 « pensées pour le chantier »** (même sélecteur 🎨, `THEMES` de `catalogue.html`) : Terrain (orange sécurité, gros boutons, lisible au soleil), Béton & Hazard (gris béton, bande
+jaune/noir), Panneau routier (cadre bleu épais, bouton rouge), Pop Chantier (tuiles colorées, boutons verts), Hi-Vis Nuit (anthracite + vert fluo).
+**Vue Chantier** : bouton « 🦺 Vue Chantier 🧪 » (`chvInit()`, dernier `<script>`, préfixe `chv*`, `state.view === 'chv'` branché dans `render()` seulement si `perms.dev_mode`),
+écran mobile d'abord pour un chef de chantier, minimum de clics : chantier du jour déjà choisi (`getChantierChoice`, changeable en tapant), « Mes habituels » = articles les plus commandés
+sur ce chantier (`getOrderHistory`, repli sur toutes les commandes visibles) ajoutables en **1 clic à la quantité de la dernière commande**, « Recommander » une commande entière en 1 clic
+(`chvReorder`, mesuré comme `reprise`), grand champ de recherche (recopié dans `#searchBox`, donc mesuré par l'agent d'usage, moteur `scoreProductV49`), rayons en grosses tuiles, barre
+« Commander → » toujours visible (`chvCheckout` : ferme la suggestion « +1 », ouvre le bon de commande avec le chantier déjà rempli), puces de date de livraison (3 prochains jours ouvrés + Urgent,
+`dateChips`, ajoutées au bon de commande en mode Développement). Aucun prix confidentiel (`priceHtml`). Pour ouvrir à tous : retirer les gardes `perms.dev_mode`.
+Note : les données réelles de l'agent d'usage (production) n'étaient pas lisibles depuis l'environnement de développement ; la vue s'appuie sur ses mesures documentées (recherche par la barre,
+reprise de commande, mots tapés) — à confirmer sur les chiffres réels (Admin > Agent d'usage).
