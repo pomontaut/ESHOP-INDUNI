@@ -703,7 +703,15 @@ sur ce chantier (`getOrderHistory`, repli sur toutes les commandes visibles) ajo
 Note : les données réelles de l'agent d'usage (production) n'étaient pas lisibles depuis l'environnement de développement ; la vue s'appuie sur ses mesures documentées (recherche par la barre,
 reprise de commande, mots tapés) — à confirmer sur les chiffres réels (Admin > Agent d'usage).
 
-## Chartes réduites et « Mes applications » (environnement test « Développement » uniquement)
+## Chartes graphiques : 5 variantes « Béton & Hazard » en palette Induni (test)
+
+Toutes les anciennes chartes ont été supprimées (Induni Bleu, Ciel, Chantier, Verre, Aurore, Terrain, Béton & Hazard, Panneau routier, Pop Chantier). Il reste 5 variantes
+construites sur la structure validée de « Béton & Hazard » (capitales, cadres 2 px, ombres dures décalées, bande de balisage sous la barre, police étroite) via les
+fabriques `theme()` / `brut()` de `thmInit` (`THEMES`, `catalogue.html`) : **Induni Balisage** (béton clair, bande bleu/blanc), **Induni Plan** (papier millimétré, bande bleu ciel),
+**Induni Marine** (marine profond, contraste fort), **Induni Ciel brut** (fond bleu ciel), **Induni Plein bleu** (angles vifs, bande épaisse). Couleurs : bleu #0039A6, marine #0b1b3a,
+ciel #8AB1DD, pâle #cbdaec. Un choix mémorisé d'une charte supprimée retombe sur « Actuelle ». Nouvelle variante = un appel `theme(...)`.
+
+## Mes applications (anciennes chartes réduites) (environnement test « Développement » uniquement)
 
 Chartes supprimées (Néo-brutaliste, Nuit, Menthe, Blanc épuré, Éditorial, Hi-Vis) : il en reste 10 ; **Pop Chantier** recolorié (orange / turquoise / sable au lieu d'indigo / vert).
 La vue « Mammut » a été supprimée à la demande du propriétaire.
