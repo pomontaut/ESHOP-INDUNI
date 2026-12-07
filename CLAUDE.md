@@ -604,7 +604,7 @@ fournisseurs, usage interne.
 Bandeau déroulant « INFOS » juste au-dessus du titre « Catalogues Achats Induni » (`newsTickerHtml()` dans `renderHome()`, liste `NEWS_INDUNI` =
 `{from:'AAAA-MM-JJ', text}` dans `catalogue.html`). Chaque annonce s'affiche **21 jours** (`NEWS_DAYS`) à partir de `from`, puis disparaît seule ; le bandeau
 entier disparaît quand il n'y a plus d'annonce active. Survol = pause, `prefers-reduced-motion` = texte fixe. **Nouvelle annonce = une ligne dans
-`NEWS_INDUNI`** (supprimer les lignes échues à l'occasion). Règle éditoriale : uniquement nouveaux contrats et nouvelles fonctionnalités (jamais de nouvelles références/catalogues), textes courts, rien de confidentiel (pas de droits/profils ni de conditions détaillées). Annonces du 20.11.2026 : contrat Albanese 2026-27, suggestions « article + 1 » ; du 01.12.2026 : assistant « Aide ».
+`NEWS_INDUNI`** (supprimer les lignes échues à l'occasion). Règle éditoriale : uniquement nouveaux contrats et nouvelles fonctionnalités (jamais de nouvelles références/catalogues), textes courts, rien de confidentiel (pas de droits/profils ni de conditions détaillées). Annonces du 20.11.2026 : contrat Albanese 2026-27, suggestions « article + 1 » ; du 01.12.2026 : assistant « Aide » ; du 07.12.2026 : trombone 📎 du Dashboard.
 
 ## Temps d'enlèvement aller-retour (environnement test « Développement » uniquement)
 
