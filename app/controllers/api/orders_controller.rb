@@ -426,7 +426,7 @@ class Api::OrdersController < ApplicationController
   # le gabarit masque déjà prix et montants des fournisseurs à prix confidentiel.
   def pdf
     order = Order.visible_to(current_user).find(params[:id])
-    send_data render_order_pdf(order), filename: order.pdf_filename, type: "application/pdf", disposition: "inline"
+    send_data render_order_pdf(order), filename: order.pdf_filename, type: "application/pdf", disposition: "attachment"
   rescue ActiveRecord::RecordNotFound
     render json: { error: "Commande introuvable" }, status: :not_found
   rescue => e
