@@ -684,6 +684,8 @@ et `Chanfreins` (5 TAM Chanfrein/PNR avec onglet 10 à 30 mm, L250 cm, prix à l
 
 ## Chartes graphiques (environnement test « Développement » uniquement)
 
+**Charte INDUNI officielle** (`k:'induni'`, première de la liste `THEMES`, rubrique « Charte INDUNI » du sélecteur) : palette et police lues dans le modèle `public/templates/modele_induni.pptx` (bleu #0039A6, bleus clairs #8AB1DD / #CBDAEC / #E7ECF4, gris #C6C6C5 / #656565, fond blanc, Avenir Next LT Pro), angles peu arrondis, sans ombres.
+
 Bouton flottant « 🎨 Charte graphique 🧪 » (bas-droite, `thmInit()`, appelé avec `amzInit()` seulement si `perms.dev_mode`, dernier `<script>` de
 `catalogue.html`, préfixe `thm*`) : 5 habillages (Induni Bleu, Blanc épuré, Bleu ciel doux, Éditorial noir & blanc, Chantier) + « Actuelle ». Un attribut
 `data-thm` sur `<html>` et des variables CSS `--t-*` (liste `THEMES`, feuille injectée `#thmStyle`) surchargent topbar, boutons, cartes, bandeaux, tiroir/fenêtres
