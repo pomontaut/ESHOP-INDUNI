@@ -6409,8 +6409,26 @@ function indDraw(){
     {id:'sec',ic:'🚧',n:'Sécurité & signalisation',re:/^SECURITE|^SIGNALISATION|^Protection Câbles/},
     {id:'srv',ic:'🚛',n:'Prestations',re:/^Aspiratrice|^Prestations/}
   ];
+  /* Sous-navigation d'un rayon : familles, puis sous-familles de la famille choisie (vues Amazon / Business). */
+  function raySubHtml(st,list,fn){
+    if(!st.rayon) return '';
+    const inR=list.filter(p=>p._amzR===st.rayon), q=s=>JSON.stringify(s).replace(/"/g,'&quot;');
+    const cnt=(arr,key)=>{const m={};arr.forEach(p=>{const k=p[key]||(key==='famille'?'Autres':'—');m[k]=(m[k]||0)+1;});return m;};
+    const srt=m=>Object.keys(m).sort((a,b)=>a.localeCompare(b,'fr'));
+    let h='<div class="raySub"><div class="raySubT">';
+    if(!st.fam){
+      const m=cnt(inR,'famille');
+      h+='Familles</div>'+srt(m).map(f=>`<button onclick="${fn}('fam',${q(f)})">${esc(f)} <span>${m[f]}</span></button>`).join('');
+    } else {
+      const inF=inR.filter(p=>(p.famille||'Autres')===st.fam), m=cnt(inF,'sousFamille');
+      h+=`<a onclick="${fn}('fam','')">‹ Familles</a> › <b>${esc(st.fam)}</b></div><button class="${!st.sub?'on':''}" onclick="${fn}('sub','')">Toutes <span>${inF.length}</span></button>`+srt(m).map(s=>`<button class="${st.sub===s?'on':''}" onclick="${fn}('sub',${q(s)})">${esc(s)} <span>${m[s]}</span></button>`).join('');
+    }
+    return h+'</div>';
+  }
+  function rayFilter(st,L){ if(st.rayon&&st.fam) L=L.filter(p=>(p.famille||'Autres')===st.fam); if(st.fam&&st.sub) L=L.filter(p=>(p.sousFamille||'—')===st.sub); return L; }
+  if(!document.getElementById('raySubCss')){const s=document.createElement('style');s.id='raySubCss';s.textContent='.raySub{background:#fff;border:1px solid #d5d9d9;border-radius:8px;padding:8px 10px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.raySubT{width:100%;font-size:13px;color:#565959;font-weight:700}.raySubT a{cursor:pointer;color:#0066c0}.raySub button{border:1px solid #c8ccd0;background:#f7fafa;color:#0f1111;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;font-family:inherit}.raySub button:hover,.raySub button.on{background:#0039A6;color:#fff;border-color:#0039A6}.raySub button span{opacity:.65;font-size:11px;margin-left:3px}';document.head.appendChild(s);}
   const PAGE=40;
-  let A={rayon:'',sup:new Set(),stock:false,sort:'pert',more:1,built:false};
+  let A={rayon:'',fam:'',sub:'',sup:new Set(),stock:false,sort:'pert',more:1,built:false};
   function rayonOf(p){const f=p.famille||'';const r=RAYONS.find(r=>r.re.test(f));return r?r.id:'mat';}
   function ensureIdx(){ if(A.built) return; PRODUCTS.forEach(p=>{p._amzR=rayonOf(p);}); A.built=true; }
   function recent(){try{return JSON.parse(localStorage.getItem('amz_recent')||'[]')}catch(e){return []}}
@@ -6443,7 +6461,7 @@ function indDraw(){
     state={view:'amz',catalog:null,famille:null,sous:null};
     document.getElementById('searchBox').value=''; render();
   };
-  window.amzSet=function(k,v){ if(k==='sup'){A.sup.has(v)?A.sup.delete(v):A.sup.add(v);} else if(k==='rayon'){A.rayon=v;A.sup=new Set();} else A[k]=v; A.more=1; render(); };
+  window.amzSet=function(k,v){ if(k==='sup'){A.sup.has(v)?A.sup.delete(v):A.sup.add(v);} else if(k==='rayon'){A.rayon=v;A.fam='';A.sub='';A.sup=new Set();} else if(k==='fam'){A.fam=v;A.sub='';} else A[k]=v; A.more=1; render(); };
   window.amzMore=function(){A.more++;render();};
   window.amzAdd=function(idx){
     const p=PRODUCTS[idx]; if(!p) return;
@@ -6487,6 +6505,7 @@ function indDraw(){
     const base=L; // pour les compteurs
     const rc={};base.forEach(p=>rc[p._amzR]=(rc[p._amzR]||0)+1);
     if(A.rayon) L=L.filter(p=>p._amzR===A.rayon);
+    const subNav=raySubHtml(A,L,'amzSet'); L=rayFilter(A,L);
     const sc={};L.forEach(p=>sc[p.catalog]=(sc[p.catalog]||0)+1);
     if(A.sup.size) L=L.filter(p=>A.sup.has(p.catalog));
     if(A.sort==='asc') L=L.slice().sort((a,b)=>(a.confidential?9e9:a.prix)-(b.confidential?9e9:b.prix));
@@ -6495,7 +6514,7 @@ function indDraw(){
     const rayonsHtml=`<button class="amzRay ${!A.rayon?'on':''}" onclick="amzSet('rayon','')">Tous les rayons <span>${base.length.toLocaleString('fr-CH')}</span></button>`+RAYONS.filter(r=>rc[r.id]).map(r=>`<button class="amzRay ${A.rayon===r.id?'on':''}" onclick="amzSet('rayon','${r.id}')">${r.ic} ${r.n} <span>${rc[r.id].toLocaleString('fr-CH')}</span></button>`).join('');
     const supHtml=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(s=>`<label><input type="checkbox" ${A.sup.has(s)?'checked':''} onchange="amzSet('sup',${JSON.stringify(s).replace(/"/g,'&quot;')})"> ${esc(s)}<span>${sc[s].toLocaleString('fr-CH')}</span></label>`).join('');
     app.innerHTML=`${crumbs}<div class="amzLayout"><aside class="amzSide"><h4>Rayons</h4>${rayonsHtml}<h4>Fournisseur</h4>${supHtml||'<span class="muted">Aucun</span>'}</aside>
-    <section><div class="amzHead"><div><h2>${q?'Résultats pour « '+esc(q)+' »':esc(RAYONS.find(r=>r.id===A.rayon).n)}</h2><span class="muted">${L.length.toLocaleString('fr-CH')} article${L.length>1?'s':''}${cartSupplier()?' · panier : '+esc(cartSupplier()):''}</span></div><span class="amzSp"></span>
+    <section>${subNav}<div class="amzHead"><div><h2>${q?'Résultats pour « '+esc(q)+' »':esc(RAYONS.find(r=>r.id===A.rayon).n)}</h2><span class="muted">${L.length.toLocaleString('fr-CH')} article${L.length>1?'s':''}${cartSupplier()?' · panier : '+esc(cartSupplier()):''}</span></div><span class="amzSp"></span>
     <label>Trier par <select onchange="amzSet('sort',this.value)"><option value="pert">Pertinence</option><option value="asc" ${A.sort==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${A.sort==='desc'?'selected':''}>Prix décroissant</option></select></label></div>
     <div class="amzList">${shown.map(card).join('')||'<div class="amzEmpty"><b>Aucun article trouvé.</b><br>Essayez un autre mot ou retirez un filtre.</div>'}</div>
     ${L.length>shown.length?`<div style="text-align:center;margin:14px"><button class="amzGhost" onclick="amzMore()">Afficher plus (${(L.length-shown.length).toLocaleString('fr-CH')} restants)</button></div>`:''}</section></div>`;
@@ -6522,7 +6541,7 @@ function indDraw(){
      multi-fournisseurs et le chantier courant), « Acheter à nouveau » (commandes déjà passées), tableau dense
      (n° article, fournisseur, unité, prix net, quantité, panier / sélection), équivalents moins chers.
      Aucun prix confidentiel affiché ni comparé (priceHtml, equivs). */
-  let B={rayon:'',sup:new Set(),sort:'pert',more:1,quick:false};
+  let B={rayon:'',fam:'',sub:'',sup:new Set(),sort:'pert',more:1,quick:false};
   const BPAGE=30;
   window.abzInit=function(){
     if(document.getElementById('abzNavLink')) return;
@@ -6537,7 +6556,7 @@ function indDraw(){
     state={view:'abz',catalog:null,famille:null,sous:null};
     document.getElementById('searchBox').value=''; render(); window.scrollTo(0,0);
   };
-  window.abzSet=function(k,v){ if(k==='sup'){B.sup.has(v)?B.sup.delete(v):B.sup.add(v);} else if(k==='rayon'){B.rayon=v;B.sup=new Set();} else B[k]=v; B.more=1; render(); };
+  window.abzSet=function(k,v){ if(k==='sup'){B.sup.has(v)?B.sup.delete(v):B.sup.add(v);} else if(k==='rayon'){B.rayon=v;B.fam='';B.sub='';B.sup=new Set();} else if(k==='fam'){B.fam=v;B.sub='';} else B[k]=v; B.more=1; render(); };
   window.abzMore=function(){B.more++;render();};
   window.abzQty=function(idx){const i=document.getElementById('abzq'+idx);return Math.max(1,parseFloat(String(i&&i.value||'1').replace(',','.'))||1);};
   window.abzCart=function(idx){
@@ -6582,6 +6601,7 @@ function indDraw(){
     const again=hist.length?`<section class="abzBox"><div class="abzBoxH"><b>🔁 Acheter à nouveau</b></div><div class="abzAgain">${hist.map(o=>`<button class="abzOrd" onclick='chvReorder(${jsAttr(o.no)})'><b>${esc(o.supplier||'')}</b><span>${esc(o.chantier||'')}</span><small>${esc(o.no)} · ${(o.items||[]).length} article${(o.items||[]).length>1?'s':''}</small></button>`).join('')}</div></section>`:'';
     let L=filtered(q); const base=L; const rc={};base.forEach(p=>rc[p._amzR]=(rc[p._amzR]||0)+1);
     if(B.rayon) L=L.filter(p=>p._amzR===B.rayon);
+    const subNav=raySubHtml(B,L,'abzSet'); L=rayFilter(B,L);
     const sc={};L.forEach(p=>sc[p.catalog]=(sc[p.catalog]||0)+1);
     if(B.sup.size) L=L.filter(p=>B.sup.has(p.catalog));
     if(B.sort==='asc') L=L.slice().sort((a,b)=>(a.confidential?9e9:a.prix)-(b.confidential?9e9:b.prix));
@@ -6593,7 +6613,7 @@ function indDraw(){
     const ch=(typeof smartRealChantierNom==='function')?smartRealChantierNom():'';
     app.innerHTML=`<div class="abzWrap"><div class="abzTop"><b>Induni Business</b><span>Prix nets du contrat · ${ch?'chantier : '+esc(ch):'aucun chantier choisi'}${cartSupplier()?' · panier : '+esc(cartSupplier()):''}</span></div>${quick}${again}
     <div class="abzLayout"><aside class="abzSide"><h4>Rayons</h4>${rays}<h4>Fournisseur</h4>${sups||'<span class="muted">—</span>'}</aside>
-    <section>${(!q&&!B.rayon)?'<div class="abzHint">Choisissez un rayon à gauche ou tapez un mot / n° d’article dans la barre de recherche.</div>':`<div class="abzHead"><b>${L.length.toLocaleString('fr-CH')} résultat${L.length>1?'s':''}${q?' pour « '+esc(q)+' »':''}</b><label>Trier par <select onchange="abzSet('sort',this.value)"><option value="pert">Pertinence</option><option value="asc" ${B.sort==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${B.sort==='desc'?'selected':''}>Prix décroissant</option></select></label></div>
+    <section>${subNav}${(!q&&!B.rayon)?'<div class="abzHint">Choisissez un rayon à gauche ou tapez un mot / n° d’article dans la barre de recherche.</div>':`<div class="abzHead"><b>${L.length.toLocaleString('fr-CH')} résultat${L.length>1?'s':''}${q?' pour « '+esc(q)+' »':''}</b><label>Trier par <select onchange="abzSet('sort',this.value)"><option value="pert">Pertinence</option><option value="asc" ${B.sort==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${B.sort==='desc'?'selected':''}>Prix décroissant</option></select></label></div>
     <table class="abzTbl"><thead><tr><th></th><th>Article</th><th>Prix net</th><th>Qté</th><th></th></tr></thead><tbody>${shown.map(aRow).join('')||'<tr><td colspan="5" class="abzHint">Aucun article trouvé.</td></tr>'}</tbody></table>
     ${L.length>shown.length?`<div style="text-align:center;margin:14px"><button class="abzBtn2" onclick="abzMore()">Afficher plus (${(L.length-shown.length).toLocaleString('fr-CH')})</button></div>`:''}`}</section></div></div>`;
   };
