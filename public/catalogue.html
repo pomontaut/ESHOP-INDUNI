@@ -694,7 +694,7 @@ function goFunnel(cat,fam){
   funnelSel={catalog:null,famille:null,sous:null,sous2:null,diam:null,long:null};
   render();
 }
-function render(){const q=document.getElementById('searchBox').value.trim().toLowerCase(); if(state.view==='amz'&&window.renderAmz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAmz(q); if(state.view==='abz'&&window.renderAbz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAbz(q); if(state.view==='mcm'&&window.renderMcm&&window._userPerms&&window._userPerms.dev_mode)return window.renderMcm(q); if(state.view==='chv'&&window.renderChv&&window._userPerms&&window._userPerms.dev_mode)return window.renderChv(q); if(q){return renderSearch(q)} if(state.view==='home')return renderHome(); if(state.view==='catalog')return renderCatalog(); if(state.view==='family')return renderFamily(); if(state.view==='subfamily')return renderSubFamily(); if(state.view==='level4')return renderLevel4(); if(state.view==='products')return renderProducts(); if(state.view==='dashboard')return renderDashboard(); if(state.view==='analysis')return renderAnalysis(); if(state.view==='marketIndices')return renderMarketIndices(); if(state.view==='intelligenceBuying')return renderIntelligenceBuying(); if(state.view==='depotInduni')return renderDepotInduni(); if(state.view==='receptions'&&window.renderReceptions)return window.renderReceptions(); if(state.view==='soumission'&&window.renderSoumission)return window.renderSoumission(); if(state.view==='nomenclatureInduni')return renderNomenclatureInduni(); if(state.view==='usageAgent')return renderUsageAgent(); if(state.view==='indicators')return renderIndicators();}
+function render(){const q=document.getElementById('searchBox').value.trim().toLowerCase(); if(state.view==='amz'&&window.renderAmz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAmz(q); if(state.view==='abz'&&window.renderAbz&&window._userPerms&&window._userPerms.dev_mode)return window.renderAbz(q); if(state.view==='mkt'&&window.renderMkt&&window._userPerms&&window._userPerms.dev_mode)return window.renderMkt(q); if(state.view==='mcm'&&window.renderMcm&&window._userPerms&&window._userPerms.dev_mode)return window.renderMcm(q); if(state.view==='chv'&&window.renderChv&&window._userPerms&&window._userPerms.dev_mode)return window.renderChv(q); if(q){return renderSearch(q)} if(state.view==='home')return renderHome(); if(state.view==='catalog')return renderCatalog(); if(state.view==='family')return renderFamily(); if(state.view==='subfamily')return renderSubFamily(); if(state.view==='level4')return renderLevel4(); if(state.view==='products')return renderProducts(); if(state.view==='dashboard')return renderDashboard(); if(state.view==='analysis')return renderAnalysis(); if(state.view==='marketIndices')return renderMarketIndices(); if(state.view==='intelligenceBuying')return renderIntelligenceBuying(); if(state.view==='depotInduni')return renderDepotInduni(); if(state.view==='receptions'&&window.renderReceptions)return window.renderReceptions(); if(state.view==='soumission'&&window.renderSoumission)return window.renderSoumission(); if(state.view==='nomenclatureInduni')return renderNomenclatureInduni(); if(state.view==='usageAgent')return renderUsageAgent(); if(state.view==='indicators')return renderIndicators();}
 // Bandeau d'informations de l'accueil (nouveaux contrats / fonctionnalités) : chaque annonce s'affiche 21 jours à partir de sa date `from`, puis disparaît
 // toute seule (les entrées échues peuvent être supprimées de la liste lors d'une prochaine mise à jour).
 const NEWS_DAYS=21;
@@ -4650,7 +4650,7 @@ Promise.all([
     if(typeof smartBuyInit==='function') smartBuyInit();
     if(typeof voiceInputInit==='function') voiceInputInit();
     }
-    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof abzInit==='function') abzInit(); if(perms.dev_mode&&typeof mcmInit==='function') mcmInit(); if(perms.dev_mode&&typeof thmInit==='function') thmInit(); if(perms.dev_mode&&typeof chvInit==='function') chvInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
+    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof abzInit==='function') abzInit(); if(perms.dev_mode&&typeof mcmInit==='function') mcmInit(); if(perms.dev_mode&&typeof mktInit==='function') mktInit(); if(perms.dev_mode&&typeof thmInit==='function') thmInit(); if(perms.dev_mode&&typeof chvInit==='function') chvInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
   }
   if(typeof hlpInit==='function') hlpInit(); // assistant d'aide : tous les utilisateurs
   if(perms.admin||perms.can_create_users) document.getElementById('adminNavLink').style.display='inline-flex';
@@ -6625,6 +6625,92 @@ function indDraw(){
   +'.abzName{font-size:14px;color:#007185}.abzSub{color:#565959;font-size:12px;margin-top:2px}.abzEq{color:#067d62;font-size:12px;font-weight:700;margin-top:3px}.abzP{white-space:nowrap;font-weight:700}.abzIn{width:64px;border:1px solid #a6a6a6;border-radius:6px;padding:7px;text-align:center}.abzAct{white-space:nowrap}'
   +'.abzBtn{background:#ffd814;border:1px solid #fcd200;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px;font-family:inherit;color:#0f1111}.abzBtn:hover{background:#f7ca00}.abzBtn2{background:#fff;border:1px solid #d5d9d9;border-radius:999px;padding:8px 12px;cursor:pointer;font-size:13px;margin-left:6px;font-family:inherit;color:#0f1111}.abzBtn2:hover{background:#f7fafa}.abzHint{padding:40px;text-align:center;color:#565959;background:#fff;border:1px solid #d5d9d9;border-radius:8px}'
   +'@media(max-width:900px){.abzLayout{grid-template-columns:1fr}.abzSide{position:static}.abzAct{white-space:normal}.abzBtn2{margin:4px 0 0}}';
+
+  /* ===== Vues « Cdiscount », « Temu », « Alibaba », « eBay » (même environnement test, préfixe mkt*) =====
+     Un seul moteur, 4 habillages (SKINS) : rayons › familles › sous-familles (raySubHtml), recherche = barre du haut
+     (scoreProductV49), filtre fournisseur, tri prix, quantité + « Ajouter au panier » (amzAdd : un panier = un
+     fournisseur), autres offres équivalentes (equivs, même unité, jamais pour un prix confidentiel).
+     Aucun prix confidentiel affiché (priceHtml). Pour ouvrir à tous : retirer le garde dev_mode. */
+  const SKINS={
+    cdi:{n:'Cdiscount',ic:'🟦',nav:'🟦 Vue Cdiscount 🧪',layout:'grid',side:true,cta:'Ajouter au panier',tag:'Livraison chantier',hero:'Les bonnes affaires du chantier',sub:'Prix nets du contrat Induni'},
+    temu:{n:'Temu',ic:'🟧',nav:'🟧 Vue Temu 🧪',layout:'dense',side:false,cta:'Ajouter',tag:'',hero:'Tout pour le chantier, en un coup d’œil',sub:'Parcourez, touchez, ajoutez'},
+    ali:{n:'Alibaba',ic:'🅰️',nav:'🅰️ Vue Alibaba 🧪',layout:'b2b',side:true,cta:'Ajouter au panier',tag:'',hero:'Comparez vos fournisseurs',sub:'Fournisseur, unité, prix net et offres équivalentes'},
+    ebay:{n:'eBay',ic:'🏷️',nav:'🏷️ Vue eBay 🧪',layout:'list',side:true,cta:'Acheter',tag:'',hero:'Trouvez, comparez, achetez',sub:'Toutes les offres au même endroit'}
+  };
+  let M={skin:'cdi',rayon:'',fam:'',sub:'',sup:new Set(),sort:'pert',more:1};
+  const MPAGE=36;
+  window.mktInit=function(){
+    if(document.getElementById('mktNav_cdi')) return;
+    const anchor=document.getElementById('abzNavLink')||document.getElementById('amzNavLink')||document.querySelector('.topbar .home'); if(!anchor) return;
+    let prev=anchor;
+    Object.keys(SKINS).forEach(k=>{const b=document.createElement('button'); b.id='mktNav_'+k; b.className='home'; b.innerHTML=SKINS[k].nav; b.onclick=function(){window.showMkt(k);}; prev.parentNode.insertBefore(b,prev.nextSibling); prev=b;});
+    if(!document.getElementById('mktStyle')){const st=document.createElement('style'); st.id='mktStyle'; st.textContent=MKT_CSS; document.head.appendChild(st);}
+  };
+  window.showMkt=function(skin,rayon){
+    if(typeof closeNavDropdowns==='function') closeNavDropdowns();
+    M={skin:skin||M.skin,rayon:rayon||'',fam:'',sub:'',sup:new Set(),sort:'pert',more:1};
+    state={view:'mkt',catalog:null,famille:null,sous:null};
+    document.getElementById('searchBox').value=''; render();
+  };
+  window.mktSet=function(k,v){ if(k==='sup'){M.sup.has(v)?M.sup.delete(v):M.sup.add(v);} else if(k==='rayon'){M.rayon=v;M.fam='';M.sub='';M.sup=new Set();} else if(k==='fam'){M.fam=v;M.sub='';} else M[k]=v; M.more=1; render(); };
+  window.mktMore=function(){M.more++;render();};
+  function mktCard(p,S,L2){
+    const ph=photoUrl(p), eq=equivs(p), best=eq.length?eq.reduce((a,b)=>a.prix<b.prix?a:b):null;
+    const cheaper=best&&p.prix>0&&best.prix<p.prix;
+    const img=`<div class="mkPh" style="${ph?`background-image:url('${ph}')`:`background-color:${tileColor(p.famille)}`}">${ph?'':productIconOrDiamHtmlInduni(p)}</div>`;
+    const offers=eq.length?`<div class="mkOff">${eq.length} autre${eq.length>1?'s':''} offre${eq.length>1?'s':''} · dès ${priceHtml(best.prix,false,best.unite)} chez ${esc(best.catalog)}</div>`:'';
+    const badge=cheaper?'<span class="mkBadge">Moins cher ailleurs</span>':(eq.length?'<span class="mkBadge ok">Meilleur prix</span>':'');
+    return `<article class="mkCard">${img}<div class="mkBody"><h3>${productTitleHtmlInduni(p)}</h3>
+      <div class="mkSeller">${S.layout==='b2b'?'Fournisseur : ':(S.layout==='list'?'Vendeur : ':'Vendu par ')}<b>${esc(p.catalog)}</b>${p.unite?' · '+esc(p.unite):''}</div>
+      <div class="mkRef">N° ${esc(p.article)}</div>${badge}${offers}</div>
+      <div class="mkBuy"><div class="mkPrice">${priceHtml(p.prix,p.confidential,p.unite)}</div>${S.tag?`<div class="mkTag">${S.tag}</div>`:''}
+      <div class="amzQty"><button onclick="amzStep(${p._idx},-1)" aria-label="Moins">−</button><input id="amzq${p._idx}" value="1" inputmode="numeric" aria-label="Quantité"><button onclick="amzStep(${p._idx},1)" aria-label="Plus">+</button></div>
+      <button class="mkAdd" onclick="amzAdd(${p._idx})">${S.cta}</button></div></article>`;
+  }
+  window.renderMkt=function(q){
+    ensureIdx(); q=(q||'').trim();
+    const S=SKINS[M.skin]||SKINS.cdi;
+    let L=filtered(q); const base=L; const rc={};base.forEach(p=>rc[p._amzR]=(rc[p._amzR]||0)+1);
+    if(M.rayon) L=L.filter(p=>p._amzR===M.rayon);
+    const subNav=raySubHtml(M,L,'mktSet'); L=rayFilter(M,L);
+    const sc={};L.forEach(p=>sc[p.catalog]=(sc[p.catalog]||0)+1);
+    if(M.sup.size) L=L.filter(p=>M.sup.has(p.catalog));
+    if(M.sort==='asc') L=L.slice().sort((a,b)=>(a.confidential?9e9:a.prix)-(b.confidential?9e9:b.prix));
+    if(M.sort==='desc') L=L.slice().sort((a,b)=>(b.confidential?-1:b.prix)-(a.confidential?-1:a.prix));
+    const showList=q||M.rayon;
+    const shown=showList?L.slice(0,MPAGE*M.more):[];
+    const tabs=Object.keys(SKINS).map(k=>`<button class="${k===M.skin?'on':''}" onclick="showMkt('${k}')">${SKINS[k].ic} ${SKINS[k].n}</button>`).join('');
+    const cats=`<nav class="mkCats"><button class="${!M.rayon?'on':''}" onclick="mktSet('rayon','')">Tout</button>${RAYONS.filter(r=>rc[r.id]||!q).map(r=>`<button class="${M.rayon===r.id?'on':''}" onclick="mktSet('rayon','${r.id}')">${r.ic} ${esc(r.n)}${rc[r.id]?` <span>${rc[r.id]}</span>`:''}</button>`).join('')}</nav>`;
+    const sups=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(s=>`<label><input type="checkbox" ${M.sup.has(s)?'checked':''} onchange="mktSet('sup',${JSON.stringify(s).replace(/"/g,'&quot;')})"> ${esc(s)} <span>${sc[s]}</span></label>`).join('');
+    const sortSel=`<label>Trier par <select onchange="mktSet('sort',this.value)"><option value="pert">Pertinence</option><option value="asc" ${M.sort==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${M.sort==='desc'?'selected':''}>Prix décroissant</option></select></label>`;
+    const side=S.side?`<aside class="mkSide"><h4>Fournisseur</h4>${sups||'<span class="muted">—</span>'}</aside>`:'';
+    let main;
+    if(!showList){
+      main=`<div class="mkHint">Choisissez une catégorie ci-dessus ou tapez un mot / n° d’article dans la barre de recherche.</div><div class="mkTiles">${RAYONS.filter(r=>rc[r.id]).map(r=>`<button onclick="mktSet('rayon','${r.id}')"><i>${r.ic}</i><b>${esc(r.n)}</b><span>${rc[r.id].toLocaleString('fr-CH')} articles</span></button>`).join('')}</div>`;
+    } else {
+      main=`${subNav}<div class="mkHead"><b>${L.length.toLocaleString('fr-CH')} article${L.length>1?'s':''}${q?' pour « '+esc(q)+' »':''}</b>${sortSel}</div>
+      <div class="mkList mk-${S.layout}">${shown.map(p=>mktCard(p,S)).join('')||'<div class="mkHint">Aucun article trouvé.</div>'}</div>
+      ${L.length>shown.length?`<div style="text-align:center;margin:14px"><button class="mkMore" onclick="mktMore()">Afficher plus (${(L.length-shown.length).toLocaleString('fr-CH')})</button></div>`:''}`;
+    }
+    app.innerHTML=`<div class="mkWrap mkS-${M.skin}"><div class="mkSwitch">${tabs}</div><header class="mkHero"><h2>${S.hero}</h2><p>${S.sub}${cartSupplier()?' · panier : '+esc(cartSupplier()):''}</p></header>${cats}<div class="mkLayout ${S.side?'withSide':''}">${side}<section>${main}</section></div></div>`;
+  };
+  const MKT_CSS='.mkWrap{max-width:1360px;margin:0 auto;padding:0 3% 50px;font-family:"Helvetica Neue",Arial,sans-serif;color:#1a1a1a;--c:#0b4a8f;--c2:#e4002b;--bg:#f2f4f8}'
+  +'.mkSwitch{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.mkSwitch button{border:1px solid #c8ccd0;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-family:inherit;font-size:13px}.mkSwitch button.on{background:var(--c);color:#fff;border-color:var(--c)}'
+  +'.mkHero{background:var(--c);color:#fff;border-radius:10px;padding:16px 20px;margin-bottom:10px}.mkHero h2{margin:0;font-size:22px}.mkHero p{margin:4px 0 0;opacity:.85;font-size:13px}'
+  +'.mkCats{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}.mkCats button{white-space:nowrap;border:1px solid #cfd4da;background:#fff;border-radius:999px;padding:7px 13px;cursor:pointer;font-family:inherit;font-size:13px}.mkCats button.on,.mkCats button:hover{background:var(--c);color:#fff;border-color:var(--c)}.mkCats span{opacity:.6;font-size:11px}'
+  +'.mkLayout{display:block}.mkLayout.withSide{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}.mkSide{background:#fff;border:1px solid #d9dde2;border-radius:10px;padding:10px 12px;position:sticky;top:8px}.mkSide h4{margin:0 0 6px;font-size:14px}.mkSide label{display:flex;gap:6px;font-size:13px;padding:3px 0;align-items:center}.mkSide label span{margin-left:auto;color:#777;font-size:11px}'
+  +'.mkHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;font-size:14px}.mkHint{background:#fff;border:1px dashed #b9c0c9;border-radius:10px;padding:18px;text-align:center;color:#555;margin-bottom:12px}'
+  +'.mkTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.mkTiles button{background:#fff;border:1px solid #d9dde2;border-radius:12px;padding:16px 10px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:4px;align-items:center}.mkTiles button:hover{border-color:var(--c);box-shadow:0 4px 14px #0002}.mkTiles i{font-size:30px;font-style:normal}.mkTiles span{font-size:12px;color:#666}'
+  +'.mkCard{background:#fff;border:1px solid #dfe3e8;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}.mkPh{height:140px;background-size:contain;background-position:center;background-repeat:no-repeat;display:grid;place-items:center;font-size:34px}.mkBody{padding:8px 10px;flex:1}.mkBody h3{margin:0 0 4px;font-size:14px;line-height:1.3}.mkSeller,.mkRef{font-size:12px;color:#555}.mkOff{font-size:12px;color:#0b6b2b;margin-top:4px}'
+  +'.mkBadge{display:inline-block;margin-top:4px;background:#fde8d2;color:#8a4b00;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:700}.mkBadge.ok{background:#dcf5e3;color:#0b6b2b}'
+  +'.mkBuy{padding:8px 10px 12px;display:flex;flex-direction:column;gap:6px}.mkPrice{font-size:22px;font-weight:800}.mkTag{font-size:11px;color:var(--c)}.mkAdd,.mkMore{background:var(--c2);color:#fff;border:0;border-radius:6px;padding:10px 12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}'
+  +'.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.mk-dense{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}.mk-dense .mkPh{height:170px}.mk-dense .mkBody h3{font-size:12px}.mk-dense .mkPrice{font-size:18px}.mk-dense .mkSeller,.mk-dense .mkRef,.mk-dense .mkOff{display:none}.mk-dense .amzQty{display:none}'
+  +'.mk-b2b,.mk-list{display:flex;flex-direction:column;gap:10px}.mk-b2b .mkCard,.mk-list .mkCard{flex-direction:row;align-items:stretch}.mk-b2b .mkPh,.mk-list .mkPh{width:150px;height:auto;min-height:120px;flex:none}.mk-b2b .mkBuy,.mk-list .mkBuy{width:210px;flex:none;border-left:1px solid #eceff2;justify-content:center}.mk-list .mkPh{width:190px}'
+  +'.mkS-cdi{--c:#0b4a8f;--c2:#e4002b}.mkS-cdi .mkHero{background:linear-gradient(90deg,#0b2a5b,#0b4a8f)}.mkS-cdi .mkPrice{color:#e4002b}'
+  +'.mkS-temu{--c:#fb6d00;--c2:#fb6d00;--bg:#fff5ec}.mkS-temu .mkHero{background:linear-gradient(90deg,#fb6d00,#ff9d4d);text-align:center}.mkS-temu .mkCard{border-radius:14px}.mkS-temu .mkAdd{border-radius:999px}.mkS-temu .mkPrice{color:#fb6d00}'
+  +'.mkS-ali{--c:#ff6a00;--c2:#ff6a00}.mkS-ali .mkHero{background:linear-gradient(90deg,#333,#555)}.mkS-ali .mkSeller b{color:#ff6a00}.mkS-ali .mkAdd{border-radius:999px;background:#ff6a00}.mkS-ali .mkPrice{font-size:20px}'
+  +'.mkS-ebay{--c:#0064d2;--c2:#0064d2}.mkS-ebay .mkHero{background:#fff;color:#1a1a1a;border:1px solid #d9dde2}.mkS-ebay .mkHero h2{background:linear-gradient(90deg,#e53238,#0064d2 40%,#f5af02 70%,#86b817);-webkit-background-clip:text;background-clip:text;color:transparent}.mkS-ebay .mkAdd{border-radius:999px;background:#0064d2}'
+  +'@media(max-width:900px){.mkLayout.withSide{grid-template-columns:1fr}.mkSide{position:static}.mk-b2b .mkCard,.mk-list .mkCard{flex-wrap:wrap}.mk-b2b .mkBuy,.mk-list .mkBuy{width:100%;border-left:0}}';
 
   /* ===== Vue « McMaster-Carr » (même environnement test, préfixe mcm*) =====
      Catalogue technique ultra dense façon mcmaster.com : texte avant tout, arborescence Famille › Sous-famille à gauche
