@@ -70,9 +70,15 @@ function buildSpec(entity,d){
   var cBrent=weeklyCard('Pétrole (Brent)','Brent Crude Oil, clôtures hebdomadaires',brent.values,brent.dates,1,'USD/baril');
   var cGaz=kbobCard(kbob,'Gaz (artisanat, industries, services)','Gaz'), cElec=kbobCard(kbob,'Electricité (artisanat, industries, services)','Électricité');
   reco('Pétrole (Brent)',cBrent.trend3,UP+' Répercussion possible sur diesel, bitume et plastiques.',DOWN,FLAT);
+  var diesel=d.diesel||[], dl=diesel.length?diesel[diesel.length-1]:null;
+  var dv=diesel.map(function(x){return x.price;}), dd=diesel.map(function(x){return x.weekStart;});
+  var cDiesel=weeklyCard('Diesel – indice ASTAG','ASTAG, prix moyen hebdomadaire du diesel',dv,dd,2,'CHF/litre',null,26);
+  if(dl) cDiesel.extra='Surcharge nationale ASTAG : '+fmt(dl.surchargePct,2)+' %';
+  cDiesel.deltas=[['1 sem.',change(dv,1)],['4 sem.',change(dv,4)],['12 sem.',change(dv,12)]]; cDiesel.trend3=change(dv,12);
+  reco('Diesel (ASTAG)',cDiesel.trend3,'Surcharge carburant probable : vérifier les frais de transport avant commande.',DOWN,FLAT);
   reco('Gaz',cGaz.trend3,UP,DOWN,FLAT); reco('Électricité',cElec.trend3,UP,DOWN,FLAT);
   var s1={title:'1. Énergie – matières premières',slides:[
-    {kind:'cards',title:'Énergie : pétrole, gaz, électricité',cards:[cBrent,cGaz,cElec],note:'Pétrole : prix en USD/baril (variation sur 4, 13 et 52 semaines). Gaz et électricité : indices KBOB (variation sur 1, 3 et 12 mois). Hausse en rouge, baisse en vert (point de vue achat).'},
+    {kind:'cards',title:'Énergie : pétrole, diesel (ASTAG), gaz, électricité',cards:[cBrent,cDiesel,cGaz,cElec],note:'Pétrole : prix en USD/baril (variation sur 4, 13 et 52 semaines). Diesel : indice ASTAG en CHF/litre (variation sur 1, 4 et 12 semaines) et surcharge nationale. Gaz et électricité : indices KBOB (variation sur 1, 3 et 12 mois). Hausse en rouge, baisse en vert (point de vue achat).'},
     {kind:'images',title:'Matières premières : ferraille et zinc',images:[
       {key:'ferraille',caption:'Ferraille CFR Turquie (Platts), USD/tonne',source:'Source : Platts (capture mise à jour le 17.12.2026, cours au 16.12.2026)'},
       {key:'zinc',caption:'Zinc (LME), USD/tonne',source:'Source : LME (capture mise à jour le 17.12.2026, cours au 16.12.2026)'}],
@@ -82,13 +88,7 @@ function buildSpec(entity,d){
   // 2 — Taux de change, carburant, armature, Canplast
   var eur=d.eurchf||{dates:[],values:[]};
   var cEur=weeklyCard('Taux de change CHF/EUR','EUR/CHF spot, clôtures hebdomadaires',eur.values,eur.dates,3,'CHF pour 1 EUR');
-  var diesel=d.diesel||[], dl=diesel.length?diesel[diesel.length-1]:null;
-  var dv=diesel.map(function(x){return x.price;}), dd=diesel.map(function(x){return x.weekStart;});
-  var cDiesel=weeklyCard('Diesel – indice ASTAG','ASTAG, prix moyen hebdomadaire du diesel',dv,dd,2,'CHF/litre',null,26);
-  if(dl) cDiesel.extra='Surcharge nationale ASTAG : '+fmt(dl.surchargePct,2)+' %';
-  cDiesel.deltas=[['1 sem.',change(dv,1)],['4 sem.',change(dv,4)],['12 sem.',change(dv,12)]]; cDiesel.trend3=change(dv,12);
   reco('Taux de change CHF/EUR',cEur.trend3,'Franc plus faible face à l\'euro : les achats importés renchérissent, anticiper les commandes en euros.','Franc plus fort face à l\'euro : conditions favorables aux achats importés, négocier la répercussion.',FLAT);
-  reco('Diesel (ASTAG)',cDiesel.trend3,'Surcharge carburant probable : vérifier les frais de transport avant commande.',DOWN,FLAT);
   var ac=d.acier||{dates:[],values:[]}, al=lastIdx(ac.values), rplp=ac.rplpPct!=null?ac.rplpPct:4.3;
   var cAcier=card({title:'Acier d\'armature (Suisse)',source:'Source : Aurélien (relevés Achats)',sub:al>=0?'relevé du '+dateFr(ac.dates[al]):'',
     value:al>=0?fmt(ac.values[al],0):'n/d',unit:'CHF/tonne + RPLP (≈ '+fmt(rplp,1)+' % en moyenne)',
@@ -98,7 +98,7 @@ function buildSpec(entity,d){
   if(al>0){ var t0=new Date(ac.dates[al]).getTime()-90*864e5, bi=0; ac.dates.forEach(function(x,i){ if(Math.abs(new Date(x).getTime()-t0)<Math.abs(new Date(ac.dates[bi]).getTime()-t0)) bi=i; });
     if(bi<al) reco('Acier d\'armature',{pct:(ac.values[al]-ac.values[bi])/ac.values[bi]*100},UP,DOWN,FLAT); }
   var s2={title:'2. Taux de change et indicateurs locaux',slides:[
-    {kind:'cards',title:'Taux de change et carburant',cards:[cEur,cDiesel],note:'Variations sur 4, 13 et 52 semaines (CHF/EUR) ; 1, 4 et 12 semaines (ASTAG).'},
+    {kind:'cards',title:'Taux de change',cards:[cEur],note:'Variations sur 4, 13 et 52 semaines (CHF/EUR).'},
     {kind:'armature',title:'Prix de l\'acier d\'armature',card:cAcier,
      rows:ac.dates.map(function(x,i){return [dateFr(x),fmt(ac.values[i],0)+' CHF/to + RPLP'];}).reverse(),note:'Prix hors RPLP ; la RPLP s\'ajoute (≈ '+fmt(rplp,1)+' % en moyenne). Source : Aurélien.'}]};
   {
