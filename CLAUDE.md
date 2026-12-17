@@ -686,6 +686,8 @@ et `Chanfreins` (5 TAM Chanfrein/PNR avec onglet 10 à 30 mm, L250 cm, prix à l
 
 **Chartes restantes (6)** : Charte INDUNI officielle, Chantier, Terrain, Béton & Hazard, Béton & Hazard · bandeau INDUNI, Panneau routier. Supprimées à la demande du propriétaire : Induni Bleu, Bleu ciel doux, Verre, Aurore, Pop Chantier (les anciennes descriptions ci-dessous sont historiques).
 
+**EN PRODUCTION (17.12.2026) : seule la Charte INDUNI officielle est appliquée à tous les utilisateurs** (`thmProdInit()` : feuille `css('induni')` + `TOPBAR_CSS`, `data-thm="induni"`, ni bouton 🎨 ni autre charte ; le sélecteur complet reste réservé à `perms.dev_mode`). Pour la retirer : supprimer l'appel `thmProdInit`.
+
 **Charte INDUNI officielle** (`k:'induni'`, première de la liste `THEMES`, rubrique « Charte INDUNI » du sélecteur) : palette et police lues dans le modèle `public/templates/modele_induni.pptx` (bleu #0039A6, bleus clairs #8AB1DD / #CBDAEC / #E7ECF4, gris #C6C6C5 / #656565, fond blanc, Avenir Next LT Pro), angles peu arrondis, sans ombres.
 
 **Béton & Hazard · bandeau INDUNI** (`k:'beton2'`, juste après `beton`) : même charte que Béton & Hazard mais seul le bandeau du haut passe en bleu INDUNI #0039A6 (boutons du bandeau blancs).

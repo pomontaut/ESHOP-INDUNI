@@ -4650,7 +4650,7 @@ Promise.all([
     if(typeof smartBuyInit==='function') smartBuyInit();
     if(typeof voiceInputInit==='function') voiceInputInit();
     }
-    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof abzInit==='function') abzInit(); if(perms.dev_mode&&typeof mcmInit==='function') mcmInit(); if(perms.dev_mode&&typeof mktInit==='function') mktInit(); if(perms.dev_mode&&typeof thmInit==='function') thmInit(); if(perms.dev_mode&&typeof chvInit==='function') chvInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
+    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof abzInit==='function') abzInit(); if(perms.dev_mode&&typeof mcmInit==='function') mcmInit(); if(perms.dev_mode&&typeof mktInit==='function') mktInit(); if(typeof thmInit==='function'){ if(perms.dev_mode) thmInit(); else if(typeof thmProdInit==='function') thmProdInit(); } if(perms.dev_mode&&typeof chvInit==='function') chvInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
   }
   if(typeof hlpInit==='function') hlpInit(); // assistant d'aide : tous les utilisateurs
   if(perms.admin||perms.can_create_users) document.getElementById('adminNavLink').style.display='inline-flex';
@@ -7004,8 +7004,9 @@ async function hlpSendTicket(){
       x:'@.topbar .home,@.topbar .catalogPill{border:3px solid #0039A6;font-weight:900}@.cardFooter,@.cover .coverText{border-top:5px solid #0039A6}@.card,@.cover,@.prod,@.sub,@.amzCard{box-shadow:inset 0 0 0 3px #fff,0 6px 0 #00287a}@.sortpill{border:3px solid #0039A6;font-weight:900}@.sortpill.active{background:#0039A6;color:#fff}@.add:hover{background:#e30613;color:#fff}@.tag{background:#0039A6}@.hero h1::after{background:#e30613}@.hero>div{width:100%}@.coverGrid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;gap:12px!important;justify-content:stretch!important}@.newsTicker{border:3px solid #0039A6!important;background:#fff!important;border-radius:14px!important;box-shadow:inset 0 0 0 2px #fff,0 3px 0 #00287a}@.newsTicker .newsTag{background:#e30613!important;border-radius:8px!important}@.newsTicker .newsItem{color:#0a1a3c!important}@.cover{border-width:3px!important;border-radius:16px!important;box-shadow:inset 0 0 0 2px #fff,0 3px 0 #00287a!important}@.coverTop{height:80px!important}@.coverTop img{max-height:66px!important;padding:6px!important;border-radius:8px!important}@.coverText{padding:6px 8px!important}@.coverText b{font-size:12px!important}@.coverText p{font-size:9.5px!important;line-height:1.25!important}'},
   ];
   var KEY='eshopTheme';
-  function css(){
-    var o='',T=THEMES;
+  var TOPBAR_CSS='.topbarMain{height:auto;min-height:96px;flex-wrap:wrap;row-gap:6px;column-gap:8px;padding-top:8px;padding-bottom:8px}.topbar .induni{height:80px;margin-right:8px}.topbar .home,.topbar .catalogPill,.topbar .navDropdown>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:40px;min-height:40px;padding:0 11px;font-size:13px;font-weight:800;line-height:1;font-family:inherit;white-space:nowrap;box-sizing:border-box}.topbar .home *{white-space:nowrap}@media(max-width:800px){.topbarMain{flex-wrap:nowrap;overflow-x:auto;min-height:72px;scrollbar-width:none}.topbarMain>*{flex-shrink:0}.topbar .induni{height:56px}.topbar{position:static}}';
+  function css(only){
+    var o='',T=only?THEMES.filter(function(t){return t.k===only;}):THEMES;
     T.forEach(function(t){
       var v=t.v;
       o+='html[data-thm="'+t.k+'"]{--t-head:'+v.head+';--t-head-ink:'+v.headInk+';--t-pill:'+v.pill+';--t-pill-ink:'+v.pillInk+';--t-accent:'+v.accent+';--t-accent-ink:'+v.accentInk+';--t-accent-d:'+v.accentD+';--t-bg:'+v.bg+';--t-card:'+v.card+';--t-line:'+v.line+';--t-text:'+v.text+';--t-foot:'+v.foot+';--t-hero:'+v.hero+';--t-hero-grad:'+v.heroGrad+';--t-banner:'+v.banner+';--t-r:'+v.r+';--t-rs:'+v.rs+';--t-shadow:'+v.shadow+';--t-border:'+v.border+';--t-upper:'+v.upper+';--t-font:'+v.font+';--t-head-shadow:'+(v.headShadow||'0 6px 18px #0002')+';--navy:'+(v.navy||v.head)+';--orange:'+v.accent+';--blue:'+v.accentD+';--text:'+v.text+';--bg:'+v.bg+';--line:'+v.line+'}';
@@ -7066,10 +7067,17 @@ async function hlpSendTicket(){
     p.querySelectorAll('.thmOpt').forEach(function(b){ b.classList.toggle('on',(b.getAttribute('data-k')||'')===(k||'')); });
   }
   window.thmSet=function(k){ apply(k); };
+  /* PRODUCTION : seule la charte INDUNI officielle est appliquée à tous (pas de bouton, pas d'autre charte, rien en localStorage). */
+  window.thmProdInit=function(){
+    if(document.getElementById('thmStyle')) return;
+    var st=document.createElement('style'); st.id='thmStyle'; st.textContent=css('induni'); document.head.appendChild(st);
+    var tb=document.createElement('style'); tb.id='thmTopbarStyle'; tb.textContent=TOPBAR_CSS; document.head.appendChild(tb);
+    document.documentElement.setAttribute('data-thm','induni');
+  };
   window.thmInit=function(){
     if(document.getElementById('thmBtn')) return;
     var st=document.createElement('style'); st.id='thmStyle'; st.textContent=css(); document.head.appendChild(st);
-    var tb=document.createElement('style'); tb.id='thmTopbarStyle'; tb.textContent='.topbarMain{height:auto;min-height:96px;flex-wrap:wrap;row-gap:6px;column-gap:8px;padding-top:8px;padding-bottom:8px}.topbar .induni{height:80px;margin-right:8px}.topbar .home,.topbar .catalogPill,.topbar .navDropdown>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:40px;min-height:40px;padding:0 11px;font-size:13px;font-weight:800;line-height:1;font-family:inherit;white-space:nowrap;box-sizing:border-box}.topbar .home *{white-space:nowrap}@media(max-width:800px){.topbarMain{flex-wrap:nowrap;overflow-x:auto;min-height:72px;scrollbar-width:none}.topbarMain>*{flex-shrink:0}.topbar .induni{height:56px}.topbar{position:static}}'; document.head.appendChild(tb);
+    var tb=document.createElement('style'); tb.id='thmTopbarStyle'; tb.textContent=TOPBAR_CSS; document.head.appendChild(tb);
     var btn=document.createElement('button'); btn.id='thmBtn'; btn.setAttribute('translate','no'); btn.textContent='🎨 Charte graphique 🧪';
     var pan=document.createElement('div'); pan.id='thmPanel'; pan.setAttribute('translate','no');
     var hh='<h5>Charte graphique (test)</h5><button class="thmOpt" data-k="" onclick="thmSet(\'\')"><span class="thmSw" style="background:#f6f5f3"><i style="background:#0c1d34"></i><u style="background:#f1642a"></u></span><span><b>Actuelle</b><small>Habillage en production</small></span></button>';
