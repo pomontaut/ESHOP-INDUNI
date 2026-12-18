@@ -88,3 +88,10 @@ Dans l'environnement test « Développement », le bouton « 🦺 Vue Chantier �
 choisi, les articles habituels du chantier s'ajoutent en un clic (avec la quantité de la dernière commande), une commande précédente peut être recommandée
 en un clic, puis « Commander » ouvre le bon de commande avec le chantier rempli et des boutons de date de livraison (demain, jours suivants, urgent).
 Le bouton « 🎨 Charte graphique » (version test) change l'habillage de l'e-shop.
+
+## Assistant vocal (version test)
+Dans l'environnement test « Développement », le bouton « 🎙️ Assistant vocal » (en bas à gauche) permet de piloter l'e-shop à la voix (Chrome ou Edge ; les consignes
+peuvent aussi être écrites dans le champ). Valable pour tous les catalogues. Exemple : « cherche tuyau pvc 125 », « prends la référence Canplast » (ou « prends le 2 »),
+« ajoute au panier », « mets 30 m », « code postal 1227 » (zone Canplast), « option grue » (ou « sans grue », « enlèvement »), « valide le panier ». Plusieurs consignes peuvent
+être dites d'une traite. Si plusieurs résultats correspondent, l'assistant demande lequel ; si le panier contient un autre fournisseur, il demande « oui » pour le vider.
+« Valider le panier » ouvre seulement le bon de commande : l'envoi au fournisseur se fait toujours par un clic de l'utilisateur, jamais à la voix.

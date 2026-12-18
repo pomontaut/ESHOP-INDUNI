@@ -4650,7 +4650,7 @@ Promise.all([
     if(typeof smartBuyInit==='function') smartBuyInit();
     if(typeof voiceInputInit==='function') voiceInputInit();
     }
-    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof abzInit==='function') abzInit(); if(perms.dev_mode&&typeof mcmInit==='function') mcmInit(); if(perms.dev_mode&&typeof mktInit==='function') mktInit(); if(typeof thmInit==='function'){ if(perms.dev_mode) thmInit(); else if(typeof thmProdInit==='function') thmProdInit(); } if(perms.dev_mode&&typeof chvInit==='function') chvInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit();
+    if(perms.dev_mode&&typeof amzInit==='function') amzInit(); if(perms.dev_mode&&typeof abzInit==='function') abzInit(); if(perms.dev_mode&&typeof mcmInit==='function') mcmInit(); if(perms.dev_mode&&typeof mktInit==='function') mktInit(); if(typeof thmInit==='function'){ if(perms.dev_mode) thmInit(); else if(typeof thmProdInit==='function') thmProdInit(); } if(perms.dev_mode&&typeof chvInit==='function') chvInit(); if(perms.dev_mode&&typeof recInit==='function') recInit(); if(perms.dev_mode&&typeof soumInit==='function') soumInit(); if(perms.dev_mode&&typeof voxInit==='function') voxInit();
   }
   if(typeof hlpInit==='function') hlpInit(); // assistant d'aide : tous les utilisateurs
   if(perms.admin||perms.can_create_users) document.getElementById('adminNavLink').style.display='inline-flex';
@@ -7312,6 +7312,221 @@ async function hlpSendTicket(){
 .chvChips{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px}.chvChip{border:2px solid #0039A6;background:#fff;color:#0039A6;border-radius:999px;padding:10px 14px;font-weight:800;font-size:14px;cursor:pointer}.chvChip.hot{border-color:#e11d1d;color:#e11d1d}
 @media(max-width:640px){.chvCard{grid-template-columns:84px minmax(0,1fr)}.chvPh{height:84px}.chvBuy{grid-column:1/-1;flex-direction:row;min-width:0}.chvBuy .chvQty{flex:0 0 auto}.chvAddBtn{flex:1}.chvHi{font-size:22px}}`;
     document.head.appendChild(st);
+  };
+})();
+</script>
+<script>
+/* ============================================================
+   ASSISTANT VOCAL (environnement test « Développement » uniquement, préfixe vox*)
+   Tout le catalogue (tous fournisseurs) : « cherche tuyau pvc 125, prends la référence Canplast, ajoute au panier,
+   mets 30 m, code postal 1227, option grue, valide le panier ». Dictée = Web Speech API du navigateur (fr-CH) ;
+   la phrase est interprétée par POST /api/voice/interpret (API Claude, repli mots clefs) qui renvoie des ACTIONS
+   exécutées ici avec les fonctions existantes (PRODUCTS/scoreProductV49, addCart, setQty, zones Canplast, cases grue /
+   enlèvement, checkout). Jamais d'envoi de commande : « valide le panier » ouvre seulement le bon de commande.
+   Aucun prix affiché ni lu (prix confidentiels). Un panier = un seul fournisseur : changer de fournisseur demande un « oui ».
+   Pour ouvrir à tous : retirer le garde perms.dev_mode (voxInit) et require_dev_mode (Api::VoiceController).
+   ============================================================ */
+(function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+  const flat=s=>norm(s).replace(/[^a-z0-9]/g,'');
+  let results=[],picked=null,held=[],pending=null,allowClear=false,zipMemo=null,tts=true,rec=null,listening=false,busy=false,lastLine=null;
+  const CRANE={hgc:'hgcCrane',hgcommerciale:'hgcCrane',canplast:'canplastCrane',creabeton:'creabetonCrane'};
+  const $=id=>document.getElementById(id);
+  function say(msg,cls){
+    const log=$('voxLog'); if(log){const d=document.createElement('div');d.className='voxMsg '+(cls||'bot');d.textContent=msg;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+    if(cls!=='me'&&tts&&window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='fr-FR';speechSynthesis.speak(u);}catch(e){}}
+  }
+  const keyOf=p=>p?(p.catalog+'|'+p.article+'|'+p.designation):'';
+  const supplierOK=(p,name)=>{const n=flat(name),c=flat(p.catalog);return !!n&&(c.includes(n)||n.includes(c));};
+  const sameSupplier=(a,b)=>normalizeSupplierName(a)===normalizeSupplierName(b);
+  const label=p=>`${p.catalog} · ${p.article||'—'} · ${p.designation}${p.unite?' ('+p.unite+')':''}`;
+
+  function showResults(){
+    const box=$('voxResults'); if(!box) return;
+    if(!results.length){box.innerHTML='';return;}
+    box.innerHTML=results.slice(0,6).map((p,i)=>`<div class="voxRes${picked&&keyOf(picked)===keyOf(p)?' on':''}"><b>${i+1}.</b> <span>${esc(label(p))}</span><button type="button" onclick="voxChoose(${i})">Choisir</button></div>`).join('')
+      +(results.length>6?`<div class="voxMore">+ ${results.length-6} autres résultats (précisez un fournisseur)</div>`:'');
+  }
+  window.voxChoose=function(i){picked=results[i]||null;showResults();if(picked)say('Choisi : '+label(picked)+'. Dites « ajoute au panier ».');};
+
+  function doSearch(q){
+    const ql=String(q||'').toLowerCase().trim();
+    results=PRODUCTS.map(p=>({p,s:scoreProductV49(p,ql)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,300).map(x=>x.p);
+    picked=null; held=[]; pending=null;
+    const sb=$('searchBox'); if(sb){sb.value=q;sb.dispatchEvent(new Event('input',{bubbles:true}));}
+    showResults();
+    if(!results.length) return {msg:`Aucun article trouvé pour « ${q} ».`,stop:true};
+    const sups=[...new Set(results.map(p=>p.catalog))];
+    return {msg:`${results.length>300?'Plus de 300':results.length} résultat${results.length>1?'s':''} pour « ${q} » chez ${sups.slice(0,5).join(', ')}${sups.length>5?'…':''}.`};
+  }
+  function doPick(a){
+    if(!results.length) return {msg:'Faites d\'abord une recherche (« cherche … »).',stop:true};
+    let p=null;
+    if(a.supplier){
+      const hit=results.filter(x=>supplierOK(x,a.supplier));
+      if(!hit.length) return {msg:`Aucun résultat du fournisseur « ${a.supplier} » pour cette recherche.`,stop:true};
+      p=hit[Math.min((a.index||1),hit.length)-1];
+    } else if(a.index){ p=results[a.index-1]; if(!p) return {msg:`Il n'y a pas de résultat n° ${a.index}.`,stop:true}; }
+    else p=results[0];
+    picked=p; showResults();
+    return {msg:'Choisi : '+label(p)+'.'};
+  }
+  function lineIndex(p){return cart.findIndex(i=>sameSupplier(i.catalog,p.catalog)&&i.article===p.article&&i.designation===p.designation);}
+  function doAdd(rest){
+    const p=picked||(results.length===1?results[0]:null);
+    if(!p) return {msg:results.length?'Plusieurs résultats : dites « prends le 2 » ou « prends la référence » suivie du fournisseur.':'Rien à ajouter : faites d\'abord une recherche.',ask:true,hold:true};
+    if(cart.length&&!sameSupplier(cartSupplier(),p.catalog)&&!allowClear){
+      pending='clear';
+      return {msg:`Votre panier contient des articles ${cartSupplier()} ; un panier = un seul fournisseur. Dites « oui » pour le vider et ajouter ${p.catalog}, « non » pour annuler.`,ask:true,hold:true};
+    }
+    allowClear=false;
+    addCart(p); lastLine=lineIndex(p);
+    return {msg:'Ajouté au panier : '+label(p)+'.'};
+  }
+  function doQty(a){
+    const k=lastLine!=null&&cart[lastLine]?lastLine:cart.length-1;
+    if(k<0) return {msg:'Le panier est vide : ajoutez d\'abord un article.',stop:true};
+    const it=cart[k]; const u=norm(a.unit||''); const pu=norm(it.unite||'');
+    setQty(k,a.value);
+    const got=cart[k]?cart[k].qty:a.value;
+    let m=`Quantité : ${got}${it.unite?' '+it.unite:''}.`;
+    if(Math.abs(got-a.value)>0.0001) m+=` (arrondie depuis ${a.value} : article vendu par longueur fixe)`;
+    if(/^m(etres?)?$|^ml$/.test(u)&&/^(pce|pcs|piece|pieces|p|pc|kg|sac|paquet)$/.test(pu)) m+=` Attention : l'unité de l'article est « ${it.unite} », pas le mètre.`;
+    return {msg:m};
+  }
+  function doZip(a){
+    if(!cart.length) return {msg:'Le panier est vide : ajoutez d\'abord un article.',stop:true};
+    zipMemo=a.zip;
+    if(/canplast/i.test(cartSupplier()||'')){
+      const el=$('canplastNpa');
+      if(el){el.value=a.zip;onCanplastNpaInput();
+        if(canplastResolvedZone) return {msg:`Code postal ${a.zip} : ${canplastResolvedZone.c}, ${canplastResolvedZone.z}.`};
+        return {msg:`Code postal ${a.zip} : zone Canplast non reconnue ou plusieurs communes. Précisez la commune dans le panier.`,ask:true};}
+    }
+    return {msg:`Code postal ${a.zip} mémorisé : il sera repris dans l'adresse de livraison du bon de commande.`};
+  }
+  function doOption(a){
+    if(!cart.length) return {msg:'Le panier est vide : ajoutez d\'abord un article.',stop:true};
+    const on=a.enabled!==false;
+    let id,nm;
+    if(a.option==='pickup'){ id='hgcPickupToggle'; nm='Enlèvement dépôt'; }
+    else { id=CRANE[flat(cartSupplier())]; nm='Option grue'; }
+    if(!id) return {msg:`Pas d'${a.option==='pickup'?'enlèvement dépôt':'option grue'} pour ${cartSupplier()}.`};
+    if(!$(id)) openCart();
+    const el2=$(id);
+    if(!el2) return {msg:`${nm} indisponible pour ${cartSupplier()} .`};
+    el2.checked=on; el2.dispatchEvent(new Event('change',{bubbles:true}));
+    return {msg:`${nm} ${on?'activée':'retirée'}.`};
+  }
+  async function doValidate(){
+    if(!cart.length) return {msg:'Le panier est vide.',stop:true};
+    const drawerOpen=$('drawer').classList.contains('open');
+    closeCart(); const sg=$('fittingSuggest'); if(sg) sg.remove();
+    // closeCart() peut déclencher un history.back() : son popstate refermerait le bon de commande s'il était déjà ouvert.
+    if(drawerOpen) await new Promise(r=>setTimeout(r,400));
+    checkout(); try{applyCurrentChantierToOrderForm();}catch(e){}
+    const ad=$('adresse'); if(zipMemo&&ad&&!ad.value.trim()) ad.value='NPA '+zipMemo;
+    return {msg:'Bon de commande ouvert. Relisez, complétez puis cliquez vous-même sur Envoyer : je n\'envoie jamais de commande.',stop:true};
+  }
+
+  async function run(actions){
+    let queue=actions.slice();
+    while(queue.length){
+      const a=queue.shift(); let r;
+      try{
+        switch(a.type){
+          case 'search': r=doSearch(a.query); break;
+          case 'pick': r=doPick(a); break;
+          case 'add_to_cart': r=doAdd(); break;
+          case 'set_quantity': r=doQty(a); break;
+          case 'set_zip': r=doZip(a); break;
+          case 'set_option': r=doOption(a); break;
+          case 'open_cart': openCart(); r={msg:'Panier ouvert.'}; break;
+          case 'validate_cart': r=await doValidate(); break;
+          case 'confirm_yes':
+            if(pending==='clear'){allowClear=true;pending=null;queue=held.concat(queue);held=[];r={msg:'D\'accord.'};}
+            else r={msg:'Rien à confirmer.'};
+            break;
+          case 'confirm_no': pending=null;allowClear=false;held=[];queue=[];r={msg:'Annulé.'}; break;
+          default: r={msg:''};
+        }
+      }catch(e){ console.warn('vox',a,e); r={msg:'Erreur sur « '+a.type+' » : '+(e&&e.message||e),stop:true}; }
+      if(r.msg) say(r.msg);
+      if(r.hold){ held=[a].concat(queue); queue=[]; }
+      if(r.stop||r.ask){ if(r.stop) held=[]; break; }
+    }
+    return queue;
+  }
+  async function handle(text){
+    text=String(text||'').trim(); if(!text||busy) return;
+    say(text,'me'); busy=true; setBusy(true);
+    try{
+      let actions;
+      const t=norm(text);
+      if(pending&&/^(oui|ok|d'accord|vas-y|confirme)\b/.test(t)) actions=[{type:'confirm_yes'}];
+      else if(pending&&/^(non|annule|stop)\b/.test(t)) actions=[{type:'confirm_no'}];
+      else{
+        const r=await fetch('/api/voice/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,cart_supplier:cartSupplier()||'',has_results:results.length>0})});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok){ say(j.error||('Erreur '+r.status),'err'); return; }
+        actions=j.actions||[];
+        if(!actions.length){ say('Je n\'ai pas compris une consigne e-shop. Exemple : « cherche tuyau pvc 125 ».'); return; }
+        if(actions[0].type!=='search'&&held.length){ // reprise : les consignes en attente suivent, sans doublon
+          const have=new Set(actions.map(a=>a.type)); actions=actions.concat(held.filter(h=>!have.has(h.type))); held=[];
+        }
+      }
+      await run(actions);
+    }finally{ busy=false; setBusy(false); }
+  }
+  function setBusy(b){const i=$('voxIn');if(i)i.disabled=b;const g=$('voxGo');if(g)g.disabled=b;}
+  window.voxSay=handle;
+
+  function mic(){
+    if(!SR) return;
+    if(listening&&rec){rec.stop();return;}
+    rec=new SR(); rec.lang='fr-CH'; rec.interimResults=true; rec.maxAlternatives=1;
+    const b=$('voxMic'),inp=$('voxIn');
+    rec.onstart=()=>{listening=true;b.textContent='⏹';b.classList.add('on');};
+    rec.onend=()=>{listening=false;b.textContent='🎤';b.classList.remove('on');};
+    rec.onerror=e=>{say(e.error==='not-allowed'||e.error==='service-not-allowed'?'Micro refusé : autorisez-le pour ce site.':e.error==='no-speech'?'Rien entendu, réessayez.':'Dictée indisponible ('+e.error+').','err');};
+    rec.onresult=ev=>{
+      let fin='',tmp='';
+      for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];(r.isFinal?fin+=r[0].transcript:tmp+=r[0].transcript);}
+      if(tmp&&inp) inp.value=tmp;
+      if(fin){ if(inp) inp.value=''; handle(fin); }
+    };
+    try{rec.start();}catch(e){}
+  }
+
+  window.voxInit=function(){
+    if($('voxBtn')) return;
+    const st=document.createElement('style');
+    st.textContent=`#voxBtn{position:fixed;left:14px;bottom:14px;z-index:9000;border:0;border-radius:999px;background:#0039A6;color:#fff;font-weight:800;padding:12px 16px;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#voxPanel{display:none;position:fixed;left:14px;bottom:64px;z-index:9001;width:min(420px,calc(100vw - 28px));max-height:70vh;background:#fff;border:1px solid #bcd0e8;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);flex-direction:column;overflow:hidden;color:#10233e}
+#voxPanel.open{display:flex}#voxHead{background:#0039A6;color:#fff;padding:10px 14px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#voxHead label{font-weight:500;font-size:12px;cursor:pointer}#voxHead button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+#voxLog{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:120px;font-size:14px}
+.voxMsg{padding:6px 10px;border-radius:10px;max-width:90%}.voxMsg.me{align-self:flex-end;background:#e7ecf4}.voxMsg.bot{background:#eef5ff}.voxMsg.err{background:#fde8e8;color:#9b1c1c}
+#voxResults{padding:0 12px;font-size:12.5px;max-height:170px;overflow:auto}.voxRes{display:flex;gap:6px;align-items:center;padding:4px 0;border-top:1px solid #eef0f4}.voxRes span{flex:1}.voxRes.on{background:#e8f5e9}
+.voxRes button{border:1px solid #0039A6;background:#fff;color:#0039A6;border-radius:8px;padding:2px 8px;cursor:pointer}.voxMore{color:#697386;padding:4px 0}
+#voxBar{display:flex;gap:6px;padding:10px 12px;border-top:1px solid #e5e7eb}#voxIn{flex:1;border:1px solid #bcd0e8;border-radius:8px;padding:8px;font-size:14px}
+#voxBar button{border:0;border-radius:8px;background:#0039A6;color:#fff;padding:0 12px;font-size:16px;cursor:pointer}#voxMic.on{background:#d92d20}
+#voxHint{padding:0 12px 8px;font-size:11.5px;color:#697386}`;
+    document.head.appendChild(st);
+    const b=document.createElement('button'); b.id='voxBtn'; b.type='button'; b.textContent='🎙️ Assistant vocal 🧪';
+    const p=document.createElement('div'); p.id='voxPanel';
+    p.innerHTML=`<div id="voxHead"><span>🎙️ Assistant vocal 🧪</span><span><label><input type="checkbox" id="voxTts" checked> voix</label> <button type="button" id="voxX" title="Fermer">✕</button></span></div>
+<div id="voxLog"></div><div id="voxResults"></div>
+<div id="voxHint">Ex. : « cherche tuyau pvc 125 », « prends la référence Canplast », « ajoute au panier », « mets 30 m », « code postal 1227 », « option grue », « valide le panier ». Tous les catalogues. Aucune commande n'est envoyée par la voix.</div>
+<div id="voxBar"><button type="button" id="voxMic" title="Parler">🎤</button><input id="voxIn" placeholder="Parlez ou écrivez une consigne…" autocomplete="off"><button type="button" id="voxGo">➤</button></div>`;
+    document.body.appendChild(b); document.body.appendChild(p);
+    b.onclick=()=>{p.classList.toggle('open'); if(p.classList.contains('open')&&!$('voxLog').children.length) say(SR?'Appuyez sur 🎤 et parlez, ou écrivez une consigne.':'Dictée non supportée par ce navigateur (utilisez Chrome ou Edge) : écrivez vos consignes.');};
+    $('voxX').onclick=()=>p.classList.remove('open');
+    $('voxTts').onchange=e=>{tts=e.target.checked;if(!tts&&window.speechSynthesis)speechSynthesis.cancel();};
+    const mb=$('voxMic'); if(!SR){mb.disabled=true;mb.style.opacity='.4';} else mb.onclick=mic;
+    const go=()=>{const i=$('voxIn');const v=i.value;i.value='';handle(v);};
+    $('voxGo').onclick=go; $('voxIn').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
   };
 })();
 </script>

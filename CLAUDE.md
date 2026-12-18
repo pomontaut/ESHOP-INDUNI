@@ -629,6 +629,17 @@ sans clé ou en cas d'erreur : repli = 2 sections les plus proches de la questio
 l'écran courant (`hlpScreen`). Assistance technique : outil `create_support_ticket` (si l'utilisateur est d'accord) ou lien « 🛟 Contacter le support »
 (`POST /api/help/ticket`) → `HelpMailer#ticket` vers `SUPPORT_EMAIL` (défaut pomontaut@induni.ch), reply-to = utilisateur, avec la conversation.
 
+## Assistant vocal (environnement test « Développement » uniquement)
+
+Bouton « 🎙️ Assistant vocal 🧪 » (bas-gauche, `voxInit()`, dernier `<script>` de `catalogue.html`, préfixe `vox*`, seulement si `perms.dev_mode`), TOUS les catalogues.
+Dictée = Web Speech API (`fr-CH`, Chrome/Edge) ou saisie texte ; la phrase part à `POST /api/voice/interpret` (`Api::VoiceController`, 403 hors dev_mode, 120/h/utilisateur) →
+`VoiceAssistant` : API Claude (outil `plan_actions`, `ANTHROPIC_API_KEY`, `VOICE_ASSISTANT_MODEL`) avec repli analyseur à mots clefs (`rule_based`) ; il renvoie des ACTIONS
+(`search`, `pick`, `add_to_cart`, `set_quantity`, `set_zip`, `set_option` grue/enlèvement, `open_cart`, `validate_cart`, `confirm_yes/no`) exécutées côté navigateur avec
+`PRODUCTS`/`scoreProductV49`, `addCart`, `setQty`, zones Canplast (`canplastNpa`), cases grue (`hgcCrane`/`canplastCrane`/`creabetonCrane`) et `checkout`. Garde-fous : aucune action
+d'envoi n'existe (`validate_cart` ouvre le bon de commande, attend 400 ms après `closeCart` car son `history.back()` déclenche un `popstate` qui fermerait la fenêtre), aucun prix lu ni
+affiché, changement de fournisseur = confirmation « oui », résultats ambigus = question (les consignes restantes sont gardées en attente). Un nouveau type d'action = `VoiceAssistant::ACTIONS`
++ `TOOL` + `sanitize` + `run()` de `catalogue.html`. Pour ouvrir à tous : retirer `require_dev_mode` et le garde `perms.dev_mode`.
+
 ## Deploy workflow (always follow this exact sequence)
 
 **Déploiement automatique** : une fois les vérifications faites, déployer sur `main` sans attendre de « pousse »/« déploie » du propriétaire — sauf si une validation de sa part est nécessaire (choix ambigu, action risquée ou irréversible, données à confirmer).
