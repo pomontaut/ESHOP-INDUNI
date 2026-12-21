@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portail achat · Induni</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:#212529}
+main{max-width:1300px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:2.2rem;margin:0 0 4px}
+.sub{color:#6c757d;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{display:block;border:1px solid #dee2e6;border-radius:8px;padding:18px;text-decoration:none;color:inherit;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:.15s}
+a.card:hover{border-color:#0039A6;box-shadow:0 4px 12px rgba(0,57,166,.18);transform:translateY(-1px)}
+.card.off{background:#f8f9fa;color:#6c757d;box-shadow:none}
+.ico{font-size:2rem;line-height:1}
+.card h2{font-size:1.15rem;margin:10px 0 6px}
+.card p{margin:0;font-size:.85rem;color:#6c757d}
+.badge{font-size:.62rem;background:#9aa0a6;color:#fff;border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+</style></head>
+<body><main>
+<h1>Portail achat</h1>
+<p class="sub">Outils achats communs à tous les projets.</p>
+<div class="grid" id="g"></div>
+</main>
+<script>
+fetch('/briques.json').then(r=>r.json()).then(list=>{
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  document.getElementById('g').innerHTML=list.map(b=>{
+    const inner=`<div class="ico">${b.icone}</div><h2>${esc(b.label)}${b.url?'':'<span class="badge">à venir</span>'}</h2><p>${esc(b.description)}</p>`;
+    return b.url?`<a class="card" href="${esc(b.url)}">${inner}</a>`:`<div class="card off">${inner}</div>`;
+  }).join('');
+});
+</script></body></html>
