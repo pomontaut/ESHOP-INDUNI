@@ -38,6 +38,7 @@ Rails.application.routes.draw do
     # Agent « Nomenclature articles INDUNI » : traitement d'un catalogue (admin seulement)
     get   "nomenclature_induni/catalogs",                  to: "nomenclature_induni#catalogs"
     get   "nomenclature_induni/proposals",                 to: "nomenclature_induni#proposals"
+    get   "nomenclature_induni/tree",                      to: "nomenclature_induni#tree"
     get   "nomenclature_induni/products",                  to: "nomenclature_induni#products"
     post  "nomenclature_induni/proposals/:id/equivalences", to: "nomenclature_induni#equivalence", as: :nomenclature_induni_equivalence
     get   "nomenclature_induni/abacus",                    to: "nomenclature_induni#abacus"

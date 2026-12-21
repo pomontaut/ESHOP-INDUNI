@@ -31,19 +31,44 @@ class Api::NomenclatureInduniController < ApplicationController
     render json: NomenclatureProposal.catalogs_to_process
   end
 
-  # Propositions de l'agent pour un catalogue : classement ABACUS, désignation, équivalences éventuelles.
+  # Arborescence catalogue › famille › sous-famille › détail (articles e-shop restant à traiter).
+  def tree
+    render json: NomenclatureProposal.tree
+  end
+
+  # Propositions de l'agent : classement ABACUS, désignation, équivalences éventuelles.
+  # `supplier` = un catalogue entier (historique) ; `suppliers[]` (un ou plusieurs catalogues e-shop) avec
+  # filtres optionnels famille / sous_famille / sous_sous_famille = seulement les articles visibles sur l'e-shop.
   def proposals
-    name = params[:supplier].to_s
-    return render json: { error: "Catalogue inconnu." }, status: :not_found unless Supplier.exists?(name: name)
-    NomenclatureProposal.prepare_catalog!(name)
-    NomenclatureProposal.assign_planned_references!(name)
-    pending = NomenclatureProposal.pending.where(supplier_name: name).order(:supplier_reference).to_a
-    products = Product.joins(:supplier).where(suppliers: { name: name }, reference: pending.map(&:supplier_reference)).index_by(&:reference)
-    eq = NomenclatureAgent::Equivalences.new(name)
+    legacy = params[:supplier].present?
+    names = legacy ? [ params[:supplier].to_s ] : Array(params[:suppliers]).map(&:to_s).reject(&:blank?).uniq
+    return render json: { error: "Choisis au moins un catalogue ou une famille." }, status: :unprocessable_entity if names.empty? && params[:famille].blank?
+    names = Supplier.order(:name).pluck(:name) if names.empty?
+    known = Supplier.where(name: names).pluck(:name)
+    return render json: { error: "Catalogue inconnu." }, status: :not_found if known.empty? || (legacy && known.size != names.size)
+    items = []
+    known.sort.each do |name|
+      scope = legacy ? Product.joins(:supplier).where(suppliers: { name: name }) : NomenclatureProposal.eshop_products.where(suppliers: { name: name })
+      unless legacy
+        scope = scope.where(famille: params[:famille]) if params[:famille].present?
+        scope = scope.where(sous_famille: params[:sous_famille]) if params[:sous_famille].present?
+        scope = scope.where(sous_sous_famille: params[:sous_sous_famille]) if params[:sous_sous_famille].present?
+      end
+      refs = scope.pluck(:reference)
+      next if refs.empty?
+      NomenclatureProposal.prepare_catalog!(name, scope)
+      NomenclatureProposal.assign_planned_references!(name)
+      pending = NomenclatureProposal.pending.where(supplier_name: name, supplier_reference: refs).order(:supplier_reference).to_a
+      products = scope.index_by(&:reference)
+      eq = NomenclatureAgent::Equivalences.new(name)
+      memo = {}
+      siblings = pending.select(&:planned_reference).group_by(&:planned_reference)
+      items.concat(pending.map { |p| proposal_json(p, products[p.supplier_reference], eq, memo, siblings) })
+    end
     render json: {
-      supplier: name,
-      validatedCount: NomenclatureEntry.where(supplier_name: name).count,
-      items: (memo = {}; siblings = pending.select(&:planned_reference).group_by(&:planned_reference); pending.map { |p| proposal_json(p, products[p.supplier_reference], eq, memo, siblings) })
+      supplier: known.join(", "),
+      validatedCount: NomenclatureEntry.where(supplier_name: known).count,
+      items: items
     }
   end
 
@@ -184,6 +209,8 @@ class Api::NomenclatureInduniController < ApplicationController
     reusable = equivalences.find { |e| e[:induniReference].present? }
     {
       id: p.id,
+      supplierName: p.supplier_name,
+      famille: product&.famille, sousFamille: product&.sous_famille, sousSousFamille: product&.sous_sous_famille,
       supplierReference: p.supplier_reference,
       supplierDesignation: p.supplier_designation,
       descriptif: p.descriptif.nil? ? product&.descriptif : p.descriptif,

@@ -45,13 +45,31 @@ class NomenclatureProposal < ApplicationRecord
     end
   end
 
-  # Crée les propositions manquantes des produits non encore numérotés du catalogue.
-  def self.prepare_catalog!(supplier_name)
+  # Articles visibles sur l'e-shop (comme /api/products) : avec une famille ; les commandes « hors catalogue »
+  # (articles sans famille) en sont exclues. Swisspor : seule la famille Isolation est ouverte.
+  def self.eshop_products
+    Product.joins(:supplier).where.not(famille: [ nil, "" ])
+           .where.not("suppliers.name = ? AND products.famille != ?", "Swisspor", "Isolation")
+  end
+
+  # Arborescence catalogue › famille › sous-famille › détail des articles e-shop restant à traiter,
+  # sous forme de lignes [catalogue, famille, sous-famille, détail, nombre].
+  def self.tree
+    keys = NomenclatureEntry.pluck(:supplier_name, :supplier_reference).to_set
+    counts = Hash.new(0)
+    eshop_products.pluck("suppliers.name", "products.reference", "products.famille", "products.sous_famille", "products.sous_sous_famille")
+                  .each { |n, r, f, sf, ssf| counts[[ n, f.to_s, sf.to_s, ssf.to_s ]] += 1 unless keys.include?([ n, r ]) }
+    counts.map { |k, c| k + [ c ] }.sort_by { |r| r.first(4).map(&:downcase) }
+  end
+
+  # Crée les propositions manquantes des produits non encore numérotés du catalogue
+  # (ou de la sélection `only`, relation de produits de ce catalogue).
+  def self.prepare_catalog!(supplier_name, only = nil)
     supplier = Supplier.find_by!(name: supplier_name)
     entries = NomenclatureEntry.where(supplier_name: supplier_name).pluck(:supplier_reference).to_set
     have = where(supplier_name: supplier_name).pluck(:supplier_reference).to_set
     seed = seed_index(supplier_name)
-    supplier.products.where.not(reference: entries.to_a + have.to_a).find_each do |p|
+    (only || supplier.products).where.not(reference: entries.to_a + have.to_a).find_each do |p|
       begin
         create!(build_attributes(supplier_name, p, seed[p.reference]))
       rescue ActiveRecord::RecordNotUnique

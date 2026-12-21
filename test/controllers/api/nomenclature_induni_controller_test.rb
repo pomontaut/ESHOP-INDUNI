@@ -195,4 +195,23 @@ class Api::NomenclatureInduniControllerTest < ActionDispatch::IntegrationTest
     assert_equal "310400777", a3["plannedReference"]
     assert a3["equivalences"].any? { |e| e["manual"] && e["reference"] == "C-9" }
   end
+  test "tree and filtered proposals only cover articles visible on the e-shop" do
+    post login_url, params: { email: users(:one).email, password: "password123" }
+    other = Supplier.create!(name: "Canplast")
+    Product.create!(supplier: @supplier, reference: "V-1", name: "Mortier A", unit_price: 1, unite: "SAC", famille: "Ciments", sous_famille: "Mortiers")
+    Product.create!(supplier: @supplier, reference: "V-2", name: "Ciment B", unit_price: 1, unite: "SAC", famille: "Ciments", sous_famille: "Ciments en sac")
+    Product.create!(supplier: @supplier, reference: "HORS", name: "Sans famille", unit_price: 1, unite: "PCE")
+    Product.create!(supplier: other, reference: "C-1", name: "Mortier C", unit_price: 1, unite: "SAC", famille: "Ciments", sous_famille: "Mortiers")
+
+    get api_nomenclature_induni_tree_url
+    assert_response :success
+    rows = JSON.parse(response.body)
+    assert_equal 3, rows.sum { |r| r[4] }
+    assert rows.none? { |r| r[1].blank? }
+
+    get api_nomenclature_induni_proposals_url, params: { suppliers: [ "HG COMMERCIALE", "Canplast" ], famille: "Ciments", sous_famille: "Mortiers" }
+    assert_response :success
+    refs = JSON.parse(response.body)["items"].map { |i| i["supplierReference"] }
+    assert_equal %w[C-1 V-1], refs.sort
+  end
 end
