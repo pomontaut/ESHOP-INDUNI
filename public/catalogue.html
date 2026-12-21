@@ -2536,11 +2536,30 @@ function nomAgBadge(it){
   return it.abacusMatch==='exacte'?'<span style="background:#e3f6e8;color:#1b6b34;border-radius:6px;padding:1px 6px;font-size:11px">ABACUS exact</span>':'<span style="background:#fff4d6;color:#8a5a00;border-radius:6px;padding:1px 6px;font-size:11px">Proche — à valider</span>';
 }
 function nomAgEquivHtml(it){
-  if(!it.equivalences||!it.equivalences.length) return '<span class="muted">Aucune équivalence</span>';
   const col={IDENTIQUE:'#1b6b34','ÉQUIVALENT':'#1b6b34',PROCHE:'#8a5a00'};
-  return it.equivalences.map(e=>`<div style="margin-bottom:4px;font-size:12px"><b style="color:${col[e.verdict]||'#333'}">${esc(e.verdict)}</b>${e.sameCatalog?' <span style="background:#e7ecf4;border-radius:6px;padding:0 5px">même catalogue</span>':''} · ${esc(e.supplier)} <b>${esc(e.reference)}</b> ${esc(e.name||'')}${e.induniReference?` <span style="background:#e7ecf4;border-radius:6px;padding:0 5px">INDUNI ${esc(e.induniReference)}</span>`:''}<div class="muted">${esc(e.reasons||'')}</div></div>`).join('')+
-    (it.suggestedReuse?`<label style="font-size:12px"><input type="checkbox" ${it.reuseReference===it.suggestedReuse?'checked':''} onchange="nomAgReuse(${it.id},this.checked?'${esc(it.suggestedReuse)}':'')"> Reprendre la réf. <b>${esc(it.suggestedReuse)}</b></label>`:'');
+  const eq=it.equivalences||[];
+  const list=eq.length?eq.map(e=>`<div style="margin-bottom:4px;font-size:12px"><a title="Retirer cette équivalence" style="cursor:pointer;color:#9b1c1c;font-weight:bold" onclick="nomAgEqRemove(${it.id},'${esc(e.supplier).replace(/'/g,"\\'")}','${esc(e.reference)}')">✕</a> <b style="color:${col[e.verdict]||'#333'}">${esc(e.verdict)}</b>${e.sameCatalog?' <span style="background:#e7ecf4;border-radius:6px;padding:0 5px">même catalogue</span>':''}${e.manual?' <span style="background:#fff4d6;border-radius:6px;padding:0 5px">ajoutée</span>':''} · ${esc(e.supplier)} <b>${esc(e.reference)}</b> ${esc(e.name||'')}${e.induniReference?` <span style="background:#e7ecf4;border-radius:6px;padding:0 5px">INDUNI ${esc(e.induniReference)}</span>`:''}<div class="muted">${esc(e.reasons||'')}</div></div>`).join(''):'<span class="muted">Aucune équivalence</span>';
+  const reuse=it.suggestedReuse?`<label style="font-size:12px;display:block"><input type="checkbox" ${it.reuseReference===it.suggestedReuse?'checked':''} onchange="nomAgReuse(${it.id},this.checked?'${esc(it.suggestedReuse)}':'')"> Reprendre la réf. <b>${esc(it.suggestedReuse)}</b></label>`:'';
+  return list+reuse+`<div style="margin-top:4px"><a style="font-size:12px;cursor:pointer;color:#0039A6" onclick="nomAgEqOpen(${it.id})">＋ Ajouter une équivalence (tous catalogues)</a><div id="nomAgEq${it.id}"></div></div>`;
 }
+function nomAgEqOpen(id){
+  const b=document.getElementById('nomAgEq'+id); if(!b) return;
+  b.innerHTML=`<input id="nomAgEqQ${id}" placeholder="N° article ou nom (ex. 100000204, ciment CEM II)" onkeydown="if(event.key==='Enter')nomAgEqSearch(${id})" style="width:100%;border:1px solid #ccc;border-radius:6px;padding:5px;margin-top:4px"><div id="nomAgEqR${id}"></div>`;
+  document.getElementById('nomAgEqQ'+id).focus();
+}
+function nomAgEqSearch(id){
+  const q=document.getElementById('nomAgEqQ'+id).value, r=document.getElementById('nomAgEqR'+id);
+  r.innerHTML='<span class="muted">Recherche…</span>';
+  fetch('/api/nomenclature_induni/products?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}}).then(x=>x.json()).then(list=>{
+    window._nomAgEq=window._nomAgEq||{};window._nomAgEq[id]=list;
+    r.innerHTML=list.length?list.map((x,i)=>`<div style="font-size:12px;border-top:1px solid #eee;padding:3px 0">${esc(x.supplier)} <b>${esc(x.reference)}</b> ${esc(x.name)} <span class="muted">(${esc(x.unite||'?')})</span>${x.induniReference?` <span style="background:#e7ecf4;border-radius:6px;padding:0 5px">INDUNI ${esc(x.induniReference)}</span>`:''} <button class="miniBtn" onclick="nomAgEqAdd(${id},${i})">Lier</button></div>`).join(''):'<span class="muted">Aucun article trouvé.</span>';
+  }).catch(()=>{r.innerHTML='<span class="muted">Erreur.</span>'});
+}
+function nomAgEqPost(id,act,supplier,reference){
+  return fetch('/api/nomenclature_induni/proposals/'+id+'/equivalences',{method:'POST',headers:NOMAG_JSON,body:JSON.stringify({act,supplier,reference})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(()=>nomAgReload()).catch(()=>alert('Modification impossible.'));
+}
+function nomAgEqAdd(id,i){const x=window._nomAgEq[id][i];nomAgEqPost(id,'add',x.supplier,x.reference)}
+function nomAgEqRemove(id,supplier,reference){nomAgEqPost(id,'remove',supplier,reference)}
 function nomAgDraw(){
   const box=document.getElementById('nomAgPanel'); if(!box) return;
   const items=_nomAg.items, n=items.length;

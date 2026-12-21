@@ -102,6 +102,56 @@ class Api::NomenclatureInduniController < ApplicationController
     render json: { error: "Proposition introuvable ou déjà validée." }, status: :not_found
   end
 
+  # Recherche d'un article (tous catalogues) à lier à la main comme équivalent.
+  def products
+    q = params[:q].to_s.strip
+    return render json: [] if q.length < 2
+    scope = Product.joins(:supplier)
+    if q.match?(/\A[\w.-]*\d[\w.-]*\z/)
+      scope = scope.where("products.reference LIKE ?", "#{Product.sanitize_sql_like(q)}%")
+    else
+      AbacusNomenclature.norm(q).split.first(5).each { |w| scope = scope.where("LOWER(products.name) LIKE ?", "%#{Product.sanitize_sql_like(w)}%") }
+    end
+    rows = scope.limit(10).pluck("suppliers.name", "products.reference", "products.name", "products.unite")
+    refs = NomenclatureEntry.where(supplier_reference: rows.map { |r| r[1] }).pluck(:supplier_name, :supplier_reference, :induni_reference).to_h { |a, b, c| [ [ a, b ], c ] }
+    render json: rows.map { |sn, ref, nm, un| { supplier: sn, reference: ref, name: nm, unite: un, induniReference: refs[[ sn, ref ]] } }
+  end
+
+  # Équivalences libres : « add » lie un article (n° INDUNI repris s'il en a un), « remove » écarte une suggestion.
+  def equivalence
+    p = NomenclatureProposal.pending.find(params[:id])
+    sn, ref = params[:supplier].to_s, params[:reference].to_s
+    entry = NomenclatureEntry.find_by(supplier_name: sn, supplier_reference: ref)
+    other = NomenclatureProposal.pending.where.not(id: p.id).find_by(supplier_name: sn, supplier_reference: ref)
+    case params[:act]
+    when "add"
+      return render json: { error: "Article introuvable." }, status: :not_found unless Product.joins(:supplier).exists?(suppliers: { name: sn }, reference: ref)
+      p.add_link(sn, ref)
+      if entry
+        p.reuse_reference = entry.induni_reference
+      elsif other
+        NomenclatureProposal.assign_planned_references!(other.supplier_name) if other.planned_reference.blank?
+        other.reload
+        p.planned_reference = other.display_reference if other.display_reference.present? && p.classified?
+        p.solo = false
+      end
+    when "remove"
+      p.remove_link(sn, ref)
+      p.reuse_reference = nil if entry && p.reuse_reference == entry.induni_reference
+      if other && other.display_reference.present? && other.display_reference == p.planned_reference
+        p.solo = true
+        p.planned_reference = nil
+      end
+    else
+      return render json: { error: "Action inconnue." }, status: :unprocessable_entity
+    end
+    p.save!
+    NomenclatureProposal.assign_planned_references!(p.supplier_name)
+    render json: { success: true }
+  rescue ActiveRecord::RecordNotFound
+    render json: { error: "Proposition introuvable ou déjà validée." }, status: :not_found
+  end
+
   # Recherche libre dans la nomenclature ABACUS (n° compta › famille › sous-famille › catégorie › libellé).
   def abacus
     render json: AbacusNomenclature.search(params[:q].to_s, limit: 12).map { |r, s| r.to_h_json.merge(score: s.round(1)) }
@@ -118,6 +168,16 @@ class Api::NomenclatureInduniController < ApplicationController
       equivalences << { verdict: "ÉQUIVALENT", supplier: o.supplier_name, reference: o.supplier_reference, name: o.supplier_designation,
                         unite: o.price_unit, induniReference: nil, sameCatalog: true,
                         reasons: "Même catalogue : même classement ABACUS et même désignation INDUNI — même référence INDUNI proposée" }
+    end
+    excluded = p.excluded_link_list
+    equivalences = equivalences.reject { |e| excluded.include?([ e[:supplier], e[:reference] ]) }
+    p.manual_link_list.each do |sn, ref|
+      next if equivalences.any? { |e| e[:supplier] == sn && e[:reference] == ref }
+      pr = Product.joins(:supplier).find_by(suppliers: { name: sn }, reference: ref)
+      next unless pr
+      eref = NomenclatureEntry.find_by(supplier_name: sn, supplier_reference: ref)&.induni_reference
+      equivalences << { verdict: "ÉQUIVALENT", supplier: sn, reference: ref, name: pr.name, unite: pr.unite, induniReference: eref,
+                        manual: true, sameCatalog: sn == p.supplier_name, reasons: "Lié à la main par l'administrateur" }
     end
     reusable = equivalences.find { |e| e[:induniReference].present? }
     {

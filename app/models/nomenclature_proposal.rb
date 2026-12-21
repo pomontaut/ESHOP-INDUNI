@@ -11,6 +11,27 @@ class NomenclatureProposal < ApplicationRecord
 
   scope :pending, -> { where(status: "pending") }
 
+  # Équivalences libres de l'administrateur : [[fournisseur, référence], …]
+  def manual_link_list = parse_links(manual_links)
+  def excluded_link_list = parse_links(excluded_links)
+
+  def add_link(supplier, reference)
+    self.manual_links = (manual_link_list | [ [ supplier, reference ] ]).to_json
+    self.excluded_links = (excluded_link_list - [ [ supplier, reference ] ]).to_json
+  end
+
+  def remove_link(supplier, reference)
+    self.manual_links = (manual_link_list - [ [ supplier, reference ] ]).to_json
+    self.excluded_links = (excluded_link_list | [ [ supplier, reference ] ]).to_json
+  end
+
+  def parse_links(json)
+    json.present? ? JSON.parse(json) : []
+  rescue JSON::ParserError
+    []
+  end
+  private :parse_links
+
   # Catalogues (fournisseurs) pas encore entièrement traités : produits sans ligne de nomenclature.
   def self.catalogs_to_process
     done = NomenclatureEntry.group(:supplier_name).distinct.count(:supplier_reference)
@@ -73,9 +94,9 @@ class NomenclatureProposal < ApplicationRecord
     todo = pending.where(supplier_name: supplier_name, planned_reference: nil).where.not(n_compta: [ nil, "" ]).to_a.select(&:classified?)
     return if todo.empty?
     norm = ->(x) { AbacusNomenclature.norm(x) }
-    key = ->(p) { [ p.n_compta, norm.(p.segmentation1), norm.(p.segmentation2), norm.(p.segmentation3), norm.(p.segmentation4), norm.(p.induni_designation) ] }
+    key = ->(p) { [ (p.solo ? p.id : nil), p.n_compta, norm.(p.segmentation1), norm.(p.segmentation2), norm.(p.segmentation3), norm.(p.segmentation4), norm.(p.induni_designation) ] }
     known = NomenclatureEntry.where.not(induni_designation: [ nil, "" ]).pluck(:n_compta, :segmentation1, :segmentation2, :segmentation3, :segmentation4, :induni_designation, :induni_reference)
-                             .to_h { |nc, a, b, c, d, des, ref| [ [ nc, norm.(a), norm.(b), norm.(c), norm.(d), norm.(des) ], ref ] }
+                             .to_h { |nc, a, b, c, d, des, ref| [ [ nil, nc, norm.(a), norm.(b), norm.(c), norm.(d), norm.(des) ], ref ] }
     order = {}
     AbacusNomenclature.rows.each_with_index { |r, i| order[[ r.n_compta, norm.(r.sous_famille), norm.(r.categorie), norm.(r.libelle) ]] ||= i }
     taken = Hash.new(0)

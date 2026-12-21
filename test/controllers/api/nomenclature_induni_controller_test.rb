@@ -163,4 +163,36 @@ class Api::NomenclatureInduniControllerTest < ActionDispatch::IntegrationTest
     post api_nomenclature_induni_validate_proposal_url(b["id"]), as: :json
     assert_equal a["plannedReference"], JSON.parse(response.body)["induniReference"]
   end
+
+  test "equivalences are free: remove a suggestion, add any article by hand" do
+    login_admin
+    other = Supplier.create!(name: "Canplast")
+    Product.create!(supplier: other, reference: "C-9", name: "Ciment special 25kg", unit_price: 1, unite: "SAC")
+    NomenclatureEntry.create!(induni_reference: "310400777", supplier_name: "Canplast", supplier_reference: "C-9")
+    Product.create!(supplier: @supplier, reference: "100000044", name: "Optimo 4 CEM II/B-M 42.5 N-AZ 25kg", unit_price: 9, unite: "SAC")
+    Product.create!(supplier: @supplier, reference: "100000204", name: "Vigier ciment CEM II A-LL 42.5N 25kg", unit_price: 9, unite: "SAC")
+    find = ->(ref) { JSON.parse(response.body)["items"].find { |i| i["supplierReference"] == ref } }
+
+    get api_nomenclature_induni_proposals_url, params: { supplier: "HG COMMERCIALE" }
+    a = find.("100000044"); b = find.("100000204")
+    shared = a["plannedReference"]
+    assert_equal shared, b["plannedReference"]
+
+    # 1) retirer la suggestion « même catalogue » : l'article sort du groupe et reçoit son propre n°
+    post api_nomenclature_induni_equivalence_url(a["id"]), params: { act: "remove", supplier: "HG COMMERCIALE", reference: "100000204" }, as: :json
+    assert_response :success
+    get api_nomenclature_induni_proposals_url, params: { supplier: "HG COMMERCIALE" }
+    a2 = find.("100000044")
+    assert a2["equivalences"].none? { |e| e["reference"] == "100000204" }
+    assert_not_equal find.("100000204")["plannedReference"], a2["plannedReference"]
+
+    # 2) lier à la main un article d'un autre catalogue déjà numéroté : sa référence est reprise
+    get api_nomenclature_induni_products_url, params: { q: "C-9" }
+    assert_equal "310400777", JSON.parse(response.body).first["induniReference"]
+    post api_nomenclature_induni_equivalence_url(a["id"]), params: { act: "add", supplier: "Canplast", reference: "C-9" }, as: :json
+    get api_nomenclature_induni_proposals_url, params: { supplier: "HG COMMERCIALE" }
+    a3 = find.("100000044")
+    assert_equal "310400777", a3["plannedReference"]
+    assert a3["equivalences"].any? { |e| e["manual"] && e["reference"] == "C-9" }
+  end
 end
