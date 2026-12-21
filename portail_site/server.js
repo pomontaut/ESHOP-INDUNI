@@ -10,6 +10,7 @@ const BRIQUES = [
   { key: "spend", icone: "📊", label: "Spend analyse", description: "Analyse des dépenses d'achat.", url: E.SPEND_URL },
   { key: "base_fournisseurs", icone: "🏭", label: "Base fournisseurs", description: "Référentiel des fournisseurs.", url: E.BASE_FOURNISSEURS_URL },
   { key: "indicateurs", icone: "📈", label: "Indicateurs achats", description: "Tableaux de bord et KPI achats.", url: E.INDICATEURS_URL },
+  { key: "agent_tco", icone: "🤖", label: "Agent TCO", description: "Agent support pour l'élaboration de TCO.", url: E.AGENT_TCO_URL },
   { key: "bibliotheque_prix", icone: "💰", label: "Bibliothèque de prix", description: "Prix de référence par article.", url: E.BIBLIOTHEQUE_PRIX_URL },
 ].map(b => ({ ...b, url: (b.url || "").trim() || null }));
 

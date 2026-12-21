@@ -29,6 +29,9 @@ module PortailAchat
                  description: "Référentiel des fournisseurs.", url: helpers.suppliers_path),
       Brique.new(key: "indicateurs", label: "Indicateurs achats", icone: "📈",
                  description: "Tableaux de bord et KPI achats."),
+      Brique.new(key: "agent_tco", label: "Agent TCO", icone: "🤖",
+                 description: "Agent support pour l'élaboration de TCO.",
+                 url: ENV["AGENT_TCO_URL"].presence),
       Brique.new(key: "bibliotheque_prix", label: "Bibliothèque de prix", icone: "💰",
                  description: "Prix de référence par article.")
     ]
