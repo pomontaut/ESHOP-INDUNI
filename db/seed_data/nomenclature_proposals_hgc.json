@@ -7229,19 +7229,6 @@
 },
 {
 "supplierName": "HG COMMERCIALE",
-"supplierReference": "500000327",
-"supplierDesignation": "Caisse à mortier en plastique 200Lt.",
-"proposedDesignation": "Caisse à mortier en plastique 200 l",
-"segmentation1": "MATERIAUX",
-"segmentation2": "Outillage",
-"segmentation3": "Outillage",
-"segmentation4": "Outillage",
-"nCompta": "36000",
-"match": "proche",
-"priceUnit": "PCE"
-},
-{
-"supplierName": "HG COMMERCIALE",
 "supplierReference": "500000328",
 "supplierDesignation": "Seau à mortier en plastique rond Ø36cm 12Lt.",
 "proposedDesignation": "Seau à mortier en plastique rond Ø 36 cm 12 l",
