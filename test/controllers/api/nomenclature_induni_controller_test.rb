@@ -43,4 +43,104 @@ class Api::NomenclatureInduniControllerTest < ActionDispatch::IntegrationTest
     assert_equal first, NomenclatureEntry.seed_from_json!
     assert_operator first, :>=, 900
   end
+
+  # --- Agent « Nomenclature articles INDUNI » ---
+
+  def login_admin
+    post login_url, params: { email: users(:one).email, password: "password123" }
+  end
+
+  test "catalogs lists only catalogs not entirely processed" do
+    login_admin
+    Product.create!(supplier: @supplier, reference: "100000044", name: "Optimo 4 CEM II 25kg", unit_price: 9, unite: "SAC")
+    done = Supplier.create!(name: "Leuba HIAG")
+    Product.create!(supplier: done, reference: "127466", name: "Carrelet 80x120x4000", unit_price: 1, unite: "m3")
+
+    get api_nomenclature_induni_catalogs_url
+    assert_response :success
+    names = JSON.parse(response.body).map { |c| c["name"] }
+    assert_includes names, "HG COMMERCIALE"        # 100000044 pas encore numéroté
+    assert_not_includes names, "Leuba HIAG"        # tous ses articles ont une référence INDUNI
+  end
+
+  test "proposals come from the HGC workbook, validation numbers FF SS NNNNN and is idempotent per article" do
+    login_admin
+    Product.create!(supplier: @supplier, reference: "100000044", name: "Optimo 4 CEM II 25kg", unit_price: 9, unite: "SAC")
+
+    get api_nomenclature_induni_proposals_url, params: { supplier: "HG COMMERCIALE" }
+    assert_response :success
+    item = JSON.parse(response.body)["items"].find { |i| i["supplierReference"] == "100000044" }
+    assert_equal "31100", item["nCompta"]
+    assert_equal "BETON CENTRALES CHANTIERS", item["segmentation1"]
+    assert_equal "Ciment CEM II / A-LL 42.5 N", item["segmentation4"]
+    assert item["classified"]
+    assert_match(/\A[A-Z0-9 .\/-]+\z/, item["induniDesignation"]) # majuscules, sans accent
+    assert_not_includes item.to_json, "prix"
+
+    post api_nomenclature_induni_validate_proposal_url(item["id"]), params: { induniDesignation: "ciment CEM II/A-LL 42.5 N" }, as: :json
+    assert_response :success
+    ref = JSON.parse(response.body)["induniReference"]
+    assert_match(/\A31\d{7}\z/, ref)
+    entry = NomenclatureEntry.find_by(supplier_reference: "100000044")
+    assert_equal "agent", entry.source
+    assert_equal "CIMENT CEM II/A-LL 42.5 N", entry.induni_designation
+    assert_equal "Ciment CEM II / A-LL 42.5 N", entry.segmentation4
+
+    # plus dans les propositions à traiter ; deuxième article de la même sous-famille = numéro suivant
+    get api_nomenclature_induni_proposals_url, params: { supplier: "HG COMMERCIALE" }
+    assert_nil JSON.parse(response.body)["items"].find { |i| i["supplierReference"] == "100000044" }
+  end
+
+  test "an unclassified proposal cannot be validated, reclassify proposes ABACUS lines, picking one classifies it" do
+    login_admin
+    Product.create!(supplier: @supplier, reference: "100031524", name: "Foamglas panneau isolation T4+ 50mm", unit_price: 9, unite: "PAQ")
+
+    get api_nomenclature_induni_proposals_url, params: { supplier: "HG COMMERCIALE" }
+    item = JSON.parse(response.body)["items"].find { |i| i["supplierReference"] == "100031524" }
+    assert_equal false, item["classified"]
+    post api_nomenclature_induni_validate_proposal_url(item["id"]), as: :json
+    assert_response :unprocessable_entity
+
+    post api_nomenclature_induni_reclassify_url(item["id"]), params: { hint: "isolant laine de pierre" }, as: :json
+    cand = JSON.parse(response.body)["candidates"]
+    assert cand.any?
+    pick = cand.first
+    patch api_nomenclature_induni_update_proposal_url(item["id"]),
+          params: pick.slice("nCompta", "segmentation1", "segmentation2", "segmentation3", "segmentation4"), as: :json
+    assert_response :success
+    assert_equal true, JSON.parse(response.body)["classified"]
+  end
+
+  test "an equivalent already numbered is proposed and its INDUNI reference can be reused" do
+    login_admin
+    other = Supplier.create!(name: "Canplast")
+    Product.create!(supplier: other, reference: "C-1", name: "Tube PVC D110 L5m", unit_price: 1, unite: "ml", equivalence_key: "tube-pvc-110")
+    Product.create!(supplier: @supplier, reference: "100000999", name: "Tube PVC D110 L5m", unit_price: 1, unite: "ml", equivalence_key: "tube-pvc-110")
+    NomenclatureEntry.create!(induni_reference: "381100001", supplier_name: "Canplast", supplier_reference: "C-1")
+
+    get api_nomenclature_induni_proposals_url, params: { supplier: "HG COMMERCIALE" }
+    item = JSON.parse(response.body)["items"].find { |i| i["supplierReference"] == "100000999" }
+    assert_equal "ÉQUIVALENT", item["equivalences"].first["verdict"]
+    assert_equal "381100001", item["suggestedReuse"]
+  end
+
+  test "admin-validated lines survive the seed resync" do
+    NomenclatureEntry.create!(induni_reference: "310400099", supplier_name: "HG COMMERCIALE", supplier_reference: "X-AGENT", source: "agent")
+    NomenclatureEntry.seed_from_json!
+    assert NomenclatureEntry.exists?(supplier_reference: "X-AGENT")
+  end
+
+  test "agent endpoints are admin only" do
+    post login_url, params: { email: users(:two).email, password: "password123" }
+    get api_nomenclature_induni_catalogs_url
+    assert_response :forbidden
+  end
+
+  test "designation rules: uppercase, no accent, no packaging, units glued, D prefix" do
+    d = NomenclatureAgent::Designation
+    assert_equal "TUBE PVC D110 SN4 L5.00m", d.normalize("Tube PVC Ø 110 mm SN4 L=5,00 m").first
+    assert_equal "CIMENT CEM II/A-LL 42.5 N", d.normalize("Ciment CEM II/A-LL 42.5 N en sac 25 kg").first
+    assert d.normalize("X" * 61).last.any? { |w| w.include?("max 60") }
+  end
 end
+

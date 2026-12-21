@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_090000) do
   create_table "canplast_surcharges", force: :cascade do |t|
     t.string "codes", null: false
     t.datetime "created_at", null: false
@@ -134,11 +134,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.string "segmentation1"
     t.string "segmentation2"
     t.string "segmentation3"
+    t.string "segmentation4"
+    t.string "source", default: "seed", null: false
     t.string "supplier_designation"
     t.string "supplier_name", null: false
     t.string "supplier_reference", null: false
     t.datetime "updated_at", null: false
     t.index ["induni_reference", "supplier_name", "supplier_reference"], name: "index_nomenclature_entries_on_induni_and_supplier", unique: true
+  end
+
+  create_table "nomenclature_proposals", force: :cascade do |t|
+    t.string "abacus_match", default: "hors_base", null: false
+    t.datetime "created_at", null: false
+    t.string "induni_designation"
+    t.string "n_compta"
+    t.string "price_unit"
+    t.string "reuse_reference"
+    t.string "segmentation1"
+    t.string "segmentation2"
+    t.string "segmentation3"
+    t.string "segmentation4"
+    t.string "status", default: "pending", null: false
+    t.string "supplier_designation"
+    t.string "supplier_name", null: false
+    t.string "supplier_reference", null: false
+    t.datetime "updated_at", null: false
+    t.string "validated_by"
+    t.index ["supplier_name", "status"], name: "index_nomenclature_proposals_on_supplier_name_and_status"
+    t.index ["supplier_name", "supplier_reference"], name: "index_nomenclature_proposals_on_supplier_and_ref", unique: true
   end
 
   create_table "order_attachments", force: :cascade do |t|
