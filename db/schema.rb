@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_180000) do
   create_table "canplast_surcharges", force: :cascade do |t|
     t.string "codes", null: false
     t.datetime "created_at", null: false
@@ -126,6 +126,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
 
   create_table "nomenclature_entries", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.text "descriptif"
     t.string "induni_designation"
     t.string "induni_reference", null: false
     t.string "n_compta"
@@ -146,6 +147,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
   create_table "nomenclature_proposals", force: :cascade do |t|
     t.string "abacus_match", default: "hors_base", null: false
     t.datetime "created_at", null: false
+    t.text "descriptif"
     t.text "excluded_links"
     t.string "induni_designation"
     t.text "manual_links"

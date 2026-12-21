@@ -170,7 +170,8 @@ class NomenclatureProposal < ApplicationRecord
       entry = NomenclatureEntry.find_or_initialize_by(induni_reference: ref, supplier_name: supplier_name, supplier_reference: supplier_reference)
       entry.update!(n_compta: n_compta, segmentation1: segmentation1, segmentation2: segmentation2, segmentation3: segmentation3,
                     segmentation4: segmentation4, induni_designation: induni_designation,
-                    supplier_designation: supplier_designation, price_unit: price_unit, source: "agent")
+                    supplier_designation: supplier_designation, price_unit: price_unit, source: "agent",
+                    descriptif: descriptif.nil? ? Product.joins(:supplier).where(suppliers: { name: supplier_name }, reference: supplier_reference).pick(:descriptif) : descriptif)
       update!(status: "validated", validated_by: user_email, reuse_reference: ref)
       entry
     end

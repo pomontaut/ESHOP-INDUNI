@@ -55,6 +55,7 @@ class Api::NomenclatureInduniController < ApplicationController
       design, = NomenclatureAgent::Designation.normalize(params[:induniDesignation])
       attrs[:induni_designation] = design
     end
+    attrs[:descriptif] = params[:descriptif].to_s.strip if params.key?(:descriptif)
     if params.key?(:nCompta)
       attrs.merge!(n_compta: params[:nCompta].to_s, segmentation1: params[:segmentation1], segmentation2: params[:segmentation2],
                    segmentation3: params[:segmentation3], segmentation4: params[:segmentation4].presence, abacus_match: "exacte")
@@ -64,7 +65,8 @@ class Api::NomenclatureInduniController < ApplicationController
     attrs[:planned_reference] = nil if attrs.key?(:induni_designation) || attrs.key?(:n_compta)
     p.update!(attrs)
     NomenclatureProposal.assign_planned_references!(p.supplier_name) if attrs.key?(:planned_reference)
-    render json: proposal_json(p.reload, nil, nil)
+    product = Product.joins(:supplier).find_by(suppliers: { name: p.supplier_name }, reference: p.supplier_reference)
+    render json: proposal_json(p.reload, product, nil)
   rescue ActiveRecord::RecordNotFound
     render json: { error: "Proposition introuvable ou déjà validée." }, status: :not_found
   end
@@ -184,7 +186,7 @@ class Api::NomenclatureInduniController < ApplicationController
       id: p.id,
       supplierReference: p.supplier_reference,
       supplierDesignation: p.supplier_designation,
-      descriptif: product&.descriptif,
+      descriptif: p.descriptif.nil? ? product&.descriptif : p.descriptif,
       priceUnit: p.price_unit,
       nCompta: p.n_compta, segmentation1: p.segmentation1, segmentation2: p.segmentation2,
       segmentation3: p.segmentation3, segmentation4: p.segmentation4,

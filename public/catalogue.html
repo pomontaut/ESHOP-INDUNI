@@ -2574,7 +2574,7 @@ function nomAgRowHtml(it){
   const abac=it.nCompta?`<b>${esc(it.nCompta)}</b> ${nomAgBadge(it)}<div style="font-size:12px">${esc(it.segmentation1)} › ${esc(it.segmentation2)} › ${esc(it.segmentation3)}${it.segmentation4?' › <b>'+esc(it.segmentation4)+'</b>':''}</div>`:nomAgBadge(it)+'<div class="muted" style="font-size:12px">Rien de proposé</div>';
   const ref=it.plannedReference?`<b style="font-size:14px">${esc(it.plannedReference)}</b><div class="muted" style="font-size:11px">${it.reuseReference?'référence reprise (équivalent)':'prévue — confirmée à la validation'}</div>`:'<span class="muted">À classer d\'abord</span>';
   return `<tr id="nomAgRow${it.id}"><td style="max-width:240px"><b>${esc(it.supplierReference)}</b><div style="font-size:12px">${esc(it.supplierDesignation)}</div><div class="muted" style="font-size:11px">Unité : ${esc(it.priceUnit||'?')}</div></td>
-  <td style="min-width:140px;max-width:220px;font-size:12px">${it.descriptif?esc(it.descriptif):'<span class="muted">—</span>'}</td>
+  <td style="min-width:170px"><textarea id="nomAgDs${it.id}" rows="3" placeholder="Descriptif" onchange="nomAgSaveDescr(${it.id})" style="width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:6px;padding:6px;font-size:12px;resize:vertical;overflow-wrap:anywhere;line-height:1.3">${esc(it.descriptif||'')}</textarea></td>
   <td style="min-width:260px">${abac}<div><a style="font-size:12px;cursor:pointer;color:#0039A6" onclick="nomAgReclassOpen(${it.id})">✎ Ce n'est pas la bonne nomenclature</a></div><div id="nomAgRc${it.id}"></div></td>
   <td style="min-width:260px"><textarea id="nomAgD${it.id}" rows="2" onchange="nomAgSaveDesign(${it.id})" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" style="width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:6px;padding:6px;font-family:monospace;resize:vertical;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.3">${esc(it.induniDesignation||'')}</textarea><div style="font-size:11px;color:${len>60?'#9b1c1c':'#667'}">${len} car. (max 60)${it.categoryCode?' · cat. '+esc(it.categoryCode):''}${(it.warnings||[]).map(w=>'<br>⚠ '+esc(w)).join('')}</div></td>
   <td>${ref}</td><td style="min-width:260px">${nomAgEquivHtml(it)}</td><td><button class="miniBtn" onclick="nomAgValidate(${it.id})">✓ Valider</button><div id="nomAgM${it.id}" style="font-size:11px;color:#9b1c1c"></div></td></tr>`;
@@ -2585,11 +2585,15 @@ function nomAgReload(){
 }
 function nomAgItem(id){return _nomAg.items.find(i=>i.id===id)}
 function nomAgPatch(id,body){
-  return fetch('/api/nomenclature_induni/proposals/'+id,{method:'PATCH',headers:NOMAG_JSON,body:JSON.stringify(body)}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(upd=>{const i=_nomAg.items.findIndex(x=>x.id===id);if(i>=0){upd.equivalences=_nomAg.items[i].equivalences;upd.suggestedReuse=_nomAg.items[i].suggestedReuse;upd.descriptif=_nomAg.items[i].descriptif;_nomAg.items[i]=upd}return upd});
+  return fetch('/api/nomenclature_induni/proposals/'+id,{method:'PATCH',headers:NOMAG_JSON,body:JSON.stringify(body)}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(upd=>{const i=_nomAg.items.findIndex(x=>x.id===id);if(i>=0){upd.equivalences=_nomAg.items[i].equivalences;upd.suggestedReuse=_nomAg.items[i].suggestedReuse;_nomAg.items[i]=upd}return upd});
 }
 function nomAgSaveDesign(id){
   const v=document.getElementById('nomAgD'+id).value;
   nomAgPatch(id,{induniDesignation:v}).then(()=>nomAgReload()).catch(()=>{const m=document.getElementById('nomAgM'+id);if(m)m.textContent='Enregistrement impossible.'});
+}
+function nomAgSaveDescr(id){
+  const v=document.getElementById('nomAgDs'+id).value;
+  nomAgPatch(id,{descriptif:v}).catch(()=>{const m=document.getElementById('nomAgM'+id);if(m)m.textContent='Enregistrement du descriptif impossible.'});
 }
 function nomAgReuse(id,ref){nomAgPatch(id,{reuseReference:ref}).then(()=>nomAgRedrawRow(id))}
 function nomAgRedrawRow(id){const it=nomAgItem(id),tr=document.getElementById('nomAgRow'+id);if(it&&tr){const t=document.createElement('tbody');t.innerHTML=nomAgRowHtml(it);tr.replaceWith(t.firstElementChild)}}
