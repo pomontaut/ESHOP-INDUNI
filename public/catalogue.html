@@ -2495,22 +2495,109 @@ function renderNomenclature(){
 let _nomInduni=[];
 function showNomenclatureInduni(){state={view:'nomenclatureInduni',catalog:null,famille:null,sous:null};document.getElementById('searchBox').value='';render()}
 function renderNomenclatureInduni(){
-  app.innerHTML=`<div class="crumbs"><a onclick="goHome()">🏠 Accueil</a> › Nomenclature Induni</div><div class="toolbar"><h2>📚 Nomenclature Induni</h2><p class="muted">Bibliothèque d'articles : référence INDUNI rattachée à l'article de chaque fournisseur (réservé aux administrateurs). ⚠ = référence absente du catalogue e-shop.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nomInduniFilter" placeholder="Filtrer (référence, désignation, fournisseur…)" oninput="nomInduniDraw()" style="flex:1;min-width:220px;border:1px solid #ddd;border-radius:8px;padding:8px"><button type="button" class="miniBtn" onclick="nomInduniCsv()">⬇ Exporter (CSV)</button></div></div><div id="nomInduniList"><p class="muted">Chargement…</p></div>`;
+  app.innerHTML=`<div class="crumbs"><a onclick="goHome()">🏠 Accueil</a> › Nomenclature Induni</div><div class="toolbar"><h2>📚 Nomenclature Induni</h2><p class="muted">Bibliothèque d'articles : référence INDUNI rattachée à l'article de chaque fournisseur (réservé aux administrateurs). ⚠ = référence absente du catalogue e-shop.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nomInduniFilter" placeholder="Filtrer (référence, désignation, fournisseur…)" oninput="nomInduniDraw()" style="flex:1;min-width:220px;border:1px solid #ddd;border-radius:8px;padding:8px"><button type="button" class="miniBtn" onclick="nomInduniCsv()">⬇ Exporter (CSV)</button></div></div><div id="nomAgentBox" style="margin:10px 0;padding:12px 14px;border:1px solid #CBDAEC;border-radius:10px;background:#fff"><h3 style="margin:0 0 4px">🤖 Agent « Nomenclature articles INDUNI » : traiter un catalogue</h3><p class="muted" style="margin:0 0 8px">Choisis un catalogue (seuls ceux qui ne sont pas entièrement traités sont proposés). L'agent propose, article par article : le classement de la nomenclature ABACUS (n° compta › famille › sous-famille › catégorie › libellé), la désignation INDUNI (format fixe), la référence INDUNI et les équivalences avec les autres catalogues, s'il en existe. Tu valides ou tu modifies ; la référence est attribuée à la validation.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="nomAgSel" onchange="nomAgLoad()" style="min-width:260px;border:1px solid #ddd;border-radius:8px;padding:8px"><option value="">Chargement des catalogues…</option></select><span id="nomAgInfo" class="muted"></span></div><div id="nomAgPanel"></div></div><div id="nomInduniList"><p class="muted">Chargement…</p></div>`;
+  nomAgCatalogs();
   fetch('/api/nomenclature_induni',{headers:{'Accept':'application/json'}}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(items=>{_nomInduni=Array.isArray(items)?items:[];nomInduniDraw()}).catch(()=>{const l=document.getElementById('nomInduniList');if(l)l.innerHTML='<p class="muted">Accès refusé ou erreur de chargement.</p>'});
 }
 function nomInduniRows(){
   const f=document.getElementById('nomInduniFilter'),q=normEqText(f?f.value:'');
   const words=q.split(/\s+/).filter(Boolean);
-  return _nomInduni.filter(e=>{const t=normEqText([e.nCompta,e.segmentation1,e.segmentation2,e.segmentation3,e.induniReference,e.induniDesignation,e.supplierName,e.supplierReference,e.supplierDesignation,e.searchKeywords].join(' '));return words.every(w=>t.includes(w))});
+  return _nomInduni.filter(e=>{const t=normEqText([e.nCompta,e.segmentation1,e.segmentation2,e.segmentation3,e.segmentation4,e.induniReference,e.induniDesignation,e.supplierName,e.supplierReference,e.supplierDesignation,e.searchKeywords].join(' '));return words.every(w=>t.includes(w))});
 }
 function nomInduniDraw(){
   const l=document.getElementById('nomInduniList'); if(!l) return;
   const rows=nomInduniRows();
   if(!rows.length){l.innerHTML='<p class="muted">Aucun article.</p>';return}
-  l.innerHTML=`<p class="muted">${rows.length} ligne(s)</p><div style="overflow:auto"><table class="dashTable"><thead><tr><th>N° compta</th><th>Segmentation 1</th><th>Segmentation 2</th><th>Segmentation 3</th><th>Réf. INDUNI</th><th>Désignation Induni</th><th>Fournisseur</th><th>Réf. fournisseur</th><th>Désignation fournisseur</th><th>Unité de prix</th><th></th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(e.nCompta)}</td><td>${esc(e.segmentation1)}</td><td>${esc(e.segmentation2)}</td><td>${esc(e.segmentation3)}</td><td><b>${esc(e.induniReference)}</b></td><td>${esc(e.induniDesignation)}</td><td>${esc(e.supplierName)}</td><td><b>${esc(e.supplierReference)}</b></td><td>${esc(e.supplierDesignation)}</td><td>${esc(e.priceUnit)}</td><td title="${e.inCatalog?'Au catalogue':'Référence absente du catalogue e-shop'}">${e.inCatalog?'✓':'⚠'}</td></tr>`).join('')}</tbody></table></div>`;
+  l.innerHTML=`<p class="muted">${rows.length} ligne(s)</p><div style="overflow:auto"><table class="dashTable"><thead><tr><th>N° compta</th><th>Segmentation 1</th><th>Segmentation 2</th><th>Segmentation 3</th><th>Libellé ABACUS</th><th>Réf. INDUNI</th><th>Désignation Induni</th><th>Fournisseur</th><th>Réf. fournisseur</th><th>Désignation fournisseur</th><th>Unité de prix</th><th></th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(e.nCompta)}</td><td>${esc(e.segmentation1)}</td><td>${esc(e.segmentation2)}</td><td>${esc(e.segmentation3)}</td><td>${esc(e.segmentation4)}</td><td><b>${esc(e.induniReference)}</b></td><td>${esc(e.induniDesignation)}</td><td>${esc(e.supplierName)}</td><td><b>${esc(e.supplierReference)}</b></td><td>${esc(e.supplierDesignation)}</td><td>${esc(e.priceUnit)}</td><td title="${e.inCatalog?'Au catalogue':'Référence absente du catalogue e-shop'}">${e.inCatalog?'✓':'⚠'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+/* ---------- Agent « Nomenclature articles INDUNI » : traitement d'un catalogue (admin) ----------
+   /api/nomenclature_induni/{catalogs,proposals,abacus} ; la validation crée la ligne de nomenclature
+   (réf. INDUNI = FF SS NNNNN attribuée côté serveur) ; format de désignation fixe, normalisé par le serveur. */
+let _nomAg={supplier:'',items:[],page:0,sizes:25};
+const NOMAG_JSON={'Accept':'application/json','Content-Type':'application/json'};
+function nomAgCatalogs(keep){
+  const sel=document.getElementById('nomAgSel'); if(!sel) return;
+  fetch('/api/nomenclature_induni/catalogs',{headers:{'Accept':'application/json'}}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(list=>{
+    const cur=keep||sel.value;
+    sel.innerHTML='<option value="">— Choisir un catalogue à traiter —</option>'+list.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} — ${c.remaining} à traiter sur ${c.total}</option>`).join('');
+    if(cur&&list.some(c=>c.name===cur)) sel.value=cur;
+    const i=document.getElementById('nomAgInfo'); if(i) i.textContent=list.length?list.length+' catalogue(s) à traiter':'Tous les catalogues sont traités.';
+  }).catch(()=>{sel.innerHTML='<option value="">Accès refusé</option>'});
+}
+function nomAgLoad(){
+  const name=document.getElementById('nomAgSel').value, box=document.getElementById('nomAgPanel');
+  _nomAg={supplier:name,items:[],page:0,sizes:25};
+  if(!name){box.innerHTML='';return}
+  box.innerHTML='<p class="muted">L\'agent prépare ses propositions (classement ABACUS, désignations, équivalences)…</p>';
+  fetch('/api/nomenclature_induni/proposals?supplier='+encodeURIComponent(name),{headers:{'Accept':'application/json'}}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{_nomAg.items=d.items||[];nomAgDraw()}).catch(()=>{box.innerHTML='<p class="muted">Erreur de chargement.</p>'});
+}
+function nomAgBadge(it){
+  if(!it.classified) return '<span style="background:#fde8e8;color:#9b1c1c;border-radius:6px;padding:1px 6px;font-size:11px">À classer</span>';
+  return it.abacusMatch==='exacte'?'<span style="background:#e3f6e8;color:#1b6b34;border-radius:6px;padding:1px 6px;font-size:11px">ABACUS exact</span>':'<span style="background:#fff4d6;color:#8a5a00;border-radius:6px;padding:1px 6px;font-size:11px">Proche — à valider</span>';
+}
+function nomAgEquivHtml(it){
+  if(!it.equivalences||!it.equivalences.length) return '<span class="muted">Aucune équivalence</span>';
+  const col={IDENTIQUE:'#1b6b34','ÉQUIVALENT':'#1b6b34',PROCHE:'#8a5a00'};
+  return it.equivalences.map(e=>`<div style="margin-bottom:4px;font-size:12px"><b style="color:${col[e.verdict]||'#333'}">${esc(e.verdict)}</b> · ${esc(e.supplier)} <b>${esc(e.reference)}</b> ${esc(e.name||'')}${e.induniReference?` <span style="background:#e7ecf4;border-radius:6px;padding:0 5px">INDUNI ${esc(e.induniReference)}</span>`:''}<div class="muted">${esc(e.reasons||'')}</div></div>`).join('')+
+    (it.suggestedReuse?`<label style="font-size:12px"><input type="checkbox" ${it.reuseReference===it.suggestedReuse?'checked':''} onchange="nomAgReuse(${it.id},this.checked?'${esc(it.suggestedReuse)}':'')"> Reprendre la réf. <b>${esc(it.suggestedReuse)}</b></label>`:'');
+}
+function nomAgDraw(){
+  const box=document.getElementById('nomAgPanel'); if(!box) return;
+  const items=_nomAg.items, n=items.length;
+  if(!n){box.innerHTML='<p class="muted">✅ Plus aucun article à traiter dans ce catalogue.</p>';nomAgCatalogs(_nomAg.supplier);return}
+  const pages=Math.ceil(n/_nomAg.sizes); _nomAg.page=Math.min(_nomAg.page,pages-1);
+  const slice=items.slice(_nomAg.page*_nomAg.sizes,(_nomAg.page+1)*_nomAg.sizes);
+  const pager=pages>1?`<div style="margin:6px 0"><button class="miniBtn" ${_nomAg.page?'':'disabled'} onclick="_nomAg.page--;nomAgDraw()">‹</button> page ${_nomAg.page+1} / ${pages} <button class="miniBtn" ${_nomAg.page<pages-1?'':'disabled'} onclick="_nomAg.page++;nomAgDraw()">›</button></div>`:'';
+  box.innerHTML=`<p style="margin:10px 0 4px"><b>${n}</b> article(s) à traiter — ${esc(_nomAg.supplier)}</p>${pager}<div style="overflow:auto"><table class="dashTable" style="min-width:1100px"><thead><tr><th>Article fournisseur</th><th>Nomenclature ABACUS proposée</th><th>Désignation INDUNI (modifiable)</th><th>Réf. INDUNI</th><th>Équivalences autres catalogues</th><th></th></tr></thead><tbody>${slice.map(nomAgRowHtml).join('')}</tbody></table></div>${pager}`;
+}
+function nomAgRowHtml(it){
+  const len=(it.induniDesignation||'').length;
+  const abac=it.nCompta?`<b>${esc(it.nCompta)}</b> ${nomAgBadge(it)}<div style="font-size:12px">${esc(it.segmentation1)} › ${esc(it.segmentation2)} › ${esc(it.segmentation3)}${it.segmentation4?' › <b>'+esc(it.segmentation4)+'</b>':''}</div>`:nomAgBadge(it)+'<div class="muted" style="font-size:12px">Rien de proposé</div>';
+  const ref=it.reuseReference?`<b>${esc(it.reuseReference)}</b><div class="muted" style="font-size:11px">reprise</div>`:(it.referencePrefix?`<b>${esc(it.referencePrefix)}·····</b><div class="muted" style="font-size:11px">n° attribué à la validation</div>`:'<span class="muted">—</span>');
+  return `<tr id="nomAgRow${it.id}"><td style="max-width:240px"><b>${esc(it.supplierReference)}</b><div style="font-size:12px">${esc(it.supplierDesignation)}</div><div class="muted" style="font-size:11px">Unité : ${esc(it.priceUnit||'?')}</div></td>
+  <td style="min-width:260px">${abac}<div><a style="font-size:12px;cursor:pointer;color:#0039A6" onclick="nomAgReclassOpen(${it.id})">✎ Ce n'est pas la bonne nomenclature</a></div><div id="nomAgRc${it.id}"></div></td>
+  <td style="min-width:260px"><input id="nomAgD${it.id}" value="${esc(it.induniDesignation||'')}" onchange="nomAgSaveDesign(${it.id})" style="width:100%;border:1px solid #ccc;border-radius:6px;padding:6px;font-family:monospace"><div style="font-size:11px;color:${len>60?'#9b1c1c':'#667'}">${len} car. (max 60)${it.categoryCode?' · cat. '+esc(it.categoryCode):''}${(it.warnings||[]).map(w=>'<br>⚠ '+esc(w)).join('')}</div></td>
+  <td>${ref}</td><td style="min-width:260px">${nomAgEquivHtml(it)}</td><td><button class="miniBtn" onclick="nomAgValidate(${it.id})">✓ Valider</button><div id="nomAgM${it.id}" style="font-size:11px;color:#9b1c1c"></div></td></tr>`;
+}
+function nomAgItem(id){return _nomAg.items.find(i=>i.id===id)}
+function nomAgPatch(id,body){
+  return fetch('/api/nomenclature_induni/proposals/'+id,{method:'PATCH',headers:NOMAG_JSON,body:JSON.stringify(body)}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(upd=>{const i=_nomAg.items.findIndex(x=>x.id===id);if(i>=0){upd.equivalences=_nomAg.items[i].equivalences;upd.suggestedReuse=_nomAg.items[i].suggestedReuse;_nomAg.items[i]=upd}return upd});
+}
+function nomAgSaveDesign(id){
+  const v=document.getElementById('nomAgD'+id).value;
+  nomAgPatch(id,{induniDesignation:v}).then(()=>nomAgRedrawRow(id)).catch(()=>{const m=document.getElementById('nomAgM'+id);if(m)m.textContent='Enregistrement impossible.'});
+}
+function nomAgReuse(id,ref){nomAgPatch(id,{reuseReference:ref}).then(()=>nomAgRedrawRow(id))}
+function nomAgRedrawRow(id){const it=nomAgItem(id),tr=document.getElementById('nomAgRow'+id);if(it&&tr){const t=document.createElement('tbody');t.innerHTML=nomAgRowHtml(it);tr.replaceWith(t.firstElementChild)}}
+function nomAgValidate(id,force){
+  const d=document.getElementById('nomAgD'+id), m=document.getElementById('nomAgM'+id), it=nomAgItem(id);
+  if(m) m.textContent='';
+  fetch('/api/nomenclature_induni/proposals/'+id+'/validate',{method:'POST',headers:NOMAG_JSON,body:JSON.stringify({induniDesignation:d?d.value:it.induniDesignation,reuseReference:it.reuseReference||'',force:!!force})}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{
+    if(ok){_nomAg.items=_nomAg.items.filter(x=>x.id!==id);nomAgDraw();nomAgCatalogs(_nomAg.supplier);fetch('/api/nomenclature_induni',{headers:{'Accept':'application/json'}}).then(r=>r.json()).then(x=>{_nomInduni=x;nomInduniDraw()});return}
+    if(j.needsForce){if(confirm(j.error+'\n\nValider quand même ?')) nomAgValidate(id,true);return}
+    if(m) m.textContent=j.error||'Erreur';
+  }).catch(()=>{if(m)m.textContent='Erreur réseau'});
+}
+/* « Ce n'est pas la bonne nomenclature » : l'administrateur dit à l'agent ce que c'est, l'agent propose d'autres lignes ABACUS. */
+function nomAgReclassOpen(id){
+  const b=document.getElementById('nomAgRc'+id); if(!b) return;
+  b.innerHTML=`<div style="margin-top:6px"><input id="nomAgH${id}" placeholder="Dis à l'agent ce que c'est (ex. coude PVC, isolant XPS…)" onkeydown="if(event.key==='Enter')nomAgReclass(${id})" style="width:100%;border:1px solid #ccc;border-radius:6px;padding:6px"><button class="miniBtn" style="margin-top:4px" onclick="nomAgReclass(${id})">Proposer d'autres lignes ABACUS</button><div id="nomAgC${id}"></div></div>`;
+  document.getElementById('nomAgH'+id).focus();
+}
+function nomAgReclass(id){
+  const h=document.getElementById('nomAgH'+id).value, c=document.getElementById('nomAgC'+id);
+  c.innerHTML='<span class="muted">Recherche…</span>';
+  fetch('/api/nomenclature_induni/proposals/'+id+'/reclassify',{method:'POST',headers:NOMAG_JSON,body:JSON.stringify({hint:h})}).then(r=>r.json()).then(d=>{
+    window._nomAgCands=window._nomAgCands||{}; window._nomAgCands[id]=d.candidates||[];
+    c.innerHTML=(d.candidates||[]).length?d.candidates.map((x,i)=>`<div style="font-size:12px;border-top:1px solid #eee;padding:3px 0"><b>${esc(x.nCompta)}</b> ${esc(x.segmentation1)} › ${esc(x.segmentation2)} › ${esc(x.segmentation3)} › <b>${esc(x.segmentation4)}</b> <button class="miniBtn" onclick="nomAgPick(${id},${i})">Choisir</button></div>`).join(''):'<span class="muted">Aucune ligne ABACUS trouvée : reformule.</span>';
+  }).catch(()=>{c.innerHTML='<span class="muted">Erreur.</span>'});
+}
+function nomAgPick(id,i){
+  const x=window._nomAgCands[id][i];
+  nomAgPatch(id,{nCompta:x.nCompta,segmentation1:x.segmentation1,segmentation2:x.segmentation2,segmentation3:x.segmentation3,segmentation4:x.segmentation4}).then(()=>nomAgRedrawRow(id));
 }
 function nomInduniCsv(){
-  const cols=[['nCompta','n°compta'],['segmentation1','Segmentation niveau 1'],['segmentation2','Segmentation niveau 2'],['segmentation3','Segmentation niveau 3'],['induniReference','N° de référence INDUNI'],['induniDesignation','Désignation article Induni'],['supplierName','Nom du fournisseur'],['supplierReference','N° de référence fournisseurs'],['supplierDesignation','Désignation article fournisseur'],['priceUnit','Unité de prix 1'],['searchKeywords','Mots clefs pour recherche']];
+  const cols=[['nCompta','n°compta'],['segmentation1','Segmentation niveau 1'],['segmentation2','Segmentation niveau 2'],['segmentation3','Segmentation niveau 3'],['segmentation4','Libellé ABACUS'],['induniReference','N° de référence INDUNI'],['induniDesignation','Désignation article Induni'],['supplierName','Nom du fournisseur'],['supplierReference','N° de référence fournisseurs'],['supplierDesignation','Désignation article fournisseur'],['priceUnit','Unité de prix 1'],['searchKeywords','Mots clefs pour recherche']];
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const csv=[cols.map(c=>q(c[1])).join(';')].concat(nomInduniRows().map(e=>cols.map(c=>q(e[c[0]])).join(';'))).join('\r\n');
   const a=document.createElement('a');

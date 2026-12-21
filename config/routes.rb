@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   resources :products
   resources :chantiers, only: [ :index, :show ]
   get "portail", to: "portail#index", as: :portail
+  get "contratheque", to: "contratheque#index", as: :contratheque
   resources :projets do
     resource :seance_lancement, only: [ :show, :edit, :update ], path: "seance-lancement"
   end
@@ -34,6 +35,13 @@ Rails.application.routes.draw do
     get   "nomenclature",     to: "nomenclature#index"
     patch "nomenclature/:id", to: "nomenclature#update"
     get   "nomenclature_induni", to: "nomenclature_induni#index"
+    # Agent « Nomenclature articles INDUNI » : traitement d'un catalogue (admin seulement)
+    get   "nomenclature_induni/catalogs",                  to: "nomenclature_induni#catalogs"
+    get   "nomenclature_induni/proposals",                 to: "nomenclature_induni#proposals"
+    get   "nomenclature_induni/abacus",                    to: "nomenclature_induni#abacus"
+    patch "nomenclature_induni/proposals/:id",             to: "nomenclature_induni#update_proposal", as: :nomenclature_induni_update_proposal
+    post  "nomenclature_induni/proposals/:id/validate",    to: "nomenclature_induni#validate_proposal", as: :nomenclature_induni_validate_proposal
+    post  "nomenclature_induni/proposals/:id/reclassify",  to: "nomenclature_induni#reclassify", as: :nomenclature_induni_reclassify
     get   "indicators",         to: "indicators#index"
     get   "search_memory",      to: "search_memory#index"
     get   "search_agent",       to: "search_agent#history"

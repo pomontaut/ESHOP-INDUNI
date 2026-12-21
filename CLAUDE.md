@@ -390,6 +390,22 @@ Sur les fiches : `/api/products` ajoute `induniReference` / `induniDesignation` 
 pour tous les utilisateurs) ; `induniRefHtml()` les affiche en petit sous le n° d'article (`productCard`, `productCardFast`) et
 `productTextV49` / `scoreProductV49` les indexent : le n° INDUNI sert à la recherche.
 
+## Agent « Nomenclature articles INDUNI » (traitement d'un catalogue, administrateur seulement)
+
+Dans Admin > Nomenclature Induni, encadré « 🤖 Agent… » : liste déroulante des catalogues NON entièrement traités (`NomenclatureProposal.catalogs_to_process` =
+fournisseurs dont des articles n'ont pas de `NomenclatureEntry`), puis tableau article par article : classement ABACUS proposé (n° compta › famille › sous-famille ›
+catégorie › **libellé**), désignation INDUNI modifiable, référence INDUNI, équivalences des AUTRES catalogues (seulement s'il y en a), ✓ Valider.
+Nomenclature ABACUS = `db/seed_data/abacus_nomenclature.json` (`AbacusNomenclature`, script `script/build_abacus_json.py` depuis « Base Articles pour import
+ABACUS », feuille « Simple »). `nomenclature_entries.segmentation4` = Libellé ABACUS (colonne ajoutée à l'écran et au CSV ; `script/backfill_nomenclature_libelle.py`
+l'a rempli pour 389/988 lignes existantes, le reste à compléter). Propositions HGC (1370 lignes : niveaux 1-4, n° compta, correspondance Exacte / Proche / Hors base) =
+`db/seed_data/nomenclature_proposals_hgc.json` (`script/build_nomenclature_proposals.py`) ; autres catalogues : classement deviné par `AbacusNomenclature.search`
+(toujours « Proche — à valider »). **Référence INDUNI = FF SS NNNNN, JAMAIS le format `IND-…` de la spécification de l'agent** : FF = 2 premiers chiffres du n° compta, SS =
+code déjà utilisé par la sous-famille (lu dans les références existantes ; sinon rang alphabétique ABACUS s'il est libre pour ce FF), NNNNN = suivant dans FF+SS ;
+attribuée seulement à la VALIDATION (`NomenclatureProposal#validate!`), ou reprise d'un équivalent déjà numéroté (case « Reprendre la réf. »). La désignation garde le format
+fixe (`NomenclatureAgent::Designation`, voir `docs/agents/agent_nomenclature_articles_induni.md`) ; seul « ✎ Ce n'est pas la bonne nomenclature » (indication libre →
+autres lignes ABACUS, `POST …/proposals/:id/reclassify`) change le classement. Les lignes validées ont `source: "agent"` : `NomenclatureEntry.seed_from_json!` ne les supprime pas
+(il ne resynchronise que `source: "seed"`). Validation impossible tant que le classement n'est pas une ligne ABACUS exacte. Aucun prix n'est lu ni exposé.
+
 ## Agent d'usage de l'e-shop (administrateur seulement)
 
 Menu Admin > « 🕵️ Agent d'usage » (`showUsageAgent()`, `state.view === 'usageAgent'`, dernier `<script>` de
