@@ -6787,19 +6787,6 @@
 },
 {
 "supplierName": "HG COMMERCIALE",
-"supplierReference": "500000322",
-"supplierDesignation": "Treillis d’armature zingué 2mm 50x50mm 100x200cm",
-"proposedDesignation": "Treillis d'armature zingué 2 mm 50x50 mm 100x200 cm",
-"segmentation1": "ARMATURES",
-"segmentation2": "Autres",
-"segmentation3": "AUTRES PRODUITS - ARMATURES",
-"segmentation4": "AUTRES PRODUITS - ARMATURES",
-"nCompta": "30200",
-"match": "proche",
-"priceUnit": "PCE"
-},
-{
-"supplierName": "HG COMMERCIALE",
 "supplierReference": "500000323",
 "supplierDesignation": "Revo treillis p.ruban Volclay 60cm",
 "proposedDesignation": "Treillis pour ruban 60 cm",
