@@ -1,0 +1,114 @@
+# Proposition de l'agent « Nomenclature articles INDUNI » pour UN article fournisseur : classement ABACUS
+# (n° compta, famille › sous-famille › catégorie › libellé), désignation INDUNI et équivalences, à valider
+# (ou corriger) par un administrateur. À la validation → NomenclatureEntry (source « agent »).
+class NomenclatureProposal < ApplicationRecord
+  HGC_SEED = Rails.root.join("db/seed_data/nomenclature_proposals_hgc.json")
+  MATCHES = %w[exacte proche hors_base].freeze
+
+  validates :supplier_name, :supplier_reference, presence: true
+  validates :abacus_match, inclusion: { in: MATCHES }
+  validates :status, inclusion: { in: %w[pending validated] }
+
+  scope :pending, -> { where(status: "pending") }
+
+  # Catalogues (fournisseurs) pas encore entièrement traités : produits sans ligne de nomenclature.
+  def self.catalogs_to_process
+    done = NomenclatureEntry.group(:supplier_name).distinct.count(:supplier_reference)
+    keys = NomenclatureEntry.pluck(:supplier_name, :supplier_reference).to_set
+    Supplier.order(:name).filter_map do |s|
+      refs = s.products.pluck(:reference)
+      next if refs.empty?
+      remaining = refs.count { |r| !keys.include?([ s.name, r ]) }
+      next if remaining.zero?
+      { name: s.name, total: refs.size, done: refs.size - remaining, remaining: remaining }
+    end
+  end
+
+  # Crée les propositions manquantes des produits non encore numérotés du catalogue.
+  def self.prepare_catalog!(supplier_name)
+    supplier = Supplier.find_by!(name: supplier_name)
+    entries = NomenclatureEntry.where(supplier_name: supplier_name).pluck(:supplier_reference).to_set
+    have = where(supplier_name: supplier_name).pluck(:supplier_reference).to_set
+    seed = seed_index(supplier_name)
+    supplier.products.where.not(reference: entries.to_a + have.to_a).find_each do |p|
+      create!(build_attributes(supplier_name, p, seed[p.reference]))
+    end
+  end
+
+  def self.seed_index(supplier_name)
+    return {} unless supplier_name == "HG COMMERCIALE" && File.exist?(HGC_SEED)
+    @hgc_seed ||= JSON.parse(File.read(HGC_SEED)).group_by { |r| r["supplierReference"] }.transform_values(&:first)
+  end
+
+  def self.build_attributes(supplier_name, product, seed)
+    attrs = { supplier_name: supplier_name, supplier_reference: product.reference, supplier_designation: product.name,
+              price_unit: product.unite }
+    if seed && seed["proposedDesignation"].present?
+      design, = NomenclatureAgent::Designation.normalize(seed["proposedDesignation"])
+      attrs.merge!(n_compta: seed["nCompta"], segmentation1: seed["segmentation1"], segmentation2: seed["segmentation2"],
+                   segmentation3: seed["segmentation3"], segmentation4: seed["segmentation4"], abacus_match: seed["match"],
+                   induni_designation: design, price_unit: seed["priceUnit"].presence || product.unite)
+      attrs[:price_unit] = product.unite if product.unite.present?
+    else
+      hint = [ product.famille, product.sous_famille, product.sous_sous_famille, product.name ].compact.join(" ")
+      row, score = AbacusNomenclature.search(hint, limit: 1).first
+      design, = NomenclatureAgent::Designation.normalize(product.name)
+      attrs[:induni_designation] = design
+      if row && score >= 4
+        attrs.merge!(n_compta: row.n_compta, segmentation1: row.famille, segmentation2: row.sous_famille,
+                     segmentation3: row.categorie, segmentation4: row.libelle, abacus_match: "proche")
+      end
+    end
+    attrs
+  end
+
+  # --- Numéro INDUNI : FF (2 premiers chiffres du n° compta) + SS (rang de la sous-famille) + NNNNN ---
+
+  def ff
+    n_compta.to_s[0, 2]
+  end
+
+  # SS : repris des numéros déjà attribués à cette sous-famille ; sinon rang alphabétique ABACUS dans la
+  # famille s'il est libre pour ce FF, sinon premier rang libre. Un code n'est jamais réattribué à une autre sous-famille.
+  def ss
+    used = NomenclatureEntry.where("induni_reference LIKE ?", "#{ff}%")
+    known = used.where(segmentation1: segmentation1, segmentation2: segmentation2).limit(1).pick(:induni_reference)
+    return known[2, 2] if known
+    taken = used.pluck(:induni_reference).map { |r| r[2, 2] }.to_set
+    want = AbacusNomenclature.preferred_sub_rank(segmentation1, segmentation2)
+    want += 1 while taken.include?(format("%02d", want))
+    format("%02d", want)
+  end
+
+  def reference_prefix
+    "#{ff}#{ss}"
+  end
+
+  def next_reference
+    prefix = reference_prefix
+    last = NomenclatureEntry.where("induni_reference LIKE ?", "#{prefix}%").pluck(:induni_reference)
+                            .filter_map { |r| r[4, 5].to_i if r.length == 9 }.max.to_i
+    format("%s%05d", prefix, last + 1)
+  end
+
+  def classified?
+    n_compta.present? && segmentation1.present? && segmentation2.present? && segmentation3.present? &&
+      AbacusNomenclature.exact?(n_compta, segmentation1, segmentation2, segmentation3, segmentation4)
+  end
+
+  # Crée la ligne de nomenclature (réf. INDUNI nouvelle ou reprise d'un équivalent) et clôt la proposition.
+  def validate!(user_email, reference: nil)
+    raise ArgumentError, "Classement ABACUS incomplet ou inconnu." unless classified?
+    raise ArgumentError, "Désignation INDUNI vide." if induni_designation.blank?
+    transaction do
+      ref = (reference.presence || reuse_reference.presence || next_reference).to_s
+      raise ArgumentError, "Référence INDUNI invalide." unless ref.match?(/\A\d{9}\z/)
+      entry = NomenclatureEntry.find_or_initialize_by(induni_reference: ref, supplier_name: supplier_name, supplier_reference: supplier_reference)
+      entry.update!(n_compta: n_compta, segmentation1: segmentation1, segmentation2: segmentation2, segmentation3: segmentation3,
+                    segmentation4: segmentation4, induni_designation: induni_designation,
+                    supplier_designation: supplier_designation, price_unit: price_unit, source: "agent")
+      update!(status: "validated", validated_by: user_email, reuse_reference: ref)
+      entry
+    end
+  end
+end
