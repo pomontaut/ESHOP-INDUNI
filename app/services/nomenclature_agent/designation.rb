@@ -33,7 +33,7 @@ module NomenclatureAgent
       s = s.gsub(/\bPCES?\b/, "PCE")
       s = s.gsub(/(\d),(\d)/, '\1.\2')
       s = s.gsub(PACKAGING, " ")
-      s = s.gsub(/[;,]+/, " ").gsub(/\s+\/\s+/, " ").gsub(/\(|\)/, " ")
+      s = s.gsub(/[;,()]+/, " ").gsub(/\s+\/\s*|\s*\/\s+/, " ")
       s = s.gsub(/\b(?:#{BRANDS.join('|')})\b/, " ")
       s = s.gsub(/\bPEHD\b/, "PE").gsub(/\bPVC-?U\b/, "PVC")
       s = s.gsub(/(\d(?:\.\d+)?)\s*(MM|CM|ML|M2|M3|KG|M|T|L|G|V|W)\b/) { "#{$1}#{UNITS[$2]}" }

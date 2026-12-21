@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_140000) do
   create_table "canplast_surcharges", force: :cascade do |t|
     t.string "codes", null: false
     t.datetime "created_at", null: false
@@ -148,6 +148,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_090000) do
     t.datetime "created_at", null: false
     t.string "induni_designation"
     t.string "n_compta"
+    t.string "planned_reference"
     t.string "price_unit"
     t.string "reuse_reference"
     t.string "segmentation1"
@@ -160,6 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_090000) do
     t.string "supplier_reference", null: false
     t.datetime "updated_at", null: false
     t.string "validated_by"
+    t.index ["planned_reference"], name: "index_nomenclature_proposals_on_planned_reference"
     t.index ["supplier_name", "status"], name: "index_nomenclature_proposals_on_supplier_name_and_status"
     t.index ["supplier_name", "supplier_reference"], name: "index_nomenclature_proposals_on_supplier_and_ref", unique: true
   end

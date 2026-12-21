@@ -142,5 +142,25 @@ class Api::NomenclatureInduniControllerTest < ActionDispatch::IntegrationTest
     assert_equal "CIMENT CEM II/A-LL 42.5 N", d.normalize("Ciment CEM II/A-LL 42.5 N en sac 25 kg").first
     assert d.normalize("X" * 61).last.any? { |w| w.include?("max 60") }
   end
-end
 
+  test "same-catalog equivalents share one planned INDUNI reference, shown in full" do
+    login_admin
+    Product.create!(supplier: @supplier, reference: "100000044", name: "Optimo 4 CEM II/B-M 42.5 N-AZ 25kg", unit_price: 9, unite: "SAC")
+    Product.create!(supplier: @supplier, reference: "100000204", name: "Vigier ciment CEM II A-LL 42.5N 25kg", unit_price: 9, unite: "SAC")
+
+    get api_nomenclature_induni_proposals_url, params: { supplier: "HG COMMERCIALE" }
+    items = JSON.parse(response.body)["items"]
+    a = items.find { |i| i["supplierReference"] == "100000044" }
+    b = items.find { |i| i["supplierReference"] == "100000204" }
+    assert_equal a["induniDesignation"], b["induniDesignation"]
+    assert_match(/\A\d{9}\z/, a["plannedReference"])
+    assert_equal a["plannedReference"], b["plannedReference"]
+    assert a["equivalences"].any? { |e| e["sameCatalog"] && e["reference"] == "100000204" }
+
+    # la validation reprend le n° prévu, le 2e article du groupe obtient le même n°
+    post api_nomenclature_induni_validate_proposal_url(a["id"]), as: :json
+    assert_equal a["plannedReference"], JSON.parse(response.body)["induniReference"]
+    post api_nomenclature_induni_validate_proposal_url(b["id"]), as: :json
+    assert_equal a["plannedReference"], JSON.parse(response.body)["induniReference"]
+  end
+end

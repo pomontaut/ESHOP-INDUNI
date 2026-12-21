@@ -66,6 +66,43 @@ class NomenclatureProposal < ApplicationRecord
     attrs
   end
 
+  # Réserve le n° INDUNI de chaque proposition classée qui n'en a pas encore. Mêmes classement ABACUS + même
+  # désignation INDUNI (dans ce catalogue ou déjà validée ailleurs) = MÊME article générique = même n°.
+  # Nouveaux n° attribués dans l'ordre de la segmentation ABACUS (catégorie → libellé), puis désignation.
+  def self.assign_planned_references!(supplier_name)
+    todo = pending.where(supplier_name: supplier_name, planned_reference: nil).where.not(n_compta: [ nil, "" ]).to_a.select(&:classified?)
+    return if todo.empty?
+    norm = ->(x) { AbacusNomenclature.norm(x) }
+    key = ->(p) { [ p.n_compta, norm.(p.segmentation1), norm.(p.segmentation2), norm.(p.segmentation3), norm.(p.segmentation4), norm.(p.induni_designation) ] }
+    known = NomenclatureEntry.where.not(induni_designation: [ nil, "" ]).pluck(:n_compta, :segmentation1, :segmentation2, :segmentation3, :segmentation4, :induni_designation, :induni_reference)
+                             .to_h { |nc, a, b, c, d, des, ref| [ [ nc, norm.(a), norm.(b), norm.(c), norm.(d), norm.(des) ], ref ] }
+    order = {}
+    AbacusNomenclature.rows.each_with_index { |r, i| order[[ r.n_compta, norm.(r.sous_famille), norm.(r.categorie), norm.(r.libelle) ]] ||= i }
+    taken = Hash.new(0)
+    memo = {}
+    counter = lambda do |prefix|
+      taken[prefix] = [ NomenclatureEntry.where("induni_reference LIKE ?", "#{prefix}%").pluck(:induni_reference).filter_map { |r| r[4, 5].to_i if r.length == 9 }.max.to_i,
+                        where("planned_reference LIKE ?", "#{prefix}%").pluck(:planned_reference).filter_map { |r| r[4, 5].to_i if r.to_s.length == 9 }.max.to_i ].max if taken[prefix].zero?
+      taken[prefix] += 1
+    end
+    groups = todo.group_by(&key).sort_by { |_, ps| [ order[[ ps[0].n_compta, norm.(ps[0].segmentation2), norm.(ps[0].segmentation3), norm.(ps[0].segmentation4) ]] || 1_000_000, ps[0].induni_designation.to_s ] }
+    transaction do
+      groups.each do |k, ps|
+        ref = known[k]
+        unless ref
+          prefix = ps[0].reference_prefix(memo)
+          ref = format("%s%05d", prefix, counter.(prefix))
+        end
+        ps.each { |p| p.update_columns(planned_reference: ref) }
+      end
+    end
+  end
+
+  # Numéro INDUNI retenu pour l'affichage : équivalent repris > n° prévu.
+  def display_reference
+    reuse_reference.presence || planned_reference
+  end
+
   # --- Numéro INDUNI : FF (2 premiers chiffres du n° compta) + SS (rang de la sous-famille) + NNNNN ---
 
   def ff
@@ -107,7 +144,7 @@ class NomenclatureProposal < ApplicationRecord
     raise ArgumentError, "Classement ABACUS incomplet ou inconnu." unless classified?
     raise ArgumentError, "Désignation INDUNI vide." if induni_designation.blank?
     transaction do
-      ref = (reference.presence || reuse_reference.presence || next_reference).to_s
+      ref = (reference.presence || reuse_reference.presence || planned_reference.presence || next_reference).to_s
       raise ArgumentError, "Référence INDUNI invalide." unless ref.match?(/\A\d{9}\z/)
       entry = NomenclatureEntry.find_or_initialize_by(induni_reference: ref, supplier_name: supplier_name, supplier_reference: supplier_reference)
       entry.update!(n_compta: n_compta, segmentation1: segmentation1, segmentation2: segmentation2, segmentation3: segmentation3,

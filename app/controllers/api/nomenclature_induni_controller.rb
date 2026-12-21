@@ -36,13 +36,14 @@ class Api::NomenclatureInduniController < ApplicationController
     name = params[:supplier].to_s
     return render json: { error: "Catalogue inconnu." }, status: :not_found unless Supplier.exists?(name: name)
     NomenclatureProposal.prepare_catalog!(name)
+    NomenclatureProposal.assign_planned_references!(name)
     pending = NomenclatureProposal.pending.where(supplier_name: name).order(:supplier_reference).to_a
     products = Product.joins(:supplier).where(suppliers: { name: name }, reference: pending.map(&:supplier_reference)).index_by(&:reference)
     eq = NomenclatureAgent::Equivalences.new(name)
     render json: {
       supplier: name,
       validatedCount: NomenclatureEntry.where(supplier_name: name).count,
-      items: (memo = {}; pending.map { |p| proposal_json(p, products[p.supplier_reference], eq, memo) })
+      items: (memo = {}; siblings = pending.select(&:planned_reference).group_by(&:planned_reference); pending.map { |p| proposal_json(p, products[p.supplier_reference], eq, memo, siblings) })
     }
   end
 
@@ -60,8 +61,10 @@ class Api::NomenclatureInduniController < ApplicationController
       attrs[:reuse_reference] = nil
     end
     attrs[:reuse_reference] = params[:reuseReference].presence if params.key?(:reuseReference)
+    attrs[:planned_reference] = nil if attrs.key?(:induni_designation) || attrs.key?(:n_compta)
     p.update!(attrs)
-    render json: proposal_json(p, nil, nil)
+    NomenclatureProposal.assign_planned_references!(p.supplier_name) if attrs.key?(:planned_reference)
+    render json: proposal_json(p.reload, nil, nil)
   rescue ActiveRecord::RecordNotFound
     render json: { error: "Proposition introuvable ou déjà validée." }, status: :not_found
   end
@@ -106,9 +109,16 @@ class Api::NomenclatureInduniController < ApplicationController
 
   private
 
-  def proposal_json(p, product, eq, memo = nil)
+  def proposal_json(p, product, eq, memo = nil, siblings = nil)
     design, warnings = NomenclatureAgent::Designation.normalize(p.induni_designation)
     equivalences = product && eq ? eq.for(product, design) : []
+    # Même article générique DANS CE catalogue : même classement ABACUS + même désignation INDUNI = même n° prévu.
+    (siblings && p.planned_reference ? siblings[p.planned_reference] : []).to_a.each do |o|
+      next if o.id == p.id
+      equivalences << { verdict: "ÉQUIVALENT", supplier: o.supplier_name, reference: o.supplier_reference, name: o.supplier_designation,
+                        unite: o.price_unit, induniReference: nil, sameCatalog: true,
+                        reasons: "Même catalogue : même classement ABACUS et même désignation INDUNI — même référence INDUNI proposée" }
+    end
     reusable = equivalences.find { |e| e[:induniReference].present? }
     {
       id: p.id,
@@ -123,6 +133,7 @@ class Api::NomenclatureInduniController < ApplicationController
       warnings: warnings,
       categoryCode: NomenclatureAgent::Designation.category_code(design),
       referencePrefix: (p.classified? ? p.reference_prefix(memo) : nil),
+      plannedReference: p.display_reference,
       reuseReference: p.reuse_reference,
       suggestedReuse: reusable && reusable[:induniReference],
       equivalences: equivalences
