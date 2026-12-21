@@ -31,7 +31,11 @@ class NomenclatureProposal < ApplicationRecord
     have = where(supplier_name: supplier_name).pluck(:supplier_reference).to_set
     seed = seed_index(supplier_name)
     supplier.products.where.not(reference: entries.to_a + have.to_a).find_each do |p|
-      create!(build_attributes(supplier_name, p, seed[p.reference]))
+      begin
+        create!(build_attributes(supplier_name, p, seed[p.reference]))
+      rescue ActiveRecord::RecordNotUnique
+        next # préparation simultanée (double clic / deux onglets)
+      end
     end
   end
 
@@ -80,8 +84,10 @@ class NomenclatureProposal < ApplicationRecord
     format("%02d", want)
   end
 
-  def reference_prefix
-    "#{ff}#{ss}"
+  # memo : Hash partagé par une requête (évite de relire les références pour chaque article d'une même sous-famille).
+  def reference_prefix(memo = nil)
+    return "#{ff}#{ss}" unless memo
+    memo[[ ff, segmentation1, segmentation2 ]] ||= "#{ff}#{ss}"
   end
 
   def next_reference

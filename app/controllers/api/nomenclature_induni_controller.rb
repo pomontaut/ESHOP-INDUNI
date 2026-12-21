@@ -42,7 +42,7 @@ class Api::NomenclatureInduniController < ApplicationController
     render json: {
       supplier: name,
       validatedCount: NomenclatureEntry.where(supplier_name: name).count,
-      items: pending.map { |p| proposal_json(p, products[p.supplier_reference], eq) }
+      items: (memo = {}; pending.map { |p| proposal_json(p, products[p.supplier_reference], eq, memo) })
     }
   end
 
@@ -106,7 +106,7 @@ class Api::NomenclatureInduniController < ApplicationController
 
   private
 
-  def proposal_json(p, product, eq)
+  def proposal_json(p, product, eq, memo = nil)
     design, warnings = NomenclatureAgent::Designation.normalize(p.induni_designation)
     equivalences = product && eq ? eq.for(product, design) : []
     reusable = equivalences.find { |e| e[:induniReference].present? }
@@ -122,7 +122,7 @@ class Api::NomenclatureInduniController < ApplicationController
       induniDesignation: design,
       warnings: warnings,
       categoryCode: NomenclatureAgent::Designation.category_code(design),
-      referencePrefix: (p.classified? ? p.reference_prefix : nil),
+      referencePrefix: (p.classified? ? p.reference_prefix(memo) : nil),
       reuseReference: p.reuse_reference,
       suggestedReuse: reusable && reusable[:induniReference],
       equivalences: equivalences

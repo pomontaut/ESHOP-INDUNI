@@ -24,6 +24,7 @@ class AbacusNomenclature
 
     def reset!
       @rows = nil
+      @exact_index = nil
     end
 
     def norm(s)
@@ -38,12 +39,20 @@ class AbacusNomenclature
       norm(s).split.map { |t| stem(t) }.reject { |t| t.length < 2 }.uniq
     end
 
-    # Ligne ABACUS exacte pour (n° compta, niv. 1-4) ; niv. 4 facultatif.
+    # Ligne ABACUS exacte pour (n° compta, niv. 1-4) ; niv. 4 facultatif. Index mémorisé (appelé pour chaque article).
     def exact?(n_compta, s1, s2, s3, s4 = nil)
-      rows.any? do |r|
-        r.n_compta == n_compta.to_s && norm(r.famille) == norm(s1) && norm(r.sous_famille) == norm(s2) &&
-          norm(r.categorie) == norm(s3) && (s4.blank? || norm(r.libelle) == norm(s4))
+      @exact_index ||= begin
+        full = Set.new
+        part = Set.new
+        rows.each do |r|
+          k = [ r.n_compta, norm(r.famille), norm(r.sous_famille), norm(r.categorie) ]
+          part << k
+          full << k + [ norm(r.libelle) ]
+        end
+        [ part, full ]
       end
+      key = [ n_compta.to_s, norm(s1), norm(s2), norm(s3) ]
+      s4.blank? ? @exact_index[0].include?(key) : @exact_index[1].include?(key + [ norm(s4) ])
     end
 
     # Meilleures lignes ABACUS pour un texte libre (désignation, indication de l'utilisateur…).

@@ -2529,7 +2529,7 @@ function nomAgLoad(){
   _nomAg={supplier:name,items:[],page:0,sizes:25};
   if(!name){box.innerHTML='';return}
   box.innerHTML='<p class="muted">L\'agent prépare ses propositions (classement ABACUS, désignations, équivalences)…</p>';
-  fetch('/api/nomenclature_induni/proposals?supplier='+encodeURIComponent(name),{headers:{'Accept':'application/json'}}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{_nomAg.items=d.items||[];nomAgDraw()}).catch(()=>{box.innerHTML='<p class="muted">Erreur de chargement.</p>'});
+  fetch('/api/nomenclature_induni/proposals?supplier='+encodeURIComponent(name),{headers:{'Accept':'application/json'}}).then(r=>r.ok?r.json():Promise.reject('HTTP '+r.status)).then(d=>{if(_nomAg.supplier!==name)return;_nomAg.items=d.items||[];nomAgDraw()}).catch(e=>{box.innerHTML='<p class="muted">Erreur de chargement ('+esc(String(e&&e.message||e))+'). Réessaie : la préparation de ce catalogue (plusieurs centaines d\'articles) peut prendre quelques secondes.</p>'});
 }
 function nomAgBadge(it){
   if(!it.classified) return '<span style="background:#fde8e8;color:#9b1c1c;border-radius:6px;padding:1px 6px;font-size:11px">À classer</span>';
