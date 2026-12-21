@@ -124,6 +124,7 @@ class Api::NomenclatureInduniController < ApplicationController
       id: p.id,
       supplierReference: p.supplier_reference,
       supplierDesignation: p.supplier_designation,
+      descriptif: product&.descriptif,
       priceUnit: p.price_unit,
       nCompta: p.n_compta, segmentation1: p.segmentation1, segmentation2: p.segmentation2,
       segmentation3: p.segmentation3, segmentation4: p.segmentation4,
