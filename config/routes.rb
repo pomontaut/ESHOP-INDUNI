@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   resources :products
   resources :chantiers, only: [ :index, :show ]
   get "portail", to: "portail#index", as: :portail
+  get "contratheque", to: "contratheque#index", as: :contratheque
   resources :projets do
     resource :seance_lancement, only: [ :show, :edit, :update ], path: "seance-lancement"
   end

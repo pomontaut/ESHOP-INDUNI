@@ -22,7 +22,7 @@ module PortailAchat
       Brique.new(key: "evaluation", label: "Évaluation fournisseur", icone: "⭐",
                  description: "Notation et suivi de la performance des fournisseurs."),
       Brique.new(key: "contratheque", label: "Contrathèque", icone: "📑",
-                 description: "Contrats et accords cadre."),
+                 description: "Contrats et accords cadre.", url: helpers.contratheque_path),
       Brique.new(key: "spend", label: "Spend analyse", icone: "📊",
                  description: "Analyse des dépenses d'achat."),
       Brique.new(key: "base_fournisseurs", label: "Base fournisseurs", icone: "🏭",
