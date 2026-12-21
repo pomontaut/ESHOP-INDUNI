@@ -7242,19 +7242,6 @@
 },
 {
 "supplierName": "HG COMMERCIALE",
-"supplierReference": "500000330",
-"supplierDesignation": "Caisse à mortier PVC ronde 90Lt. nero",
-"proposedDesignation": "Caisse à mortier PVC ronde 90 l nero",
-"segmentation1": "MATERIAUX",
-"segmentation2": "Outillage",
-"segmentation3": "Outillage",
-"segmentation4": "Outillage",
-"nCompta": "36000",
-"match": "proche",
-"priceUnit": "PCE"
-},
-{
-"supplierName": "HG COMMERCIALE",
 "supplierReference": "500000331",
 "supplierDesignation": "Caisse à mortier en tôle d'acier 50Lt.",
 "proposedDesignation": "Caisse à mortier en tôle d'acier 50 l",
