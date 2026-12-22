@@ -859,7 +859,7 @@ const SUBFAMILY_PHOTOS = {
   'Préfa-béton|Murs, équerres & blocs': '/images/categories/creabeton-murs-equerres.png',
   'Préfa-béton|Puits de drainage': '/images/categories/creabeton-puits-drainage.png',
   'Préfa-béton|Sauts-de-loup (éléments standard)': '/images/categories/creabeton-sauts-de-loup.png',
-  'Consommables|Accessoires résine': '/images/categories/efco-accessoires-resine.png',
+  "Consommables|Accessoires nettoyage mortier d'injection": '/images/categories/efco-accessoires-resine.png',
   'Outillage|Batterie Bosch': '/images/categories/efco-batterie-bosch.png',
   'Consommables|Accessoires aspirateur': '/images/categories/efco-accessoires-aspirateur.png',
   'Outillage|Compresseur Metabo': '/images/categories/efco-compresseur-metabo.png',
@@ -877,10 +877,9 @@ const SUBFAMILY_PHOTOS = {
   'Outillage|Scie cloche': '/images/categories/efco-scie-cloche.png',
   'Consommables|Sac aspirateur': '/images/categories/efco-sac-aspirateur.png',
   'Consommables|Spray de marquage': '/images/categories/efco-spray-de-marquage.png',
-  'Consommables|Spit': '/images/categories/efco-spit.png',
-  "Fixations, outillage & consommables|Tampon à clouer": '/images/categories/efco-tampon-a-clouer.png',
-  "Fixations, outillage & consommables|Tampon d'ancrage": '/images/categories/efco-tampon-ancrage.png',
-  "Fixations, outillage & consommables|Tampon d'isolation": '/images/categories/efco-tampon-isolation.png',
+  'Consommables|Tampon à clouer': '/images/categories/efco-tampon-a-clouer.png',
+  "Consommables|Tampon d'ancrage": '/images/categories/efco-tampon-ancrage.png',
+  "Consommables|Tampon d'isolation": '/images/categories/efco-tampon-isolation.png',
   'Outillage|Consommable machine à outil': '/images/categories/efco-consommable-machine-outil.png',
   'Consommables|Visserie': '/images/categories/efco-visserie.png',
   'Consommables|Quincaillerie': '/images/categories/efco-quincaillerie.png',
@@ -1032,6 +1031,15 @@ const MBT_CONFIG = {
 };
 
 // ── Matériel Induni : familles (liste Achats), photo de couverture par famille ──
+const EFCO_CONFIG = {
+  'Consommables': { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:'🔩', badge:'Consommables', photo:'/images/categories/efco-famille-consommables.jpg', desc:'Visserie · Quincaillerie · Tampons · Résine · Fixations', subs:[], order:1 },
+  'Outillage': { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:'🔧', badge:'Outillage', photo:'/images/categories/efco-famille-outillage.jpg', desc:'Machines Bosch · Compresseur · Scies cloches · Meules', subs:[], order:2 },
+  'Mastics & Colles': { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:'🔫', badge:'Mastics', photo:'/images/categories/efco-famille-mastics.jpg', desc:'Colles · Mousses expansives', subs:[], order:3 },
+  'Équipement électrique & gaz': { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:'🔌', badge:'Électricité', photo:'/images/categories/efco-famille-equipement.jpg', desc:'Luminaires et équipement électrique', subs:[], order:4 }
+};
+const HILTI_CONFIG = {
+  'Outillage': { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:'🪨', badge:'Outillage', photo:'/images/categories/hilti-famille-outillage.jpg', desc:'Forets · Burins · Disques · Lames · Meules boisseaux', subs:[], order:1 }
+};
 const MATERIEL_INDUNI_CONFIG = {
   "Lubrifiants & contenants": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🛢️", badge:"Lubrifiants", photo:'/images/categories/materiel-induni-lubrifiants.jpg', desc:"Huiles, bidons, bacs de rétention", subs:[], order:1 },
   "Matériel du commerce": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🏠", badge:"Commerce", photo:'/images/categories/materiel-induni-commerce.jpg', desc:"Chauffage, ventilation, mobilier", subs:[], order:2 },
@@ -1143,6 +1151,8 @@ function renderCatalog(){
     'CreaBeton':   CREABETON_CONFIG,
     'MBT':         MBT_CONFIG,
     'Matériel Induni': MATERIEL_INDUNI_CONFIG,
+    'EFCO': EFCO_CONFIG,
+    'HILTI': HILTI_CONFIG,
     'Tinguely': TINGUELY_CONFIG,
   };
   const cfg = configMap[cat];
@@ -1175,7 +1185,7 @@ function renderCatalog(){
 function renderFamily(){
   if(state.catalog==='HG COMMERCIALE'&&HGC_GROUP_FAMILIES[state.famille]) return renderFamilyGroupPage(state.famille);
   const items=PRODUCTS.filter(p=>p.catalog===state.catalog&&p.famille===state.famille), subs=group(items,'sousFamille');
-  const famCfg=state.catalog==='Swisspor'?{}:(CANPLAST_CONFIG[state.famille]||HGC_CONFIG[state.famille]||CREABETON_CONFIG[state.famille]||MBT_CONFIG[state.famille]||MATERIEL_INDUNI_CONFIG[state.famille]||(state.catalog==='Tinguely'?TINGUELY_CONFIG[state.famille]:null)||{});
+  const famCfg=state.catalog==='Swisspor'?{}:state.catalog==='EFCO'?(EFCO_CONFIG[state.famille]||{}):state.catalog==='HILTI'?(HILTI_CONFIG[state.famille]||{}):(CANPLAST_CONFIG[state.famille]||HGC_CONFIG[state.famille]||CREABETON_CONFIG[state.famille]||MBT_CONFIG[state.famille]||MATERIEL_INDUNI_CONFIG[state.famille]||(state.catalog==='Tinguely'?TINGUELY_CONFIG[state.famille]:null)||{});
   // Swisspor n'a pas de config dédiée comme les autres catalogues ci-dessus
   // : photo générique de secours pour les sous-familles Isolation qui n'ont
   // pas encore leur propre photo dans SUBFAMILY_PHOTOS.
@@ -1316,6 +1326,7 @@ function isAngleContextInduni(sous,sous2){
   return t.includes('coude')||t.includes('embranchement');
 }
 const NO_DIAMETER_SPLIT_INDUNI=new Set([
+  'Consommables|Quincaillerie|null', "Consommables|Tampon d'ancrage|null", 'Consommables|Visserie|null',
   'Canalisations PVC|Bouchons|Bouchon PVC pour emboîtement',
   'Canalisations PVC|Bouchons|Bouchon PVC pour emboîtement façonné',
   'Canalisations PVC|Bouchons|Bouchons PVC intérieur lisse',

@@ -399,7 +399,8 @@ Sécurité & protection|Safety & protection|Seguridad y protección|Sicurezza e 
 Publicité & objets de communication|Advertising & promotional items|Publicidad y objetos de comunicación|Pubblicità e oggetti promozionali|Publicidade e objetos de comunicação
 Lubrifiants & contenants|Lubricants & containers|Lubricantes y envases|Lubrificanti e contenitori|Lubrificantes e recipientes
 Spray de marquage|Marking spray|Spray de marcaje|Spray di tracciatura|Spray de marcação
-Accessoires résine|Resin accessories|Accesorios para resina|Accessori per resina|Acessórios para resina
+Accessoires nettoyage mortier d'injection|Injection mortar cleaning accessories|Accesorios de limpieza para mortero de inyección|Accessori per pulizia malta da iniezione|Acessórios de limpeza para argamassa de injeção
+Lubrifiant|Lubricant|Lubricante|Lubrificante|Lubrificante
 `;
 var E=[];
 TXT.split('\n').forEach(function(l){var r=l.split('|'); if(r.length===5) E.push(r);});
