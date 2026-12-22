@@ -388,6 +388,18 @@ Autres isolants|Other insulation|Otros aislantes|Altri isolanti|Outros isolantes
 Adjuvants|Admixtures|Aditivos|Additivi|Adjuvantes
 Recyclé|Recycled|Reciclado|Riciclato|Reciclado
 Classé|Graded|Clasificado|Classificato|Classificado
+Matériel de chantier|Site equipment|Material de obra|Attrezzatura di cantiere|Material de estaleiro
+Matériel du commerce|Trade equipment|Material comercial|Attrezzatura commerciale|Material comercial
+Manutention & levage|Handling & lifting|Manipulación y elevación|Movimentazione e sollevamento|Movimentação e elevação
+Signalisation, clôture & gestion du trafic|Signage, fencing & traffic management|Señalización, vallado y gestión del tráfico|Segnaletica, recinzioni e gestione del traffico|Sinalização, vedação e gestão de tráfego
+Équipement électrique & gaz|Electrical & gas equipment|Equipo eléctrico y de gas|Attrezzatura elettrica e gas|Equipamento elétrico e gás
+Équipement électrique|Electrical equipment|Equipo eléctrico|Attrezzatura elettrica|Equipamento elétrico
+Équipement gaz|Gas equipment|Equipo de gas|Attrezzatura gas|Equipamento a gás
+Sécurité & protection|Safety & protection|Seguridad y protección|Sicurezza e protezione|Segurança e proteção
+Publicité & objets de communication|Advertising & promotional items|Publicidad y objetos de comunicación|Pubblicità e oggetti promozionali|Publicidade e objetos de comunicação
+Lubrifiants & contenants|Lubricants & containers|Lubricantes y envases|Lubrificanti e contenitori|Lubrificantes e recipientes
+Spray de marquage|Marking spray|Spray de marcaje|Spray di tracciatura|Spray de marcação
+Accessoires résine|Resin accessories|Accesorios para resina|Accessori per resina|Acessórios para resina
 `;
 var E=[];
 TXT.split('\n').forEach(function(l){var r=l.split('|'); if(r.length===5) E.push(r);});

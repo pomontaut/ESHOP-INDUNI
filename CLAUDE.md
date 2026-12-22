@@ -664,9 +664,16 @@ BigBag ≠ Soreval « Béton prêt à l'emploi » / « Sables & graves en vrac �
 Coffrage & Étaiement, Bois → **Bois & panneaux** [absorbe Bois & Coffrage et Panneaux décoratifs], Armatures → **Armatures, distanceurs & goujons**,
 Isolation & Étanchéité éclatée en **Isolation** [EPS, XPS, Laine minérale…] et **Étanchéité**), Leuba, MBT, Soreval, Sika (adjuvants/cure/réparation → familles
 Ciments & Bétons), GANAMAT, Max Frank (goujons/gaines/joints de dilatation) et Albanese (coffrage de bord de dalle, butées & distanceurs). La famille « Bois & Coffrage »
-n'existe plus : bois de coffrage → Coffrage & Étaiement, bois de construction → Bois & panneaux. **Étape 2 (NON faite)** : Canalisations PVC/PE/PP et Protection câbles
-(liste commune Tuyaux, Tuyaux de drainage, Coudes, Embranchements…), Préfa-béton (HGC + CreaBeton), Matériel Induni (casse, fusions), EFCO/HILTI (→ Outillage / Consommables),
-Géotextiles, Caniveaux, ALZO, Swisspor (Étanchéité & toitures). Le nom de famille/sous-famille est une clé : `HGC_SUB_ORDERS`, `HGC_CONFIG`, `NO_DIAMETER_SPLIT_INDUNI`,
+n'existe plus : bois de coffrage → Coffrage & Étaiement, bois de construction → Bois & panneaux. **Étape 2 (faite le 22.12.2026, volontairement prudente : seuls les noms sans risque pour la navigation)** :
+Matériel Induni (familles en casse normale ; OUTILLAGE → `Outillage`, CONSOMMABLES → `Consommables`, électricité + gaz → `Équipement électrique & gaz`,
+« Coffrage / accessoires » → `Coffrage & Étaiement › Accessoires de coffrage`), EFCO (sa famille unique éclatée en `Outillage` / `Consommables` / `Mastics & Colles` /
+`Équipement électrique & gaz`, sous-familles inchangées sauf fautes « Spray de marquage », « Accessoires résine ») et HILTI (→ `Outillage`, sous-familles Forets/Burins/Disques/Lame/Meules
+inchangées car la navigation 4 niveaux HILTI en dépend), `GEOTEXTILE` → `Géotextiles`, drainage unifié « Tuyaux de drainage » (PVC, PE/HDPE, PP), Préfa-béton HGC aligné sur CreaBeton
+(`Anneaux de regard`, `Bordures & pavés`, `Grilles caillebotis & fixations` ; `Tuyaux & bordures béton` éclaté en `Tuyaux béton` / `Bordures & pavés`). Le script
+`script/reorganize_materiel_induni.py` (arbre `TREE`) est OBSOLÈTE pour les noms de famille : ne pas le relancer tel quel.
+**NON fait, à ne pas forcer** (la navigation, les photos et les règles en dépendent, sans doublon à harmoniser) : sous-familles Canalisations autres que le drainage
+(HGC et Canplast ont déjà les mêmes noms), `Joint Frank`/`Raccord PVC ciment`, Swisspor (sous-familles = gammes avec photos propres ; `Étanchéité liquide` et `Toitures végétalisées`
+restent des familles), Caniveau (sous-familles = gammes ACO avec niveau 3), ALZO (DN en sous-familles, tri numérique dédié), CreaBeton (21 sous-familles). Le nom de famille/sous-famille est une clé : `HGC_SUB_ORDERS`, `HGC_CONFIG`, `NO_DIAMETER_SPLIT_INDUNI`,
 `SOREVAL_MODE_BY_SOUS` (transport Soreval, lit maintenant `sousSousFamille` Recyclé/Classé), règles « +1 », `i18n_dict_categories.js`. Le seed (`upsert_all`, à chaque
 démarrage) propage les nouveaux noms en base.
 
