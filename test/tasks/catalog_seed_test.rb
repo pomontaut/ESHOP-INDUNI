@@ -97,18 +97,20 @@ class CatalogSeedTaskTest < ActiveSupport::TestCase
       "an e-mail already set by an admin must never be silently overwritten"
   end
 
-  test "catalog:seed mirrors Leuba HIAG's Bois & Coffrage references at HG COMMERCIALE" do
+  test "catalog:seed classe les références communes Leuba HIAG / HG COMMERCIALE dans la même famille et sous-famille" do
     run_seed
 
-    leuba = Product.joins(:supplier).where(suppliers: { name: "Leuba HIAG" }, famille: "Bois & Coffrage").pluck(:reference)
-    hgc   = Product.joins(:supplier).where(suppliers: { name: "HG COMMERCIALE" }, famille: "Bois & Coffrage").pluck(:reference)
+    wood_families = [ "Coffrage & Étaiement", "Bois & panneaux" ]
+    leuba = Product.joins(:supplier).where(suppliers: { name: "Leuba HIAG" }, famille: wood_families)
+    hgc   = Product.joins(:supplier).where(suppliers: { name: "HG COMMERCIALE" }, famille: wood_families)
     assert leuba.any?
     assert hgc.any?
-    # Copie initiale (migration), puis HGC a son propre tarif (sans les planches 4 m ni certains OSB de Leuba) :
-    # une référence présente chez les deux reste classée dans la même famille « Bois & Coffrage ».
-    leuba_all = Product.joins(:supplier).where(suppliers: { name: "Leuba HIAG" }).pluck(:reference)
-    hgc_elsewhere = Product.joins(:supplier).where(suppliers: { name: "HG COMMERCIALE" }).where.not(famille: "Bois & Coffrage").pluck(:reference)
-    assert_empty hgc_elsewhere & (leuba - hgc)
+    # Copie initiale (migration), puis HGC a son propre tarif : une référence présente chez les deux
+    # reste classée dans la même famille › sous-famille.
+    hgc_by_ref = hgc.pluck(:reference, :famille, :sous_famille).to_h { |r, f, s| [ r, [ f, s ] ] }
+    leuba.pluck(:reference, :famille, :sous_famille).each do |r, f, s|
+      assert_equal [ f, s ], hgc_by_ref[r], "référence #{r}" if hgc_by_ref.key?(r)
+    end
   end
 
   test "catalog:seed no longer carries filmed panels, 50x300x4000 planks or non-protection wood accessories" do
@@ -117,7 +119,8 @@ class CatalogSeedTaskTest < ActiveSupport::TestCase
     wood = Product.joins(:supplier).where(suppliers: { name: [ "Leuba HIAG", "HG COMMERCIALE" ] })
     assert_empty wood.where(sous_famille: "Panneaux filmés").pluck(:reference)
     assert_empty wood.where("products.name LIKE ?", "%Carrelets / planches de coffrage 50x300x4000%").pluck(:reference)
-    assert_equal [ "104629", "104662" ], wood.where(famille: "Bois & Coffrage", sous_famille: "Accessoires").distinct.pluck(:reference).sort
+    leuba = Product.joins(:supplier).where(suppliers: { name: "Leuba HIAG" })
+    assert_equal [ "104629", "104662" ], leuba.where(famille: "Coffrage & Étaiement", sous_famille: "Accessoires de coffrage").distinct.pluck(:reference).sort
   end
 
   private

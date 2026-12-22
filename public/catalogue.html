@@ -202,10 +202,10 @@ const SOREVAL_ZONES=[
   {zone:8,maxSec:2160,e5:11.5,e5m:28.5,e4:13.5,e4m:34,  mal:45.9},
 ];
 function sorevalZoneForSeconds(sec){for(const z of SOREVAL_ZONES){if(sec<=z.maxSec) return z;} return null;}
-const SOREVAL_MODE_BY_SOUS={'Sables & graves':'basculant-to','Démolition & décharge':'basculant-to','Béton recyclé':'basculant-m3','Béton classé':'malaxeur'};
+const SOREVAL_MODE_BY_SOUS={'Sables & graves':'basculant-to','Sables & graves en vrac':'basculant-to','Démolition & décharge':'basculant-to','Béton recyclé':'basculant-m3','Béton classé':'malaxeur','Recyclé':'basculant-m3','Classé':'malaxeur'};
 function sorevalRateForItem(item,zone,essieu4){
   if(!zone||zone.outOfZone) return 0;
-  const mode=SOREVAL_MODE_BY_SOUS[item.sousFamille];
+  const mode=SOREVAL_MODE_BY_SOUS[item.sousSousFamille]||SOREVAL_MODE_BY_SOUS[item.sousFamille];
   if(mode==='malaxeur') return zone.mal;
   if(mode==='basculant-m3') return essieu4?zone.e4m:zone.e5m;
   return essieu4?zone.e4:zone.e5;
@@ -623,7 +623,7 @@ function sortBarInduni(){
 }
 
 const CANPLAST_SUB_ORDERS={"Chambres & Regards":["Chambres","Regards","Rehausses","Couvercles & tampons","Cadres & grilles","Fonds","Accessoires"],"Fournitures & Divers":["Colliers & fixations","Adaptateurs","Accessoires de montage","Joints & étanchéité","Outillage & divers"]};
-const HGC_SUB_ORDERS={"Armatures & Distanceurs & Goujons cisaillement":["Armatures","Cales","Distanceurs","Ligatures","Armatures treillis","Goujons de cisaillement","Treillis & accessoires","Divers"],"Ciments & Bétons":["Ciments en sac","Béton","Mortiers","Accessoires béton/mortiers","Crépi","Liants & additifs","Divers"],"Coffrage & Étaiement":["Coffrage","Liteau","Étaiement","Panneaux & accessoires","Divers"],"Granulats & Agrégats":["Gravier","Sable","Gravillons","Concassés","Divers"],"Isolation & Étanchéité":["Isolation","Corde et bande d'étanchéité","Divers"],"Mastics & Colles":["Mastics","Colles","Silicones","Mortiers-colles","Accessoires","Divers"],"Maçonnerie & Briques":["Briques","Linteaux","Accessoires pour maçon"],"Mortiers & Produits Spéciaux":["Mortiers","Enduits","Réparations","Adjuvants","Produits spéciaux","Divers"],"Outils à Main & Plâtrerie":["Outils à main","Plâtrerie","Taloche & truelles","Spatules & couteaux","Divers"],"Bois":["Plaques","Panneaux","Coffrage","Divers"],"Panneaux décoratifs":["Forex Classic"],"Voirie & Aménagement":["Fonte / Regard de voirie","Bordures","Bordures granit","Pavés & dalles","Caniveaux","Aménagement extérieur","Divers"],"GEOTEXTILE":["Géotextile HGC Premium","Géotextile Sytec"]};
+const HGC_SUB_ORDERS={"Ciments & Bétons":["Ciments en sac","Béton sec en sac","Béton prêt à l'emploi","Mortiers","Adjuvants","Cure & décoffrants","Réparation & scellement","Accessoires béton/mortiers","Crépi","Divers"],"Coffrage & Étaiement":["Planches de coffrage","Carrelets","Panneaux de coffrage","Poutrelles de coffrage","Liteau","Coffrage de bord de dalle","Butées & distanceurs de coffrage","Accessoires de coffrage","Coffrage perdu","Divers"],"Granulats & Agrégats":["Sable","Gravier","Sables & graves en vrac","Démolition & décharge","Divers"],"Mastics & Colles":["Mastics","Colles","Silicones","Mortiers-colles","Accessoires","Divers"],"Maçonnerie & Briques":["Briques","Linteaux","Accessoires pour maçon"],"Mortiers & Produits Spéciaux":["Mortiers","Enduits","Réparations","Adjuvants","Produits spéciaux","Divers"],"Outils à Main & Plâtrerie":["Outils à main","Plâtrerie","Taloche & truelles","Spatules & couteaux","Divers"],"Voirie & Aménagement":["Fonte / Regard de voirie","Bordures","Bordures granit","Pavés & dalles","Caniveaux","Aménagement extérieur","Divers"],"Géotextiles":["Géotextile HGC Premium","Géotextile Sytec"],"Armatures, distanceurs & goujons":["Distanceurs","Cales","Ligatures","Armatures treillis","Métal déployé","Goujons de cisaillement","Goujons de dilatation","Gaines de goujons","Joints de dilatation","Divers"],"Isolation":["EPS","XPS","Laine minérale","Accessoires","Autres isolants"],"Étanchéité":["Cordes & bandes d'étanchéité"],"Bois & panneaux":["Panneaux","Plaques","Plateau bois C24","Lambourdes","Panneaux décoratifs","Divers"]};
 function isAutresSousInduni(s){return s==='Autres articles'||s.startsWith('Autres produits')}
 function subFamilySortInduni(a,b){const aAutres=isAutresSousInduni(a),bAutres=isAutresSousInduni(b);if(aAutres||bAutres)return aAutres&&bAutres?0:(aAutres?1:-1);if(state.catalog==='ALZO AG'){const na=parseInt(String(a).replace(/\D/g,''),10)||0,nb=parseInt(String(b).replace(/\D/g,''),10)||0;return na-nb;}const orders=(state.catalog==='Canplast'?CANPLAST_SUB_ORDERS:HGC_SUB_ORDERS);if(orders&&orders[state.famille]){const order=orders[state.famille];const ia=order.indexOf(a),ib=order.indexOf(b);return (ia===-1?999:ia)-(ib===-1?999:ib)}return String(a).localeCompare(String(b),'fr')}
 let funnelSel={catalog:null,famille:null,sous:null,sous2:null,diam:null,long:null};
@@ -754,14 +754,14 @@ const CANPLAST_CONFIG = {
     gradient:'linear-gradient(135deg,#1a56a0,#3b82f6)', icone:'🔵', badge:'PVC',
     photo:'/images/categories/pvc-famille.png',
     desc:'Tuyaux · Coudes · Manchons · Réductions · Bouchons · Ø110→1200mm',
-    subs:['Accessoires PVC','Bouchons','Clapets','Coudes','Embranchements','Joint Frank','Manchons','Ouverture de nettoyage','Raccord PVC ciment','Raccords','Réductions','Tuyau compact drainage','Tuyaux compact standard','Tuyaux CR0.5 (à bétonner)'],
+    subs:['Accessoires PVC','Bouchons','Clapets','Coudes','Embranchements','Joint Frank','Manchons','Ouverture de nettoyage','Raccord PVC ciment','Raccords','Réductions','Tuyaux de drainage','Tuyaux compact standard','Tuyaux CR0.5 (à bétonner)'],
     order:1
   },
   'Canalisations PE/HDPE': {
     gradient:'linear-gradient(135deg,#166534,#22c55e)', icone:'🟢', badge:'PE / HDPE',
     photo:'/images/categories/pehd-famille.png',
     desc:'PEHD · Drainage · Ondulés · Ø63→1200mm',
-    subs:['Autres produits PE/HDPE','Bouchons','Coudes','Embranchements','Joints','Manchons','Réductions','Tuyau de drainage','Tuyaux annelés','Tuyaux lisses','Tuyaux manchonnés'],
+    subs:['Autres produits PE/HDPE','Bouchons','Coudes','Embranchements','Joints','Manchons','Réductions','Tuyaux de drainage','Tuyaux annelés','Tuyaux lisses','Tuyaux manchonnés'],
     order:2
   },
   'Canalisations PP': {
@@ -808,7 +808,7 @@ const SUBFAMILY_PHOTOS = {
   'Isolation|Accessoires pour chapes flottantes': '/images/categories/swisspor-accessoires-chapes-flottantes.png',
   'Isolation|AIROFOM': '/images/categories/swisspor-airofom.png',
   'Ciments & Bétons|Accessoires béton/mortiers': '/images/products/hgc-caisse-mortier-plastique-200l.png',
-  'Canalisations PVC|Tuyau compact drainage': '/images/categories/pvc-tuyau-drainage.png',
+  'Canalisations PVC|Tuyaux de drainage': '/images/categories/pvc-tuyau-drainage.png',
   'Canalisations PVC|Tuyaux compact standard': '/images/categories/pvc-tuyau-compact-standard.png',
   'Canalisations PVC|Tuyaux structurés standard': '/images/categories/pvc-tuyau-compact-standard.png',
   'Canalisations PVC|Accessoires PVC': '/images/categories/pvc-colle.png',
@@ -827,7 +827,7 @@ const SUBFAMILY_PHOTOS = {
   'Canalisations PE/HDPE|Embranchements': '/images/categories/pehd-embranchements.png',
   'Canalisations PE/HDPE|Bouchons': '/images/categories/pehd-bouchons.png',
   'Canalisations PE/HDPE|Manchons': '/images/categories/pehd-manchons.png',
-  'Canalisations PE/HDPE|Tuyau de drainage': '/images/categories/pehd-tuyau-drainage.png',
+  'Canalisations PE/HDPE|Tuyaux de drainage': '/images/categories/pehd-tuyau-drainage.png',
   'Canalisations PE/HDPE|Tuyaux annelés': '/images/categories/pehd-tuyaux-anneles.png',
   'Canalisations PE/HDPE|Tuyaux lisses': '/images/categories/pehd-tuyaux-lisses.png',
   'Canalisations PE/HDPE|Tuyaux manchonnés': '/images/categories/pehd-tuyaux-manchonnes.png',
@@ -859,36 +859,35 @@ const SUBFAMILY_PHOTOS = {
   'Préfa-béton|Murs, équerres & blocs': '/images/categories/creabeton-murs-equerres.png',
   'Préfa-béton|Puits de drainage': '/images/categories/creabeton-puits-drainage.png',
   'Préfa-béton|Sauts-de-loup (éléments standard)': '/images/categories/creabeton-sauts-de-loup.png',
-  'Fixations, outillage & consommables|Accesoires résine': '/images/categories/efco-accessoires-resine.png',
-  'Fixations, outillage & consommables|Batterie Bosch': '/images/categories/efco-batterie-bosch.png',
-  'Fixations, outillage & consommables|Accessoires aspirateur': '/images/categories/efco-accessoires-aspirateur.png',
-  'Fixations, outillage & consommables|Compresseur Metabo': '/images/categories/efco-compresseur-metabo.png',
-  'Fixations, outillage & consommables|Colle': '/images/categories/efco-colle.png',
-  'Fixations, outillage & consommables|Fixation Dywidag': '/images/categories/efco-fixation-dywidag.png',
-  'Fixations, outillage & consommables|Feuille de poncage': '/images/categories/efco-feuille-de-poncage.png',
-  'Fixations, outillage & consommables|Laser Bosch': '/images/categories/efco-laser-bosch.png',
-  'Fixations, outillage & consommables|Luminaire': '/images/categories/efco-luminaire.png',
-  'Fixations, outillage & consommables|Meules-boisseaux diamantées': '/images/categories/efco-meules-boisseaux-diamantees.png',
-  'Fixations, outillage & consommables|Mousse expansive': '/images/categories/efco-mousse-expansive.png',
-  'Fixations, outillage & consommables|Perforateur Bosch': '/images/categories/efco-perforateur-bosch.png',
-  'Fixations, outillage & consommables|Pistolet': '/images/categories/efco-pistolet-mousse.png',
-  'Fixations, outillage & consommables|Résine': '/images/categories/efco-resine.png',
-  'Fixations, outillage & consommables|Ruban adhésif': '/images/categories/efco-ruban-adhesif.png',
-  'Fixations, outillage & consommables|Scie cloche': '/images/categories/efco-scie-cloche.png',
-  'Fixations, outillage & consommables|Sac aspirateur': '/images/categories/efco-sac-aspirateur.png',
-  'Fixations, outillage & consommables|Spary de marquage': '/images/categories/efco-spray-de-marquage.png',
-  'Fixations, outillage & consommables|Spit': '/images/categories/efco-spit.png',
-  "Fixations, outillage & consommables|Tampon à clouer": '/images/categories/efco-tampon-a-clouer.png',
-  "Fixations, outillage & consommables|Tampon d'ancrage": '/images/categories/efco-tampon-ancrage.png',
-  "Fixations, outillage & consommables|Tampon d'isolation": '/images/categories/efco-tampon-isolation.png',
-  'Fixations, outillage & consommables|Consommable machine à outil': '/images/categories/efco-consommable-machine-outil.png',
-  'Fixations, outillage & consommables|Visserie': '/images/categories/efco-visserie.png',
-  'Fixations, outillage & consommables|Quincaillerie': '/images/categories/efco-quincaillerie.png',
-  'Perçage, burinage & découpe|Burins': '/images/categories/hilti-burins.png',
-  'Perçage, burinage & découpe|Disques': '/images/categories/hilti-disques.png',
-  'Perçage, burinage & découpe|Forets': '/images/categories/hilti-forets.png',
-  'Perçage, burinage & découpe|Lame': '/images/categories/hilti-lame.png',
-  'Perçage, burinage & découpe|Meules boisseaux': '/images/categories/hilti-meules-boisseaux.png',
+  "Consommables|Accessoires nettoyage mortier d'injection": '/images/categories/efco-accessoires-resine.png',
+  'Outillage|Batterie Bosch': '/images/categories/efco-batterie-bosch.png',
+  'Consommables|Accessoires aspirateur': '/images/categories/efco-accessoires-aspirateur.png',
+  'Outillage|Compresseur Metabo': '/images/categories/efco-compresseur-metabo.png',
+  'Mastics & Colles|Colle': '/images/categories/efco-colle.png',
+  'Consommables|Fixation Dywidag': '/images/categories/efco-fixation-dywidag.png',
+  'Outillage|Feuille de poncage': '/images/categories/efco-feuille-de-poncage.png',
+  'Outillage|Laser Bosch': '/images/categories/efco-laser-bosch.png',
+  'Équipement électrique & gaz|Luminaire': '/images/categories/efco-luminaire.png',
+  'Outillage|Meules-boisseaux diamantées': '/images/categories/efco-meules-boisseaux-diamantees.png',
+  'Mastics & Colles|Mousse expansive': '/images/categories/efco-mousse-expansive.png',
+  'Outillage|Perforateur Bosch': '/images/categories/efco-perforateur-bosch.png',
+  'Outillage|Pistolet': '/images/categories/efco-pistolet-mousse.png',
+  'Consommables|Résine': '/images/categories/efco-resine.png',
+  'Consommables|Ruban adhésif': '/images/categories/efco-ruban-adhesif.png',
+  'Outillage|Scie cloche': '/images/categories/efco-scie-cloche.png',
+  'Consommables|Sac aspirateur': '/images/categories/efco-sac-aspirateur.png',
+  'Consommables|Spray de marquage': '/images/categories/efco-spray-de-marquage.png',
+  'Consommables|Tampon à clouer': '/images/categories/efco-tampon-a-clouer.png',
+  "Consommables|Tampon d'ancrage": '/images/categories/efco-tampon-ancrage.png',
+  "Consommables|Tampon d'isolation": '/images/categories/efco-tampon-isolation.png',
+  'Outillage|Consommable machine à outil': '/images/categories/efco-consommable-machine-outil.png',
+  'Consommables|Visserie': '/images/categories/efco-visserie.png',
+  'Consommables|Quincaillerie': '/images/categories/efco-quincaillerie.png',
+  'Outillage|Burins': '/images/categories/hilti-burins.png',
+  'Outillage|Disques': '/images/categories/hilti-disques.png',
+  'Outillage|Forets': '/images/categories/hilti-forets.png',
+  'Outillage|Lame': '/images/categories/hilti-lame.png',
+  'Outillage|Meules boisseaux': '/images/categories/hilti-meules-boisseaux.png',
 };
 
 // ── HGC : par domaine métier ──────────────────────────────────────────────────
@@ -897,7 +896,7 @@ const HGC_CONFIG = {
     gradient:'linear-gradient(135deg,#1a56a0,#3b82f6)', icone:'🔵', badge:'PVC',
     photo:'/images/categories/pvc-famille.png',
     desc:'Tuyaux · Coudes · Manchons · Réductions · Bouchons',
-    subs:['Bouchons','Coudes','Embranchements','Manchons','Réductions','Tuyau compact drainage','Tuyaux compact standard','Tuyaux structurés standard','Accessoires PVC'],
+    subs:['Bouchons','Coudes','Embranchements','Manchons','Réductions','Tuyaux de drainage','Tuyaux compact standard','Tuyaux structurés standard','Accessoires PVC'],
     order:1
   },
   'Protection Câbles': {
@@ -917,36 +916,43 @@ const HGC_CONFIG = {
   'Ciments & Bétons': {
     gradient:'linear-gradient(135deg,#374151,#6b7280)', icone:'🏗️', badge:'Béton',
     photo:'/images/categories/hgc-ciments-betons-famille.png',
-    desc:'Ciments sac · Béton · Mortiers · Accessoires · Crépi',
-    subs:['Ciments en sac','Béton','Mortiers','Accessoires béton/mortiers','Crépi'],
+    desc:'Ciments sac · Béton sec en sac · Béton prêt à l\'emploi · Mortiers · Adjuvants · Accessoires',
+    subs:['Ciments en sac','Béton sec en sac','Béton prêt à l\'emploi','Mortiers','Adjuvants','Cure & décoffrants','Réparation & scellement','Accessoires béton/mortiers','Crépi'],
     order:2
   },
   'Préfa-béton': {
     gradient:'linear-gradient(135deg,#57534e,#78716c)', icone:'🏢', badge:'Préfa-béton',
     photo:'/images/categories/hgc-famille-prefa-beton.png',
     desc:'Tuyaux béton · Bordures · Grille caillebotis · Accessoires',
-    subs:['Tuyaux & bordures béton','Grille caillebotis','Saut de loup','Cône','Anneau','Autres produits préfa béton','Divers'],
+    subs:['Tuyaux béton','Bordures & pavés','Grilles caillebotis & fixations','Saut de loup','Cône','Anneaux de regard','Autres produits préfa béton','Divers'],
     order:2
   },
-  'Armatures & Distanceurs & Goujons cisaillement': {
+  'Armatures, distanceurs & goujons': {
     gradient:'linear-gradient(135deg,#475569,#94a3b8)', icone:'🏗️', badge:'Armatures',
     photo:'/images/categories/hgc-famille-armatures-distanceurs.png',
-    desc:'Distanceurs · Cales · Ligatures · Armatures · Goujons de cisaillement · Métal déployé',
-    subs:['Distanceurs','Cales','Ligatures','Armatures','Goujons de cisaillement','Métal déployé','Divers'],
+    desc:'Distanceurs · Cales · Ligatures · Armatures · Goujons de cisaillement et de dilatation · Joints',
+    subs:['Distanceurs','Cales','Ligatures','Armatures treillis','Métal déployé','Goujons de cisaillement','Goujons de dilatation','Gaines de goujons','Joints de dilatation','Divers'],
     order:2
   },
   'Coffrage & Étaiement': {
     gradient:'linear-gradient(135deg,#92400e,#b45309)', icone:'🪵', badge:'Coffrage',
     photo:'/images/categories/hgc-famille-coffrage-etaiement.png',
-    desc:'Panneaux coffrage · Poutrelles · Huile · Accessoires',
-    subs:['Coffrage','Liteau','Divers'],
+    desc:'Planches · Carrelets · Panneaux · Poutrelles · Liteaux · Bord de dalle · Accessoires',
+    subs:['Planches de coffrage','Carrelets','Panneaux de coffrage','Poutrelles de coffrage','Liteau','Coffrage de bord de dalle','Butées & distanceurs de coffrage','Accessoires de coffrage','Coffrage perdu','Divers'],
     order:3
   },
-  'Isolation & Étanchéité': {
+  'Isolation': {
     gradient:'linear-gradient(135deg,#065f46,#059669)', icone:'🛡️', badge:'Isolation',
     photo:'/images/categories/hgc-famille-isolation-etancheite.png',
-    desc:'XPS · EPS · Laine · Corde et bande d\'étanchéité',
-    subs:['Isolation',"Corde et bande d'étanchéité"],
+    desc:'EPS · XPS · Laine minérale · Accessoires',
+    subs:['EPS','XPS','Laine minérale','Accessoires','Autres isolants'],
+    order:4
+  },
+  'Étanchéité': {
+    gradient:'linear-gradient(135deg,#065f46,#059669)', icone:'🛡️', badge:'Étanchéité',
+    photo:'/images/categories/hgc-famille-isolation-etancheite.png',
+    desc:'Cordes et bandes d\'étanchéité',
+    subs:["Cordes & bandes d'étanchéité"],
     order:4
   },
   'Mastics & Colles': {
@@ -956,24 +962,11 @@ const HGC_CONFIG = {
     subs:['Mastics','Colles','Silicones','Divers'],
     order:5
   },
-  'Bois & Coffrage': {
-    gradient:'linear-gradient(135deg,#0e7490,#0891b2)', icone:'🪵', badge:'Bois & Coffrage',
-    photo:'/images/categories/hgc-famille-bois-coffrage.png',
-    desc:'Planches de coffrage · Carrelets · Plateau bois C24 · Lambourdes · OSB · Poutrelles H20 · Accessoires',
-    subs:['Planches de coffrage','Carrelets','Plateau bois C24','Lambourdes','Panneaux OSB 3','Panneaux jaunes','Poutrelles H20','Accessoires','Divers'],
-    order:7
-  },
-  'Bois': {
+  'Bois & panneaux': {
     gradient:'linear-gradient(135deg,#0e7490,#0891b2)', icone:'🪵', badge:'Bois',
     photo:'/images/categories/hgc-famille-bois-coffrage.png',
-    desc:'Contreplaqué · OSB · Plaques · Panneaux isolants · Coffrage',
-    subs:['Plaques','Panneaux','Coffrage','Divers'],
-    order:7
-  },
-  'Panneaux décoratifs': {
-    gradient:'linear-gradient(135deg,#7c3aed,#a855f7)', icone:'🎨', badge:'Décoratifs',
-    desc:'Panneaux PVC durs Forex Classic · plaques blanches (2 à 19 mm)',
-    subs:['Forex Classic'],
+    desc:'Panneaux · OSB · Plaques · Plateau bois C24 · Lambourdes · Panneaux décoratifs',
+    subs:['Panneaux','Plaques','Plateau bois C24','Lambourdes','Panneaux décoratifs','Divers'],
     order:7
   },
   'Maçonnerie & Briques': {
@@ -986,8 +979,8 @@ const HGC_CONFIG = {
   'Granulats & Agrégats': {
     gradient:'linear-gradient(135deg,#78350f,#a16207)', icone:'⬡', badge:'Granulats',
     photo:'/images/categories/hgc-famille-granulats-agregats.png',
-    desc:'Sable · Gravier · Gravillon · BigBag',
-    subs:['Sable','Gravier','Divers'],
+    desc:'Sable · Gravier · BigBag · Sables & graves en vrac · Démolition & décharge',
+    subs:['Sable','Gravier','Sables & graves en vrac','Démolition & décharge','Divers'],
     order:10
   },
   'Voirie & Aménagement': {
@@ -997,7 +990,7 @@ const HGC_CONFIG = {
     subs:['Bordures','Bordures granit','Fonte / Regard de voirie','Pavés & dalles'],
     order:14
   },
-  'GEOTEXTILE': {
+  'Géotextiles': {
     gradient:'linear-gradient(135deg,#4d7c0f,#65a30d)', icone:'🧵', badge:'Géotextile',
     photo:'/images/categories/hgc-famille-geotextile.png',
     desc:'Géotextiles non-tissés HGC Premium, Stratex, Schoellkopf et Sytec',
@@ -1028,29 +1021,37 @@ const CREABETON_CONFIG = {
 };
 
 const MBT_CONFIG = {
-  'Coffrage': {
+  'Coffrage & Étaiement': {
     gradient: 'linear-gradient(135deg,#7c3f1d,#c2703a)', icone: '🔧', badge: 'Coffrage',
     photo: '/images/categories/mbt.png',
     desc: 'Net-Form · Clous',
-    subs: [ 'Net-Form', 'Clous' ],
+    subs: [ 'Coffrage perdu', 'Accessoires de coffrage' ],
     order: 1
   }
 };
 
 // ── Matériel Induni : familles (liste Achats), photo de couverture par famille ──
+const EFCO_CONFIG = {
+  'Consommables': { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:'🔩', badge:'Consommables', photo:'/images/categories/efco-famille-consommables.jpg', desc:'Visserie · Quincaillerie · Tampons · Résine · Fixations', subs:[], order:1 },
+  'Outillage': { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:'🔧', badge:'Outillage', photo:'/images/categories/efco-famille-outillage.jpg', desc:'Machines Bosch · Compresseur · Scies cloches · Meules', subs:[], order:2 },
+  'Mastics & Colles': { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:'🔫', badge:'Mastics', photo:'/images/categories/efco-famille-mastics.jpg', desc:'Colles · Mousses expansives', subs:[], order:3 },
+  'Équipement électrique & gaz': { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:'🔌', badge:'Électricité', photo:'/images/categories/efco-famille-equipement.jpg', desc:'Luminaires et équipement électrique', subs:[], order:4 }
+};
+const HILTI_CONFIG = {
+  'Outillage': { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:'🪨', badge:'Outillage', photo:'/images/categories/hilti-famille-outillage.jpg', desc:'Forets · Burins · Disques · Lames · Meules boisseaux', subs:[], order:1 }
+};
 const MATERIEL_INDUNI_CONFIG = {
-  "Lubrifiants et contenants": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🛢️", badge:"Lubrifiants", photo:'/images/categories/materiel-induni-lubrifiants.jpg', desc:"Huiles, bidons, bacs de rétention", subs:[], order:1 },
-  "MATERIEL DU COMMERCE": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🏠", badge:"Commerce", photo:'/images/categories/materiel-induni-commerce.jpg', desc:"Chauffage, ventilation, mobilier", subs:[], order:2 },
-  "Coffrage / accessoires": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🧱", badge:"Coffrage", photo:'/images/categories/materiel-induni-coffrage.jpg', desc:"Clavettes, tendeurs, serre-joints", subs:[], order:3 },
-  "MATERIEL DE CHANTIER": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🪜", badge:"Chantier", photo:'/images/categories/materiel-induni-chantier.jpg', desc:"Échelles, chevalets, garde-corps, pompes", subs:[], order:4 },
-  "MATERIEL/ACCESSOIRES GAZ": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🔥", badge:"Gaz", photo:'/images/categories/materiel-induni-gaz.jpg', desc:"Équipement gaz", subs:[], order:5 },
-  "MATERIEL / ACCESSOIRES ELECTRICITE": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🔌", badge:"Électricité", photo:'/images/categories/materiel-induni-electricite.jpg', desc:"Rallonges, éclairage, équipement électrique", subs:[], order:6 },
-  "OUTILLAGE": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🔧", badge:"Outillage", photo:'/images/categories/materiel-induni-outillage.jpg', desc:"Outillage manuel, électroportatif, forage", subs:[], order:7 },
-  "MANUTENTION/LEVAGE": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"⛓️", badge:"Levage", photo:'/images/categories/materiel-induni-manutention.jpg', desc:"Élingues, manilles, colisage, mesure", subs:[], order:8 },
-  "CONSOMMABLES": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🧴", badge:"Consommables", photo:'/images/categories/materiel-induni-consommables.jpg', desc:"Fixation, soudure, nettoyage, peinture", subs:[], order:9 },
-  "SECURITE/PROTECTION": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🦺", badge:"Sécurité", photo:'/images/categories/materiel-induni-securite.jpg', desc:"EPI, protections, pharmacie", subs:[], order:10 },
-  "SIGNALISATION/CLOTURE DE CHANTIER/GESTION TRAFIC": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🚧", badge:"Signalisation", photo:'/images/categories/materiel-induni-signalisation.jpg', desc:"Clôtures, panneaux, radio", subs:[], order:11 },
-  "Publicité / objet de communication": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🎁", badge:"Publicité", photo:'/images/categories/materiel-induni-publicite.jpg', desc:"Objets de communication", subs:[], order:12 }
+  "Lubrifiants & contenants": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🛢️", badge:"Lubrifiants", photo:'/images/categories/materiel-induni-lubrifiants.jpg', desc:"Huiles, bidons, bacs de rétention", subs:[], order:1 },
+  "Matériel du commerce": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🏠", badge:"Commerce", photo:'/images/categories/materiel-induni-commerce.jpg', desc:"Chauffage, ventilation, mobilier", subs:[], order:2 },
+  "Coffrage & Étaiement": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🧱", badge:"Coffrage", photo:'/images/categories/materiel-induni-coffrage.jpg', desc:"Clavettes, tendeurs, serre-joints", subs:[], order:3 },
+  "Matériel de chantier": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🪜", badge:"Chantier", photo:'/images/categories/materiel-induni-chantier.jpg', desc:"Échelles, chevalets, garde-corps, pompes", subs:[], order:4 },
+  "Équipement électrique & gaz": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🔌", badge:"Électricité", photo:'/images/categories/materiel-induni-electricite.jpg', desc:"Rallonges, éclairage, équipement électrique", subs:[], order:6 },
+  "Outillage": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🔧", badge:"Outillage", photo:'/images/categories/materiel-induni-outillage.jpg', desc:"Outillage manuel, électroportatif, forage", subs:[], order:7 },
+  "Manutention & levage": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"⛓️", badge:"Levage", photo:'/images/categories/materiel-induni-manutention.jpg', desc:"Élingues, manilles, colisage, mesure", subs:[], order:8 },
+  "Consommables": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🧴", badge:"Consommables", photo:'/images/categories/materiel-induni-consommables.jpg', desc:"Fixation, soudure, nettoyage, peinture", subs:[], order:9 },
+  "Sécurité & protection": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🦺", badge:"Sécurité", photo:'/images/categories/materiel-induni-securite.jpg', desc:"EPI, protections, pharmacie", subs:[], order:10 },
+  "Signalisation, clôture & gestion du trafic": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🚧", badge:"Signalisation", photo:'/images/categories/materiel-induni-signalisation.jpg', desc:"Clôtures, panneaux, radio", subs:[], order:11 },
+  "Publicité & objets de communication": { gradient:'linear-gradient(135deg,#0c1d34,#335c8d)', icone:"🎁", badge:"Publicité", photo:'/images/categories/materiel-induni-publicite.jpg', desc:"Objets de communication", subs:[], order:12 }
 };
 
 
@@ -1150,6 +1151,8 @@ function renderCatalog(){
     'CreaBeton':   CREABETON_CONFIG,
     'MBT':         MBT_CONFIG,
     'Matériel Induni': MATERIEL_INDUNI_CONFIG,
+    'EFCO': EFCO_CONFIG,
+    'HILTI': HILTI_CONFIG,
     'Tinguely': TINGUELY_CONFIG,
   };
   const cfg = configMap[cat];
@@ -1182,7 +1185,7 @@ function renderCatalog(){
 function renderFamily(){
   if(state.catalog==='HG COMMERCIALE'&&HGC_GROUP_FAMILIES[state.famille]) return renderFamilyGroupPage(state.famille);
   const items=PRODUCTS.filter(p=>p.catalog===state.catalog&&p.famille===state.famille), subs=group(items,'sousFamille');
-  const famCfg=(CANPLAST_CONFIG[state.famille]||HGC_CONFIG[state.famille]||CREABETON_CONFIG[state.famille]||MBT_CONFIG[state.famille]||MATERIEL_INDUNI_CONFIG[state.famille]||(state.catalog==='Tinguely'?TINGUELY_CONFIG[state.famille]:null)||{});
+  const famCfg=state.catalog==='Swisspor'?{}:state.catalog==='EFCO'?(EFCO_CONFIG[state.famille]||{}):state.catalog==='HILTI'?(HILTI_CONFIG[state.famille]||{}):(CANPLAST_CONFIG[state.famille]||HGC_CONFIG[state.famille]||CREABETON_CONFIG[state.famille]||MBT_CONFIG[state.famille]||MATERIEL_INDUNI_CONFIG[state.famille]||(state.catalog==='Tinguely'?TINGUELY_CONFIG[state.famille]:null)||{});
   // Swisspor n'a pas de config dédiée comme les autres catalogues ci-dessus
   // : photo générique de secours pour les sous-familles Isolation qui n'ont
   // pas encore leur propre photo dans SUBFAMILY_PHOTOS.
@@ -1266,7 +1269,7 @@ function productIconOrDiamHtmlInduni(p){
     const cbDisp=creabetonBordureDisplayInduni(p);
     if(cbDisp) return cbDisp;
   }
-  if(PANNEAU_ISOLATION_SOUSSOUS_INDUNI.has(p.sousSousFamille)&&p.famille==='Isolation & Étanchéité'){
+  if(PANNEAU_ISOLATION_SOUSSOUS_INDUNI.has(p.sousSousFamille)&&p.famille==='Isolation'&&p.catalog==='HG COMMERCIALE'){
     const panneauDisp=panneauIsolationDisplayInduni(p);
     if(panneauDisp) return panneauDisp;
   }
@@ -1323,6 +1326,7 @@ function isAngleContextInduni(sous,sous2){
   return t.includes('coude')||t.includes('embranchement');
 }
 const NO_DIAMETER_SPLIT_INDUNI=new Set([
+  'Consommables|Quincaillerie|null', "Consommables|Tampon d'ancrage|null", 'Consommables|Visserie|null',
   'Canalisations PVC|Bouchons|Bouchon PVC pour emboîtement',
   'Canalisations PVC|Bouchons|Bouchon PVC pour emboîtement façonné',
   'Canalisations PVC|Bouchons|Bouchons PVC intérieur lisse',
@@ -1338,16 +1342,22 @@ const NO_DIAMETER_SPLIT_INDUNI=new Set([
   'Canalisations PP|Réductions|null',
   'Canalisations PVC|Autres articles|null',
   'Ciments & Bétons|Accessoires béton/mortiers|null',
-  'Isolation & Étanchéité|Isolation|Panneaux EPS 20kg/m3',
-  'Isolation & Étanchéité|Isolation|Panneaux EPS 30kg/m3',
-  'Isolation & Étanchéité|Isolation|Panneaux XPS',
+  'Isolation|EPS|Panneaux EPS 20kg/m3',
+  'Isolation|EPS|Panneaux EPS 30kg/m3',
+  'Isolation|XPS|Panneaux XPS',
   'Maçonnerie & Briques|Linteaux|null',
-  'Bois|Plaques|null',
-  'Coffrage & Étaiement|Divers|null',
+  'Bois & panneaux|Plaques|null',
+  'Coffrage & Étaiement|Accessoires de coffrage|null',
   'Maçonnerie & Briques|Briques|null',
-  'Coffrage|Net-Form|null',
-  'Coffrage|Clous|null',
-  'Fixations, outillage & consommables|Feuille de poncage|null',
+  'Coffrage & Étaiement|Coffrage perdu|null',
+  'Coffrage & Étaiement|Coffrage perdu|Net-Form',
+  'Coffrage & Étaiement|Accessoires de coffrage|Clous',
+  'Outillage|Feuille de poncage|null',
+  'Armatures, distanceurs & goujons|Gaines de goujons|Gaines INOX',
+  'Armatures, distanceurs & goujons|Gaines de goujons|Gaines INOX carrées',
+  'Armatures, distanceurs & goujons|Gaines de goujons|Gaines plastique',
+  'Armatures, distanceurs & goujons|Goujons de dilatation|Goujons INOX (DI)',
+  'Armatures, distanceurs & goujons|Goujons de dilatation|Goujons galvanisés (DFA)',
 ]);
 function extractUnivWmInduni(designation){const t=normEqText(designation); if(t.endsWith('w m'))return'W/M'; if(t.endsWith('univ'))return'Universel'; return null;}
 function extractHiltiDiscSeriesInduni(designation){const d=String(designation||''); if(d.includes('SPX'))return'SPX'; if(d.includes('SP'))return'SP'; if(/\bP\b/.test(d))return'P'; return'Autre';}
@@ -1468,7 +1478,7 @@ function renderSubFamily(){
   }
   const groups=group(base,'sousSousFamille');
   delete groups['__DIRECT__'];
-  const parentPhoto=SUBFAMILY_PHOTOS[state.famille+'|'+state.sous]||(CANPLAST_CONFIG[state.famille]||HGC_CONFIG[state.famille]||CREABETON_CONFIG[state.famille]||MBT_CONFIG[state.famille]||MATERIEL_INDUNI_CONFIG[state.famille]||{}).photo||null;
+  const parentPhoto=SUBFAMILY_PHOTOS[state.famille+'|'+state.sous]||(state.catalog==='Swisspor'?{}:CANPLAST_CONFIG[state.famille]||HGC_CONFIG[state.famille]||CREABETON_CONFIG[state.famille]||MBT_CONFIG[state.famille]||MATERIEL_INDUNI_CONFIG[state.famille]||{}).photo||null;
   app.innerHTML=`<div class="crumbs"><a onclick="goHome()">🏠 Accueil</a> › <a onclick="chooseCatalog('${state.catalog}')">${state.catalog}</a> › <a onclick='state.view="family";render()'>${esc(state.famille)}</a> › <b>${esc(state.sous)}</b></div><div class="banner"><div style="font-size:70px">${esc(base[0]?.icone||'📦')}</div><div><h2>${esc(state.sous)}</h2><p>${base.length} articles · ${Object.keys(groups).length} sous-familles détaillées</p></div>${renderFunnelWidget(state.catalog,state.famille)}</div><div class="sectionTitle">Choisissez une sous-famille détaillée</div><p class="sub2Note">Ce niveau apparaît uniquement quand il y a assez d’articles pour que le classement soit utile.</p><div class="subgrid">${Object.entries(groups).sort((a,b)=>level2SortInduni(a[0],b[0])).map(([s,it])=>{const kind=level4KindInduni(state.sous,s,it);const onclick=kind?`state.view="level4";state.sous2=${jsAttr(s)};state.sous3=null;render()`:`state.view="products";state.sous2=${jsAttr(s)};state.sous3=null;render()`;const photo=LEVEL2_PHOTOS[state.famille+'|'+state.sous+'|'+s]||parentPhoto;return `<div class="sub" onclick='${onclick}'>${photo?`<div class="subPhoto" style="background-image:url(${photo})"></div>`:''}<b>${esc(s)}</b><p class="muted">${it.length} articles</p></div>`;}).join('')}</div>`;
 }
 
@@ -6548,10 +6558,10 @@ function indDraw(){
     {id:'can',ic:'🔵',n:'Canalisation & voirie',re:/^Canalisations|^Chambres|^Caniveau|^Voirie/},
     {id:'bet',ic:'🧱',n:'Béton, préfa & maçonnerie',re:/^Préfa|^Ciments|^Granulats|^Adjuvants|^Armatures|^Accessoires béton|^Maçonnerie|^Cure/},
     {id:'cof',ic:'🪵',n:'Coffrage & bois',re:/^Coffrage|^Bois|^Panneaux décoratifs/},
-    {id:'iso',ic:'🧪',n:'Isolation & étanchéité',re:/^Isolation|^Étanchéité|^Toitures|^Réparation|^Mastics|^Saturn|^GEOTEXTILE/},
-    {id:'out',ic:'🛠',n:'Outillage & fixation',re:/^Fixations|^Perçage|^OUTILLAGE|^CONSOMMABLES|ELECTRICITE/i},
-    {id:'mat',ic:'🏗',n:'Matériel de chantier',re:/^MATERIEL DE CHANTIER|^MATERIEL DU COMMERCE|^MANUTENTION|^Lubrifiants|GAZ$|^Publicité|^Fournitures/},
-    {id:'sec',ic:'🚧',n:'Sécurité & signalisation',re:/^SECURITE|^SIGNALISATION|^Protection Câbles/},
+    {id:'iso',ic:'🧪',n:'Isolation & étanchéité',re:/^Isolation|^Étanchéité|^Toitures|^Réparation|^Mastics|^Saturn|^Géotextiles/},
+    {id:'out',ic:'🛠',n:'Outillage & fixation',re:/^Fixations|^Perçage|^Outillage|^Consommables|^Équipement électrique/i},
+    {id:'mat',ic:'🏗',n:'Matériel de chantier',re:/^Matériel de chantier|^Matériel du commerce|^Manutention|^Lubrifiants|^Publicité|^Fournitures/},
+    {id:'sec',ic:'🚧',n:'Sécurité & signalisation',re:/^Sécurité|^Signalisation|^Protection Câbles/},
     {id:'srv',ic:'🚛',n:'Prestations',re:/^Aspiratrice|^Prestations/}
   ];
   /* Sous-navigation d'un rayon : familles, puis sous-familles de la famille choisie (vues Amazon / Business). */
@@ -6961,7 +6971,7 @@ function indDraw(){
    Chaque règle = (produit ajouté) → (articles du MÊME fournisseur à penser avec). Rien n'est ajouté sans clic ;
    une suggestion n'est jamais faite si le panier contient déjà un article du lot proposé. Règles :
    - Protection Câbles (HGC, Canplast) : tube → coudes de EXACTEMENT le même diamètre (jamais d'approximation) ;
-   - HGC Armatures & Distanceurs : treillis → distanceurs, cales, ligatures ;
+   - HGC Armatures, distanceurs & goujons : treillis → distanceurs, cales, ligatures ;
    - Swisspor étanchéité liquide (LCS, 2K) → outillage ; Swisspor bitume (BIKUTOP) → accessoires toitures plates.
    Les lots non liés à une dimension affichent 4 articles + « Voir tous » (ouvre la sous-famille). */
 (function(){
@@ -6972,7 +6982,7 @@ function indDraw(){
      pick:p=>{const d=extractDiamInduni(p.designation);return PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille===p.famille&&/^Coudes?$/i.test(x.sousFamille||'')&&/^Coude/i.test(x.designation||'')&&extractDiamInduni(x.designation)===d);},
      exact:true},
     {title:()=>'Pensez aux distanceurs, cales et ligatures',
-     match:p=>p.famille==='Armatures & Distanceurs & Goujons cisaillement'&&/Armatures treillis/i.test(p.sousFamille||''),
+     match:p=>p.famille==='Armatures, distanceurs & goujons'&&/Armatures treillis/i.test(p.sousFamille||''),
      pick:p=>PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille===p.famille&&/^(Distanceurs|Cales|Ligatures)$/.test(x.sousFamille||''))},
     {title:()=>'Pensez à l\'outillage d\'application',
      match:p=>/^Swisspor/i.test(p.catalog||'')&&p.famille==='Étanchéité liquide'&&!/Outillage/.test(p.sousFamille||''),
@@ -6994,17 +7004,17 @@ function indDraw(){
      pick:p=>PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille===p.famille&&/^(Cadre & couvercle|Echelles)/i.test(x.sousFamille||'')&&!/^Plus-value/i.test(x.designation||''))},
     // Anneau / cône béton HGC → regard / cadre en fonte.
     {title:()=>'Pensez au regard / cadre de voirie',
-     match:p=>p.famille==='Préfa-béton'&&/^(Anneau|Cône)$/i.test(p.sousFamille||''),
+     match:p=>p.famille==='Préfa-béton'&&/^(Anneaux de regard|Cône)$/i.test(p.sousFamille||'')&&p.catalog==='HG COMMERCIALE',
      pick:p=>PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille==='Voirie & Aménagement'&&/Regard/i.test(x.sousFamille||'')&&/^Regard/i.test(x.designation||''))},
     // Tuyau béton AVEC FOND HGC → grille / couvercle fonte B125 (~3 t) de MÊME diamètre exact (Ø cm → type NNN = Ø mm / 10).
     {title:p=>'Pensez à la grille / au couvercle carrossable Ø'+((p.designation.match(/Ø\s*(\d+)\s*cm/)||[])[1])+' (B125, ≈ 3 t)',
-     match:p=>p.famille==='Préfa-béton'&&p.sousFamille==='Tuyaux & bordures béton'&&/^Tuyaux béton rond/i.test(p.sousSousFamille||'')&&/avec fond/i.test(p.designation||'')&&/Ø\s*\d+\s*cm/.test(p.designation||''),
+     match:p=>p.famille==='Préfa-béton'&&p.sousFamille==='Tuyaux béton'&&/^Tuyaux béton rond/i.test(p.sousSousFamille||'')&&/avec fond/i.test(p.designation||'')&&/Ø\s*\d+\s*cm/.test(p.designation||''),
      pick:p=>{const d=Number((p.designation.match(/Ø\s*(\d+)\s*cm/)||[])[1]);if(!d)return [];const t='type '+String(d).padStart(3,'0')+' ';return PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille==='Voirie & Aménagement'&&x.sousFamille==='Fonte / Regard de voirie'&&((x.designation||'')+' ').includes(t)&&/^(Grille nid d'abeille en fonte B125 Fig\.2815|Regard en fonte B125 Fig\.2613) /.test(x.designation||'')&&/Mod\.00 /.test((x.designation||'')+' '));},
      exact:true},
     // Tuyau béton HGC (rond / ovale) → anneaux de regard (ronds pour tuyaux ronds, ovales pour ovales).
     {title:p=>/ovale?/i.test(p.sousSousFamille||'')?'Pensez aux anneaux de regard ovales':'Pensez aux anneaux de regard',
-     match:p=>p.famille==='Préfa-béton'&&p.sousFamille==='Tuyaux & bordures béton'&&/^Tuyaux béton (rond|oval)/i.test(p.sousSousFamille||''),
-     pick:p=>{const ov=/oval/i.test(p.sousSousFamille||'');return PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille===p.famille&&x.sousFamille==='Anneau'&&(ov?/ovale/i:/^(?!.*ovale)/i).test(x.designation||''));}},
+     match:p=>p.famille==='Préfa-béton'&&p.sousFamille==='Tuyaux béton'&&/^Tuyaux béton (rond|oval)/i.test(p.sousSousFamille||''),
+     pick:p=>{const ov=/oval/i.test(p.sousSousFamille||'');return PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille===p.famille&&x.sousFamille==='Anneaux de regard'&&(ov?/ovale/i:/^(?!.*ovale)/i).test(x.designation||''));}},
     // EFCO : mousse expansive ↔ pistolet.
     {title:()=>'Pensez au pistolet d\'application',
      match:p=>/^EFCO/i.test(p.catalog||'')&&p.sousFamille==='Mousse expansive',
@@ -7013,13 +7023,13 @@ function indDraw(){
      match:p=>/^EFCO/i.test(p.catalog||'')&&p.sousFamille==='Pistolet',
      pick:p=>PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.sousFamille==='Mousse expansive')},
     {title:()=>'Pensez aux clous aluminium Net-Form',
-     match:p=>/^MBT/i.test(p.catalog||'')&&p.sousFamille==='Net-Form',
-     pick:p=>PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.sousFamille==='Clous')},
+     match:p=>/^MBT/i.test(p.catalog||'')&&p.sousSousFamille==='Net-Form',
+     pick:p=>PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.sousSousFamille==='Clous')},
     {title:()=>'Pensez aux accessoires de maçon',
      match:p=>p.famille==='Maçonnerie & Briques'&&/^(Briques|Plots|Linteaux)$/i.test(p.sousFamille||''),
      pick:p=>PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille===p.famille&&x.sousFamille==='Accessoires pour maçon')},
     {title:()=>'Pensez aux accessoires béton / mortier',
-     match:p=>p.famille==='Ciments & Bétons'&&/^(Mortiers|Ciments en sac|Béton)$/i.test(p.sousFamille||''),
+     match:p=>p.famille==='Ciments & Bétons'&&/^(Mortiers|Ciments en sac|Béton sec en sac)$/i.test(p.sousFamille||''),
      pick:p=>PRODUCTS.filter(x=>same(x.catalog,p.catalog)&&x.famille===p.famille&&x.sousFamille==='Accessoires béton/mortiers')},
     {title:()=>'Pensez aux accessoires de toiture végétalisée',
      match:p=>/^Swisspor/i.test(p.catalog||'')&&p.famille==='Toitures végétalisées'&&!/^Accessoires/.test(p.sousFamille||''),
@@ -7251,10 +7261,10 @@ async function hlpSendTicket(){
     {id:'can',ic:'🔵',n:'Canalisation & voirie',re:/^Canalisations|^Chambres|^Caniveau|^Voirie/},
     {id:'bet',ic:'🧱',n:'Béton & maçonnerie',re:/^Préfa|^Ciments|^Granulats|^Adjuvants|^Armatures|^Accessoires béton|^Maçonnerie|^Cure/},
     {id:'cof',ic:'🪵',n:'Coffrage & bois',re:/^Coffrage|^Bois|^Panneaux décoratifs/},
-    {id:'iso',ic:'🧪',n:'Isolation & étanchéité',re:/^Isolation|^Étanchéité|^Toitures|^Réparation|^Mastics|^Saturn|^GEOTEXTILE/},
-    {id:'out',ic:'🛠',n:'Outillage & fixation',re:/^Fixations|^Perçage|^OUTILLAGE|^CONSOMMABLES|ELECTRICITE/i},
-    {id:'mat',ic:'🏗',n:'Matériel de chantier',re:/^MATERIEL DE CHANTIER|^MATERIEL DU COMMERCE|^MANUTENTION|^Lubrifiants|GAZ$|^Publicité|^Fournitures/},
-    {id:'sec',ic:'🚧',n:'Sécurité & signalisation',re:/^SECURITE|^SIGNALISATION|^Protection Câbles/}
+    {id:'iso',ic:'🧪',n:'Isolation & étanchéité',re:/^Isolation|^Étanchéité|^Toitures|^Réparation|^Mastics|^Saturn|^Géotextiles/},
+    {id:'out',ic:'🛠',n:'Outillage & fixation',re:/^Fixations|^Perçage|^Outillage|^Consommables|^Équipement électrique/i},
+    {id:'mat',ic:'🏗',n:'Matériel de chantier',re:/^Matériel de chantier|^Matériel du commerce|^Manutention|^Lubrifiants|^Publicité|^Fournitures/},
+    {id:'sec',ic:'🚧',n:'Sécurité & signalisation',re:/^Sécurité|^Signalisation|^Protection Câbles/}
   ];
   const PAGE=12;
   let CH={rayon:'',more:1,built:false};

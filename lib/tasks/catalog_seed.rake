@@ -163,6 +163,11 @@ namespace :catalog do
     # confidentiel.
     Supplier.where(name: "Sika", confidential_pricing: false).update_all(confidential_pricing: true)
 
+    # Famille « GEOTEXTILE » renommée « Géotextiles » (structure commune, étape 2) : les articles
+    # hors JSON (ajoutés via un devis, ou déjà commandés donc non purgés) gardaient l'ancien nom
+    # et formaient une carte « GEOTEXTILE » séparée. On les range avec les autres, dans « Géotextile non tissés ».
+    Product.where(famille: "GEOTEXTILE").update_all(famille: "Géotextiles", sous_famille: "Géotextile non tissés")
+
     # Les 3 catalogues du Dépôt INDUNI (EFCO, HILTI, Matériel Induni) ont pu
     # être auto-créés sans e-mail avant que ce seed ne tourne — contrairement
     # à Sika ci-dessus, on ne force magasin@induni.ch que si l'e-mail est

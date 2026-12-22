@@ -18,7 +18,7 @@ class ProductTest < ActiveSupport::TestCase
     goutte = items.find { |i| i["article"] == "100013624" }
     assert_equal "Profil goutte pendante plastique 12mm L250cm 40pces", goutte["designation"]
     assert_equal [ 65.35, "botte", 8.4 ], [ goutte["prix"], goutte["unite"], goutte["poids"] ]
-    assert_equal [ "Coffrage & Étaiement", "Coffrage", "Profils plastique" ], [ goutte["famille"], goutte["sousFamille"], goutte["sousSousFamille"] ]
+    assert_equal [ "Coffrage & Étaiement", "Accessoires de coffrage", "Profils plastique" ], [ goutte["famille"], goutte["sousFamille"], goutte["sousSousFamille"] ]
     # Les 3 profils triangulaires ont rejoint « Liteau › Profils triangulaires » : seule la goutte pendante reste ici.
     assert_equal 1, items.count { |i| i["sousSousFamille"] == "Profils plastique" }
     assert_equal 3, items.count { |i| i["sousFamille"] == "Liteau" && i["sousSousFamille"] == "Profils triangulaires" && i["unite"] == "lot" && i["article"].start_with?("1000135") }

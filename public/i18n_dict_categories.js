@@ -367,6 +367,40 @@ Panneaux|Panels|Paneles|Pannelli|Painéis
 Dalles|Slabs|Losas|Lastre|Lajes
 Maçonnerie & Briques|Masonry & Bricks|Mampostería y ladrillos|Muratura e mattoni|Alvenaria e tijolos
 Plateau bois C24|C24 timber plank|Tablón de madera C24|Tavolone in legno C24|Prancha de madeira C24
+Bois & panneaux|Timber & panels|Madera y paneles|Legno e pannelli|Madeira e painéis
+Armatures, distanceurs & goujons|Reinforcement, spacers & dowels|Armaduras, separadores y pasadores|Armature, distanziatori e barre|Armaduras, espaçadores e varões
+Panneaux de coffrage|Formwork panels|Paneles de encofrado|Pannelli per casseforme|Painéis de cofragem
+Poutrelles de coffrage|Formwork beams|Vigas de encofrado|Travi per casseforme|Vigas de cofragem
+Accessoires de coffrage|Formwork accessories|Accesorios de encofrado|Accessori per casseforme|Acessórios de cofragem
+Coffrage perdu|Permanent formwork|Encofrado perdido|Cassero a perdere|Cofragem perdida
+Coffrage de bord de dalle|Slab edge formwork|Encofrado de borde de losa|Cassero per bordo solaio|Cofragem de bordo de laje
+Butées & distanceurs de coffrage|Formwork stops & spacers|Topes y separadores de encofrado|Fermi e distanziatori per casseforme|Batentes e espaçadores de cofragem
+Béton sec en sac|Dry concrete in bags|Hormigón seco en sacos|Calcestruzzo secco in sacchi|Betão seco em sacos
+Béton prêt à l'emploi|Ready-mixed concrete|Hormigón preparado|Calcestruzzo pronto all'uso|Betão pronto a usar
+Sables & graves en vrac|Bulk sands & gravels|Arenas y gravas a granel|Sabbie e ghiaie sfuse|Areias e cascalhos a granel
+Cure & décoffrants|Curing & release agents|Curado y desencofrantes|Stagionatura e disarmanti|Cura e descofrantes
+Goujons de dilatation|Expansion dowels|Pasadores de dilatación|Barre di dilatazione|Varões de dilatação
+Gaines de goujons|Dowel sleeves|Vainas para pasadores|Guaine per barre|Bainhas para varões
+Joints de dilatation|Expansion joints|Juntas de dilatación|Giunti di dilatazione|Juntas de dilatação
+Cordes & bandes d'étanchéité|Sealing cords & tapes|Cuerdas y cintas de sellado|Corde e nastri di tenuta|Cordas e fitas de vedação
+Laine minérale|Mineral wool|Lana mineral|Lana minerale|Lã mineral
+Autres isolants|Other insulation|Otros aislantes|Altri isolanti|Outros isolantes
+Adjuvants|Admixtures|Aditivos|Additivi|Adjuvantes
+Recyclé|Recycled|Reciclado|Riciclato|Reciclado
+Classé|Graded|Clasificado|Classificato|Classificado
+Matériel de chantier|Site equipment|Material de obra|Attrezzatura di cantiere|Material de estaleiro
+Matériel du commerce|Trade equipment|Material comercial|Attrezzatura commerciale|Material comercial
+Manutention & levage|Handling & lifting|Manipulación y elevación|Movimentazione e sollevamento|Movimentação e elevação
+Signalisation, clôture & gestion du trafic|Signage, fencing & traffic management|Señalización, vallado y gestión del tráfico|Segnaletica, recinzioni e gestione del traffico|Sinalização, vedação e gestão de tráfego
+Équipement électrique & gaz|Electrical & gas equipment|Equipo eléctrico y de gas|Attrezzatura elettrica e gas|Equipamento elétrico e gás
+Équipement électrique|Electrical equipment|Equipo eléctrico|Attrezzatura elettrica|Equipamento elétrico
+Équipement gaz|Gas equipment|Equipo de gas|Attrezzatura gas|Equipamento a gás
+Sécurité & protection|Safety & protection|Seguridad y protección|Sicurezza e protezione|Segurança e proteção
+Publicité & objets de communication|Advertising & promotional items|Publicidad y objetos de comunicación|Pubblicità e oggetti promozionali|Publicidade e objetos de comunicação
+Lubrifiants & contenants|Lubricants & containers|Lubricantes y envases|Lubrificanti e contenitori|Lubrificantes e recipientes
+Spray de marquage|Marking spray|Spray de marcaje|Spray di tracciatura|Spray de marcação
+Accessoires nettoyage mortier d'injection|Injection mortar cleaning accessories|Accesorios de limpieza para mortero de inyección|Accessori per pulizia malta da iniezione|Acessórios de limpeza para argamassa de injeção
+Lubrifiant|Lubricant|Lubricante|Lubrificante|Lubrificante
 `;
 var E=[];
 TXT.split('\n').forEach(function(l){var r=l.split('|'); if(r.length===5) E.push(r);});
