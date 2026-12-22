@@ -102,6 +102,7 @@ class NomenclatureProposal < ApplicationRecord
                      segmentation3: row.categorie, segmentation4: row.libelle, abacus_match: "proche")
       end
     end
+    attrs[:proposed_designation] = attrs[:induni_designation]
     attrs
   end
 

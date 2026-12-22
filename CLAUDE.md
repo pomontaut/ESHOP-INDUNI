@@ -405,6 +405,10 @@ attribuée seulement à la VALIDATION (`NomenclatureProposal#validate!`), ou rep
 fixe (`NomenclatureAgent::Designation`, voir `docs/agents/agent_nomenclature_articles_induni.md`) ; seul « ✎ Ce n'est pas la bonne nomenclature » (indication libre →
 autres lignes ABACUS, `POST …/proposals/:id/reclassify`) change le classement. Les lignes validées ont `source: "agent"` : `NomenclatureEntry.seed_from_json!` ne les supprime pas
 (il ne resynchronise que `source: "seed"`). Validation impossible tant que le classement n'est pas une ligne ABACUS exacte. Aucun prix n'est lu ni exposé.
+**Apprentissage** (`NomenclatureAgent::DesignationLearner`, appelé par `validate_proposal`) : quand l'administrateur valide une désignation qu'il a CORRIGÉE (par rapport à la proposition
+initiale, colonne `proposed_designation`), la même correction (mots retirés / ajoutés / remplacés) est appliquée aux propositions SIMILAIRES encore à traiter = même structure de désignation, seuls les
+nombres changent (« TUBE PVC SN4 D110 L5.00m » → « …D125… »), les nombres de l'article validé repris dans un mot ajouté étant remplacés par ceux de l'article similaire. Jamais touchées : propositions
+déjà validées et désignations corrigées à la main. La réponse de la validation renvoie `similarUpdated` (toast + rechargement de la liste). Le n° INDUNI prévu est recalculé au chargement suivant.
 
 ## Agent d'usage de l'e-shop (administrateur seulement)
 

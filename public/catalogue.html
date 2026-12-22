@@ -2639,7 +2639,7 @@ function nomAgValidate(id,force){
   const d=document.getElementById('nomAgD'+id), m=document.getElementById('nomAgM'+id), it=nomAgItem(id);
   if(m) m.textContent='';
   fetch('/api/nomenclature_induni/proposals/'+id+'/validate',{method:'POST',headers:NOMAG_JSON,body:JSON.stringify({induniDesignation:d?d.value:it.induniDesignation,reuseReference:it.reuseReference||'',force:!!force})}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(({ok,j})=>{
-    if(ok){_nomAg.items=_nomAg.items.filter(x=>x.id!==id);nomAgDraw();nomAgCatalogs();fetch('/api/nomenclature_induni',{headers:{'Accept':'application/json'}}).then(r=>r.json()).then(x=>{_nomInduni=x;nomInduniDraw()});return}
+    if(ok){_nomAg.items=_nomAg.items.filter(x=>x.id!==id);nomAgDraw();if(j.similarUpdated){showToast('🤖 '+j.similarUpdated+' article(s) similaire(s) corrigé(s) comme celui-ci');nomAgReload()}nomAgCatalogs();fetch('/api/nomenclature_induni',{headers:{'Accept':'application/json'}}).then(r=>r.json()).then(x=>{_nomInduni=x;nomInduniDraw()});return}
     if(j.needsForce){if(confirm(j.error+'\n\nValider quand même ?')) nomAgValidate(id,true);return}
     if(m) m.textContent=j.error||'Erreur';
   }).catch(()=>{if(m)m.textContent='Erreur réseau'});

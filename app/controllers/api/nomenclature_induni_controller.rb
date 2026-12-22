@@ -98,6 +98,7 @@ class Api::NomenclatureInduniController < ApplicationController
 
   def validate_proposal
     p = NomenclatureProposal.pending.find(params[:id])
+    before = p.proposed_designation.presence || p.induni_designation
     if params.key?(:induniDesignation)
       design, = NomenclatureAgent::Designation.normalize(params[:induniDesignation])
       p.induni_designation = design
@@ -108,7 +109,10 @@ class Api::NomenclatureInduniController < ApplicationController
       return render json: { error: warnings.join(" · "), needsForce: true }, status: :unprocessable_entity
     end
     entry = p.validate!(current_user.email)
-    render json: { success: true, induniReference: entry.induni_reference }
+    # L'agent apprend : la même correction est appliquée aux articles similaires pas encore validés.
+    similar = NomenclatureAgent::DesignationLearner.propagate!(p, before: before, after: p.induni_designation)
+    render json: { success: true, induniReference: entry.induni_reference,
+                   similarUpdated: similar.size, similar: similar.first(20).map { |o| { id: o.id, supplierReference: o.supplier_reference, induniDesignation: o.induni_designation } } }
   rescue ActiveRecord::RecordNotFound
     render json: { error: "Proposition introuvable ou déjà validée." }, status: :not_found
   rescue ArgumentError, ActiveRecord::RecordInvalid => e
