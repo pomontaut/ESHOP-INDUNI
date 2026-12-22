@@ -1,4 +1,4 @@
-class RemoveHgc100002329 < ActiveRecord::Migration[8.0]
+class RemoveHgc100002329ReplacedBy100132524 < ActiveRecord::Migration[8.0]
   # Suppression de l'article HG COMMERCIALE 100002329 (FIXIT 920 mortier à maçonner 30 kg, remplacé par 100132524). Si déjà commandé
   # (clé étrangère order_lines), il est conservé mais retiré du catalogue (sans famille).
   def up
