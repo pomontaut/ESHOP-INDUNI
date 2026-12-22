@@ -1093,19 +1093,6 @@
 },
 {
 "supplierName": "HG COMMERCIALE",
-"supplierReference": "100013262",
-"supplierDesignation": "Cale/Taquet en PVC 45x75mm 500pces assorties 1/3/5/10mm",
-"proposedDesignation": "Cale/Taquet en PVC 45x75 mm assorties 1/3/5/10 mm",
-"segmentation1": "ARMATURES",
-"segmentation2": "Autres",
-"segmentation3": "AUTRES PRODUITS - ARMATURES",
-"segmentation4": "AUTRES PRODUITS - ARMATURES",
-"nCompta": "30200",
-"match": "proche",
-"priceUnit": "CRN"
-},
-{
-"supplierName": "HG COMMERCIALE",
 "supplierReference": "100013264",
 "supplierDesignation": "Cale/Taquet en PVC 1mm 45x75mm 2000pces",
 "proposedDesignation": "Cale/Taquet en PVC 1 mm 45x75 mm",
